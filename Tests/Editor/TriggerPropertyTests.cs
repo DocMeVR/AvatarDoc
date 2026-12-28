@@ -53,7 +53,10 @@ namespace DocMe.AvatarDoctor.Editor
         static AnimationCurve Glossiness(Motion motion)
             => AnimationUtility.GetEditorCurve((AnimationClip)motion, EditorCurveBinding.FloatCurve("Body", typeof(SkinnedMeshRenderer), "material._Glossiness"));
 
-        /// <summary>The glossiness curve of the layer's Reset state, after checking its resting state writes none itself; null when the layer has no Reset state left.</summary>
+        /// <summary>
+        /// The glossiness curve of the layer's Reset state, after checking its resting state writes none itself; null
+        /// when the layer has no Reset state left.
+        /// </summary>
         static AnimationCurve ResetGlossiness(AnimatorControllerLayer layer, string restingState = "Off")
         {
             Assert.That(Glossiness(State(layer, restingState).motion), Is.Null, layer.name + ": " + restingState + " never writes the property itself");
@@ -64,7 +67,8 @@ namespace DocMe.AvatarDoctor.Editor
         static MaterialPropertyTarget Shine(TestAvatar a, float value) => new MaterialPropertyTarget { renderer = a.Body, property = "_Glossiness", type = PropertyValueType.Float, value = value };
 
         /// <summary>The whole build the way NDMF runs it: AvatarDoc's own pass, then the final pass the Optimizing phase runs after every other tool.</summary>
-        /// <param name="betweenPasses">Runs on the FX controller after AvatarDoc's own pass and before the final one, where Modular Avatar and VRCFury would change it.</param>
+        /// <param name="betweenPasses">Runs on the FX controller after AvatarDoc's own pass and before the final one,
+        /// where Modular Avatar and VRCFury would change it.</param>
         AnimatorController BuildAll(TestAvatar target = null, System.Action<VirtualAnimatorController> betweenPasses = null)
         {
             target = target ?? avatar;

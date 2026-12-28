@@ -24,7 +24,10 @@ namespace DocMe.AvatarDoctor.Editor
         };
     }
 
-    /// <summary>Whether a first-use tip has already been dismissed, and turning them all back on. A view receives one of these rather than talking to EditorPrefs directly, so a test can hand it a store that never touches the real one.</summary>
+    /// <summary>
+    /// Whether a first-use tip has already been dismissed, and turning them all back on. A view receives one of these
+    /// rather than talking to EditorPrefs directly, so a test can hand it a store that never touches the real one.
+    /// </summary>
     public interface ITipStore
     {
         bool IsDismissed(string tipKind);
@@ -32,7 +35,10 @@ namespace DocMe.AvatarDoctor.Editor
         void ResetAll();
     }
 
-    /// <summary>The real store: one EditorPrefs key per tip kind, under a single AvatarDoc prefix, shared by every component and every project this Editor opens.</summary>
+    /// <summary>
+    /// The real store: one EditorPrefs key per tip kind, under a single AvatarDoc prefix, shared by every component and
+    /// every project this Editor opens.
+    /// </summary>
     public sealed class EditorPrefsTipStore : ITipStore
     {
         const string Prefix = "DocMe.AvatarDoc.Tip:";

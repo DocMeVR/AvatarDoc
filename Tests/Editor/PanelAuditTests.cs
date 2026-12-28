@@ -14,9 +14,8 @@ using VRC.SDK3.Dynamics.PhysBone.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The creator's "look over all UI elements" ask, measured through PanelAudit against a
-    /// real, laid out 360px wide panel (LayoutProbe) rather than eyeballed. Each test builds one group of panels the
-    /// brief named and audits every one of them; a failure names the offending element and the rule it broke.
+    /// Audits every kind of panel in a real, laid out inspector of 360 px. Each test builds one group of panels; a failure
+    /// names the element and the rule it broke (PanelAudit).
     /// </summary>
     public class PanelAuditTests
     {
@@ -56,11 +55,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The target list rows' own trailing "x" remove buttons are the audit's one deliberate exception, named
-        /// once here with the reason the brief asks for: an intentional trailing action control, the same shape
-        /// as the header's own Show and Remove, not a data field the 112px column or the "never after a growing
-        /// field" rule was built to measure. The tree row's own Move to, Duplicate and Delete buttons that used to
-        /// need the same exception are gone: those actions live in the right click menu only now.
+        /// The remove buttons at the end of the target list rows are the one exception: they are actions, not fields,
+        /// so the 112 px column does not apply to them.
         /// </summary>
         internal static PanelAudit.AllowList StandardAllowList() => new PanelAudit.AllowList()
             .Allow(e => e.name == "remove" && e.ClassListContains("ad-w-24"), "a target list row's own trailing x remove button: deliberately at the row's far end, removing the whole row rather than a field on it")
@@ -291,7 +287,10 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        /// <summary>The arrow is a real Toggle carrying Unity's own Foldout toggle class, so Unity's own stylesheet draws its triangle rather than a drawn on glyph.</summary>
+        /// <summary>
+        /// The arrow is a real Toggle carrying Unity's own Foldout toggle class, so Unity's own stylesheet draws its
+        /// triangle rather than a drawn on glyph.
+        /// </summary>
         [Test]
         public void StatusArrowIsUnitysFoldoutArrow()
         {
@@ -312,7 +311,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(checkmark.ClassListContains(Foldout.checkmarkUssClassName), Is.True, "the checkmark carries the foldout checkmark class, which is what draws the triangle");
         }
 
-        /// <summary>Summary sits at the status row's own right end, with Show directly before it, both on the row's own vertical centre, at both the default and a wider width.</summary>
+        /// <summary>
+        /// Summary sits at the status row's own right end, with Show directly before it, both on the row's own vertical
+        /// centre, at both the default and a wider width.
+        /// </summary>
         [Test]
         public void SummarySitsAtTheStatusRowsRightEnd()
         {
@@ -597,7 +599,10 @@ namespace DocMe.AvatarDoctor.Editor
             public bool FontsSet;
         }
 
-        /// <summary>A fresh view at this width, every entry's panel, the header with its settings open and the mode row: what the audit finds, and every text cut short.</summary>
+        /// <summary>
+        /// A fresh view at this width, every entry's panel, the header with its settings open and the mode row: what
+        /// the audit finds, and every text cut short.
+        /// </summary>
         Measured MeasurePanels(AvatarDoc menu, MenuEntry[] entries, float width)
         {
             var result = new Measured();
@@ -660,7 +665,10 @@ namespace DocMe.AvatarDoctor.Editor
             return string.Join(" < ", names);
         }
 
-        /// <summary>NDMF's font for a language through NDMF's own loader, which is private: its public call hands out only the font of the language NDMF shows, and a test cannot change that without saving it.</summary>
+        /// <summary>
+        /// NDMF's font for a language through NDMF's own loader, which is private: its public call hands out only the
+        /// font of the language NDMF shows, and a test cannot change that without saving it.
+        /// </summary>
         static StyleFontDefinition NdmfFont(string language)
         {
             var font = TryNdmfFont(language);

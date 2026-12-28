@@ -95,7 +95,10 @@ namespace DocMe.AvatarDoctor.Editor
             return row.Owner != null ? "avatardoc" : null;
         }
 
-        /// <summary>Every tag id this row carries, across all four groups. A row can carry several, including more than one from the same group only when that is genuinely true (State often is).</summary>
+        /// <summary>
+        /// Every tag id this row carries, across all four groups. A row can carry several, including more than one from
+        /// the same group only when that is genuinely true (State often is).
+        /// </summary>
         public static IEnumerable<string> TagsFor(TreeRow row)
         {
             var kind = KindValue(row.Kind);
@@ -118,7 +121,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Every tag id present on at least one of these rows, grouped and in a stable order, for the filter menu to offer only what actually exists on this avatar right now.</summary>
+        /// <summary>
+        /// Every tag id present on at least one of these rows, grouped and in a stable order, for the filter menu to
+        /// offer only what actually exists on this avatar right now.
+        /// </summary>
         public static List<string> Available(IEnumerable<TreeRow> rows)
         {
             var seen = new HashSet<string>();
@@ -129,7 +135,10 @@ namespace DocMe.AvatarDoctor.Editor
             return ordered;
         }
 
-        /// <summary>True when a row satisfies the ticked tags: OR within a group, AND across the groups that have any tag ticked at all. True for every row when nothing is ticked.</summary>
+        /// <summary>
+        /// True when a row satisfies the ticked tags: OR within a group, AND across the groups that have any tag ticked
+        /// at all. True for every row when nothing is ticked.
+        /// </summary>
         public static bool Matches(TreeRow row, IReadOnlyCollection<string> activeTagIds)
         {
             if (activeTagIds == null || activeTagIds.Count == 0) return true;

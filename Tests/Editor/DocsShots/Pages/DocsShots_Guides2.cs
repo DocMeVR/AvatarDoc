@@ -464,7 +464,10 @@ namespace DocMe.AvatarDoctor.Editor
             return machine;
         }
 
-        /// <summary>A state on the FX controller's first layer playing a clip that moves one face shape from 0 to 100. The clip and the state go into added.</summary>
+        /// <summary>
+        /// A state on the FX controller's first layer playing a clip that moves one face shape from 0 to 100. The clip
+        /// and the state go into added.
+        /// </summary>
         internal static void AddFxShapeClip(DocsAvatar avatar, string name, string shape, List<Object> added)
         {
             var clip = TestAvatar.ShapeClip(name, avatar.Face.name, shape, 0f, 100f);
@@ -480,7 +483,10 @@ namespace DocMe.AvatarDoctor.Editor
             return go;
         }
 
-        /// <summary>A picture of one tree row's panel alone, for a row that is not an entry: the row revealed by its key and selected, the mode row, the header and the tree left out.</summary>
+        /// <summary>
+        /// A picture of one tree row's panel alone, for a row that is not an entry: the row revealed by its key and
+        /// selected, the mode row, the header and the tree left out.
+        /// </summary>
         internal static DocsShotSpec KeyPanelShot(AvatarDoc menu, string rowKey, string name, params (string, int)[] markers) => new DocsShotSpec
         {
             Page = Page,
@@ -497,7 +503,10 @@ namespace DocMe.AvatarDoctor.Editor
             Markers = markers,
         };
 
-        /// <summary>A picture of the toolbar, the tree and the selected row's panel: select runs first, then the mode row and the header are left out.</summary>
+        /// <summary>
+        /// A picture of the toolbar, the tree and the selected row's panel: select runs first, then the mode row and
+        /// the header are left out.
+        /// </summary>
         internal static DocsShotSpec TreeAndPanelShot(AvatarDoc menu, Action<AvatarDoctorView> select, string name, params (string, int)[] markers) => new DocsShotSpec
         {
             Page = Page,

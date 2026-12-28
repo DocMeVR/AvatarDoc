@@ -6,11 +6,9 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// NDMF's font for the shared language (the one Modular Avatar shows), so Japanese and Chinese text takes that
-    /// language's own character forms rather than whatever font the system falls back to. English keeps Unity's own
-    /// font. NDMF keeps an element it has given a font following every later language, English included, and has no
-    /// call to let go of one, so only elements built anew for each language get it: the parts a view builds again on
-    /// a language change, the contents a window or inspector builds again, a menu.
+    /// NDMF's font for the chosen language, so Japanese and Chinese text gets that language's own character forms.
+    /// English keeps Unity's font. NDMF never lets go of an element it gave a font, so only elements built anew for
+    /// each language get one.
     /// </summary>
     public static class LanguageFont
     {
@@ -27,7 +25,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Gives an element NDMF's font unless the language is English. Called before the element is added anywhere, so NDMF takes it in only once it is shown.</summary>
+        /// <summary>
+        /// Gives an element NDMF's font unless the language is English. Called before the element is added anywhere, so
+        /// NDMF takes it in only once it is shown.
+        /// </summary>
         public static void Apply(VisualElement element)
         {
             if (element != null && Applies) Applier(element);

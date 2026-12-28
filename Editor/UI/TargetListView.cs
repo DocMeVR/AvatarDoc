@@ -36,14 +36,21 @@ namespace DocMe.AvatarDoctor.Editor
         readonly bool radial;
         readonly bool link;
         readonly bool pinned;
-        /// <summary>Non-null for every blendshape list that offers Capture: the entry its captured rows belong to. Only a toggle's or a trigger's list also offers Hold the rest and shows the rule lines, see <see cref="ShowsRule"/>.</summary>
+        /// <summary>
+        /// Non-null for every blendshape list that offers Capture: the entry its captured rows belong to. Only a
+        /// toggle's or a trigger's list also offers Hold the rest and shows the rule lines, see <see
+        /// cref="ShowsRule"/>.
+        /// </summary>
         readonly MenuEntry captureEntry;
         readonly ListView listView = new ListView();
         VisualElement rulesBox;
         VisualElement shapeSetStatusBox;
         string lastShapeSetStatus = "";
 
-        /// <summary>Set when a row changes its height (the off value line appears or goes), so the next reload rebuilds the rows instead of only rebinding them.</summary>
+        /// <summary>
+        /// Set when a row changes its height (the off value line appears or goes), so the next reload rebuilds the rows
+        /// instead of only rebinding them.
+        /// </summary>
         bool rebuildRows;
         readonly Label count = new Label();
 
@@ -64,7 +71,10 @@ namespace DocMe.AvatarDoctor.Editor
         public bool IsLinkMode => link;
         /// <summary>True for an override's blendshape list: rows show a slider labelled "Pinned value" and no mode dropdown.</summary>
         public bool IsPinnedMode => pinned;
-        /// <summary>Only a toggle's or a trigger's blendshape list carries the rules that hold the rest of a mesh: a radial has two ends, and an override already pins by kind (MenuEntry.OffersShapeSets).</summary>
+        /// <summary>
+        /// Only a toggle's or a trigger's blendshape list carries the rules that hold the rest of a mesh: a radial has
+        /// two ends, and an override already pins by kind (MenuEntry.OffersShapeSets).
+        /// </summary>
         bool ShowsRule => captureEntry != null && captureEntry.OffersShapeSets;
 
         public TargetListView(AvatarDoctorView owner, SerializedProperty list, Kind kind, bool radial, bool link = false, bool pinned = false, MenuEntry captureEntry = null)
@@ -200,20 +210,21 @@ namespace DocMe.AvatarDoctor.Editor
 
         bool Accepts(GameObject go) => go != null && !MenuModel.IsOutsideAvatar(owner.Plan.AvatarRoot, go.transform);
 
-        /// <summary>Whether this entry's component is locked. Every write below is guarded by this, since the list writes its entry's SerializedProperty directly rather than going through EntryEditing or MenuEditing.</summary>
+        /// <summary>
+        /// Whether this entry's component is locked. Every write below is guarded by this, since the list writes its
+        /// entry's SerializedProperty directly rather than going through EntryEditing or MenuEditing.
+        /// </summary>
         bool Locked => owner.Locked;
 
         void UpdateCount() => count.text = list.arraySize.ToString();
 
-        /// <summary>
-        /// Whether the serialized array this list was built on still belongs to the given entry: the same
-        /// component, a path under the entry's own element, and an array that still resolves. False means the
-        /// entry moved or went away under the panel, so a bind would read a different entry's list, or past the
-        /// end of the array. Read by a test after a delete.
-        /// </summary>
         /// <summary>The serialized path this list was built on. Read by a test's failure message.</summary>
         public string BoundPath => list.propertyPath;
 
+        /// <summary>
+        /// Whether the array this list was built on still belongs to the entry. False means the entry moved or went away
+        /// under the panel, so a bind would read another entry's list or past its end. Read by a test after a delete.
+        /// </summary>
         public bool DescribesEntry(SerializedProperty entryProperty)
         {
             if (entryProperty == null) return false;
@@ -290,7 +301,10 @@ namespace DocMe.AvatarDoctor.Editor
             return Follow();
         }
 
-        /// <summary>A property by a path taken while this list was built or bound, which names the entry by the place it had then; null when the entry is gone.</summary>
+        /// <summary>
+        /// A property by a path taken while this list was built or bound, which names the entry by the place it had
+        /// then; null when the entry is gone.
+        /// </summary>
         SerializedProperty Find(string path)
         {
             if (!Follow()) return null;
@@ -298,7 +312,10 @@ namespace DocMe.AvatarDoctor.Editor
             return owner.SerializedObject.FindProperty(path);
         }
 
-        /// <summary>The entry the capture buttons and rule lines write to, as the component holds it now. The entry object a panel was built with is a stale copy once an Undo restored the list.</summary>
+        /// <summary>
+        /// The entry the capture buttons and rule lines write to, as the component holds it now. The entry object a
+        /// panel was built with is a stale copy once an Undo restored the list.
+        /// </summary>
         MenuEntry CapturedEntry() => captureEntry == null ? null : owner.Menu.FindEntry(captureEntry.id);
 
         /// <summary>
@@ -321,7 +338,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (captureEntry != null) RefreshRules();
         }
 
-        /// <summary>Rewrites one row from the data, exactly as a reload does. Public because an unattached ListView never materialises its rows, so that path can only be taken directly.</summary>
+        /// <summary>
+        /// Rewrites one row from the data, exactly as a reload does. Public because an unattached ListView never
+        /// materialises its rows, so that path can only be taken directly.
+        /// </summary>
         public void ReloadRow(VisualElement row)
         {
             if (row?.userData is int index) BindRow(row, index);
@@ -341,11 +361,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Writes one field of a recycled row. While the component is locked the write is refused and the control
-        /// is put back to what the data holds, so the lock does not depend on the panel's disabled state. The row
-        /// stands for whichever index it is bound to at the moment of the write, so the index is read out of
-        /// userData here rather than captured when the control was made. live is for a value dragged or typed
-        /// continuously: it commits without rebuilding the panel under the pointer.
+        /// Writes one field of a recycled row, at the index the row is bound to now. While the component is locked the
+        /// write is refused and the control shows the data again. live is for a value that is dragged or typed: it
+        /// saves without rebuilding the panel under the pointer.
         /// </summary>
         void WriteRow(VisualElement row, string relative, System.Action<SerializedProperty> write, System.Action revert, bool live)
         {
@@ -353,7 +371,10 @@ namespace DocMe.AvatarDoctor.Editor
             WriteField((int)row.userData, relative, write, live);
         }
 
-        /// <summary>Writes one field of the target at index through the same guard a row's own control uses. Public so that guard can be taken on its own, without a panel to dispatch a field's change event through.</summary>
+        /// <summary>
+        /// Writes one field of the target at index through the same guard a row's own control uses. Public so that
+        /// guard can be taken on its own, without a panel to dispatch a field's change event through.
+        /// </summary>
         public void WriteField(int index, string relative, System.Action<SerializedProperty> write, bool live = false)
         {
             if (Locked || !Begin()) return;
@@ -369,14 +390,20 @@ namespace DocMe.AvatarDoctor.Editor
             return property != null ? read(property) : default(T);
         }
 
-        /// <summary>The same guarded write against one element's own path, for the property row's value controls: those are built fresh on every bind, so they can hold the path they write.</summary>
+        /// <summary>
+        /// The same guarded write against one element's own path, for the property row's value controls: those are
+        /// built fresh on every bind, so they can hold the path they write.
+        /// </summary>
         void WritePath(string path, System.Action<SerializedProperty> write, System.Action revert, bool live)
         {
             if (Locked) { revert(); return; }
             WriteValueAt(path, write, live);
         }
 
-        /// <summary>Writes one property value by its own path, through the same guard a property row's value control uses. Public so that guard can be taken on its own, without a panel to dispatch a field's change event through.</summary>
+        /// <summary>
+        /// Writes one property value by its own path, through the same guard a property row's value control uses.
+        /// Public so that guard can be taken on its own, without a panel to dispatch a field's change event through.
+        /// </summary>
         public void WriteValueAt(string path, System.Action<SerializedProperty> write, bool live = false)
         {
             if (Locked || !Begin()) return;
@@ -649,11 +676,8 @@ namespace DocMe.AvatarDoctor.Editor
                     follows.tooltip = L.Text("ad.ui.target.follow_target.tip");
                     follows.AddToClassList("ad-target-object");
                     main.Add(follows);
-                    // Keep offset used to sit as a third control crammed onto the same line as the two grow object
-                    // fields: with both already claiming the row's width, its own 112px label column left the
-                    // checkbox pushed past the row's right edge, cut off. It now gets a real labelled row of its
-                    // own underneath, indented under the target/follows row the way a multi-line target's other
-                    // continuation lines are: a caption in the label column, the checkbox at the field column.
+                    // Keep offset has a line of its own, because beside the two object fields its checkbox would be cut
+                    // off at the row's right edge.
                     var keepOffsetRow = new VisualElement { name = "keep-offset-row" };
                     keepOffsetRow.AddToClassList("ad-row");
                     keepOffsetRow.AddToClassList("ad-target-off");
@@ -733,7 +757,10 @@ namespace DocMe.AvatarDoctor.Editor
             return items;
         }
 
-        /// <summary>The objects of this avatar the row at index names: the object, a renderer's or a path root's object, a follow's object and what it follows.</summary>
+        /// <summary>
+        /// The objects of this avatar the row at index names: the object, a renderer's or a path root's object, a
+        /// follow's object and what it follows.
+        /// </summary>
         List<GameObject> RowObjects(int index)
         {
             var found = new List<GameObject>();
@@ -970,7 +997,11 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The "set a value when off" switch and, when it is on, the off value control of the same type as the on value. Property targets have no pin mode, so a toggle target always offers this, unlike a radial's fixed two ends.</summary>
+        /// <summary>
+        /// The "set a value when off" switch and, when it is on, the off value control of the same type as the on
+        /// value. Property targets have no pin mode, so a toggle target always offers this, unlike a radial's fixed two
+        /// ends.
+        /// </summary>
         void AddExplicitOffControls(VisualElement values, SerializedProperty explicitOffProperty, string elementPath, System.Func<VisualElement> makeOffValueControl)
         {
             if (values == null) return;
@@ -1089,7 +1120,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static readonly string[] VectorAxes = { "x", "y", "z", "w" };
 
-        /// <summary>Four number fields after an optional caption, in two pairs: a narrow row puts Z and W under X and Y, never one field alone on a line.</summary>
+        /// <summary>
+        /// Four number fields after an optional caption, in two pairs: a narrow row puts Z and W under X and Y, never
+        /// one field alone on a line.
+        /// </summary>
         VisualElement VectorControl(SerializedProperty vectorProperty, string name, string tip, string caption)
         {
             var container = new VisualElement { name = name, tooltip = tip };
@@ -1115,7 +1149,12 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>The property dropdown: every choice the renderer's shaders list, grouped into submenus by the first letter, or a fixed chunk of the alphabet when there are more than 40; "Other..." always comes first, for a property typed by hand. Its search field finds a property by its display name or its shader name, which shows beside the display name when the two differ.</summary>
+        /// <summary>
+        /// The property dropdown: every choice the renderer's shaders list, grouped into submenus by the first letter,
+        /// or a fixed chunk of the alphabet when there are more than 40; "Other..." always comes first, for a property
+        /// typed by hand. Its search field finds a property by its display name or its shader name, which shows beside
+        /// the display name when the two differ.
+        /// </summary>
         void ShowPropertyMenu(VisualElement anchorElement, Renderer renderer, string elementPath)
         {
             var anchor = anchorElement.worldBound;
@@ -1128,7 +1167,10 @@ namespace DocMe.AvatarDoctor.Editor
             AdMenu.Open(anchor, anchorElement, items, search: true);
         }
 
-        /// <summary>Applies a pick from the dropdown to the row at index, exactly as choosing it from the menu would. Public for tests and for driving the picker without opening the menu.</summary>
+        /// <summary>
+        /// Applies a pick from the dropdown to the row at index, exactly as choosing it from the menu would. Public for
+        /// tests and for driving the picker without opening the menu.
+        /// </summary>
         public void PickProperty(int index, PropertyPicker.Choice choice)
         {
             if (Follow()) SetProperty(list.GetArrayElementAtIndex(index).propertyPath, choice);
@@ -1140,7 +1182,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (Follow()) SetPropertyOther(list.GetArrayElementAtIndex(index).propertyPath, name);
         }
 
-        /// <summary>Only a property or type change counts as picking something new: repicking the same property a row already has must not overwrite what the creator has edited since.</summary>
+        /// <summary>
+        /// Only a property or type change counts as picking something new: repicking the same property a row already
+        /// has must not overwrite what the creator has edited since.
+        /// </summary>
         void SetProperty(string elementPath, PropertyPicker.Choice choice)
         {
             if (Locked || !Begin()) return;
@@ -1187,7 +1232,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.ApplyAndRefresh();
         }
 
-        /// <summary>The property's type from the shader's own reflection, or from what the material itself reports when the shader hides the property from the inspector; falls back to the row's current type when neither knows it.</summary>
+        /// <summary>
+        /// The property's type from the shader's own reflection, or from what the material itself reports when the
+        /// shader hides the property from the inspector; falls back to the row's current type when neither knows it.
+        /// </summary>
         static PropertyValueType ResolveType(Renderer renderer, Material material, string property, PropertyValueType fallback)
         {
             foreach (var choice in PropertyPicker.Choices(renderer))
@@ -1234,7 +1282,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Adds one default row of this section's own kind, exactly as its own "+ Add" button does.</summary>
         public void OnAdd(VisualElement anchor) => OnAdd(anchor.worldBound);
 
-        /// <summary>The same, opening any picker at a rectangle read earlier. Public so the panel's shared "+ Add effect" button can add to a section that is not showing yet, from a menu item that runs after the button may be gone.</summary>
+        /// <summary>
+        /// The same, opening any picker at a rectangle read earlier. Public so the panel's shared "+ Add effect" button
+        /// can add to a section that is not showing yet, from a menu item that runs after the button may be gone.
+        /// </summary>
         public void OnAdd(Rect anchor)
         {
             switch (kind)
@@ -1265,7 +1316,11 @@ namespace DocMe.AvatarDoctor.Editor
             owner.ApplyAndRefresh();
         }
 
-        /// <summary>Adds a blend shape row. An override's row starts at 0, the value that switches the shape off; every other row starts at the full weight. Growing a serialized list copies the last row, so every field is set here and none is left from it.</summary>
+        /// <summary>
+        /// Adds a blend shape row. An override's row starts at 0, the value that switches the shape off; every other
+        /// row starts at the full weight. Growing a serialized list copies the last row, so every field is set here and
+        /// none is left from it.
+        /// </summary>
         public void AddShape(SkinnedMeshRenderer renderer, string shape)
         {
             if (Locked || !Begin()) return;
@@ -1329,7 +1384,10 @@ namespace DocMe.AvatarDoctor.Editor
             return index >= 0 ? renderer.GetBlendShapeWeight(index) : 0f;
         }
 
-        /// <summary>Rebuilds the rule lines under a toggle's or a trigger's blendshape list from the entry's own data, and the capture status line every section that offers Capture carries.</summary>
+        /// <summary>
+        /// Rebuilds the rule lines under a toggle's or a trigger's blendshape list from the entry's own data, and the
+        /// capture status line every section that offers Capture carries.
+        /// </summary>
         void RefreshRules()
         {
             var current = CapturedEntry() ?? captureEntry;
@@ -1443,7 +1501,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.Refresh();
         }
 
-        /// <summary>Adds a rule that holds every other shape of mesh at its default while the entry is on, unless the entry already has one for that mesh. Public for the Hold the rest button and for tests.</summary>
+        /// <summary>
+        /// Adds a rule that holds every other shape of mesh at its default while the entry is on, unless the entry
+        /// already has one for that mesh. Public for the Hold the rest button and for tests.
+        /// </summary>
         public void HoldTheRest(SkinnedMeshRenderer mesh)
         {
             if (!EntryEditing.AddHoldRule(owner.Menu, CapturedEntry(), mesh)) return;
@@ -1503,7 +1564,12 @@ namespace DocMe.AvatarDoctor.Editor
             owner.ApplyAndRefresh();
         }
 
-        /// <summary>Adds a property row. Picking a property this way (from the "+ Add" button, with no renderer chosen yet) leaves the value at its declared default; the dropdown itself copies the current value once a renderer and a property are chosen. Growing a serialized list copies the last row, so every field is set here and none is left from it.</summary>
+        /// <summary>
+        /// Adds a property row. Picking a property this way (from the "+ Add" button, with no renderer chosen yet)
+        /// leaves the value at its declared default; the dropdown itself copies the current value once a renderer and a
+        /// property are chosen. Growing a serialized list copies the last row, so every field is set here and none is
+        /// left from it.
+        /// </summary>
         public void AddProperty(Renderer renderer, string property)
         {
             if (Locked || !Begin()) return;
@@ -1543,8 +1609,7 @@ namespace DocMe.AvatarDoctor.Editor
             var element = list.GetArrayElementAtIndex(list.arraySize - 1);
             element.FindPropertyRelative(nameof(FollowTarget.target)).objectReferenceValue = null;
             element.FindPropertyRelative(nameof(FollowTarget.follows)).objectReferenceValue = null;
-            // Off by default: a new row snaps onto the target's own origin, which is what the grab case wants
-            // out of the box.
+            // Off by default: a new row snaps onto the target's origin, which is what a grab wants.
             element.FindPropertyRelative(nameof(FollowTarget.keepOffset)).boolValue = false;
             owner.ApplyAndRefresh();
         }

@@ -77,7 +77,10 @@ namespace DocMe.AvatarDoctor.Editor
             b.PushChangeGameObjectOrComponentPropertiesEvent(ref args);
         };
 
-        /// <summary>What EditorUtility.SetDirty publishes for the scene of the object it dirtied: a probe on 2026-10-09 saw one of these for every call, and no property change of its own.</summary>
+        /// <summary>
+        /// What EditorUtility.SetDirty publishes for the scene of the object it dirtied: one of these per call and no
+        /// property change.
+        /// </summary>
         static Push SceneChanged(Scene scene) => (ref ObjectChangeEventStream.Builder b) =>
         {
             var args = new ChangeSceneEventArgs(scene);
@@ -177,7 +180,10 @@ namespace DocMe.AvatarDoctor.Editor
             return sm;
         }
 
-        /// <summary>Takes the Undo records Unity's animator calls left for the controller and its sub assets off the shared Undo stack before they are destroyed.</summary>
+        /// <summary>
+        /// Takes the Undo records Unity's animator calls left for the controller and its sub assets off the shared Undo
+        /// stack before they are destroyed.
+        /// </summary>
         static void ForgetAnimatorUndo(AnimatorController controller)
         {
             if (controller == null) return;
@@ -672,7 +678,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(AvatarPlanCache.LastInvalidationReason, Does.Contain("Material 'A'"));
         }
 
-        /// <summary>Poiyomi locks a variant through its root, so the plan reads the root's marks: a change made in the root's own inspector names only the root.</summary>
+        /// <summary>
+        /// Poiyomi locks a variant through its root, so the plan reads the root's marks: a change made in the root's
+        /// own inspector names only the root.
+        /// </summary>
         [Test]
         public void TheRootOfAVariantATargetReadsDropsItsAvatarsPlan()
         {

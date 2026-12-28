@@ -136,8 +136,6 @@ namespace DocMe.AvatarDoctor.Editor
             return reset;
         }
 
-        // ---- the creator's avatar in small ----------------------------------------------------------------------
-
         /// <summary>Gives every layer of the avatar's own FX full weight, the way a real controller sets its layers.</summary>
         void FullWeights()
         {
@@ -192,7 +190,10 @@ namespace DocMe.AvatarDoctor.Editor
             FullWeights();
         }
 
-        /// <summary>A blink loop the way a VRCFury blink setup builds one: an idle state with no motion, a blink state that animates the shape, both Write Defaults off, looping by exit time. No ownership clause accepts it.</summary>
+        /// <summary>
+        /// A blink loop the way a VRCFury blink setup builds one: an idle state with no motion, a blink state that
+        /// animates the shape, both Write Defaults off, looping by exit time. No ownership clause accepts it.
+        /// </summary>
         void BlinkLoop(string shape)
         {
             var blinkClip = TestAvatar.ShapeClip("Blink " + shape, "Body", shape, 0f, 100f);
@@ -242,8 +243,6 @@ namespace DocMe.AvatarDoctor.Editor
             var reset = AssertResetsOnce(layer, "Far", "Near");
             Assert.That(Shape(reset.motion, "Blush").Evaluate(0f), Is.EqualTo(5f), "the shape goes back to its rest value once, on the way out");
         }
-
-        // ---- every layer that pins a shape ----------------------------------------------------------------------
 
         [Test]
         public void APinnedToggleResetsOnceThenLetsGo()
@@ -515,8 +514,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- an owner that really holds the shape ---------------------------------------------------------------
-
         void DirectFaceTracking(string shape, float value)
         {
             var parameter = "FT/" + shape;
@@ -571,8 +568,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(State(layer, "On").transitions.Single().destinationState.name, Is.EqualTo("Off"));
             Assert.That(Shapes(State(layer, "Off").motion, "Face"), Is.Empty);
         }
-
-        // ---- played back ----------------------------------------------------------------------------------------
 
         /// <summary>
         /// The built FX controller, played on the avatar by a manual playable graph, one step of time per frame. Every
@@ -835,7 +830,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A gesture face the way a Write Defaults on avatar builds one: Idle plays nothing, Face holds the shape at value while GestureLeft is 1, both Write Defaults on. Returns the parameter.</summary>
+        /// <summary>
+        /// A gesture face the way a Write Defaults on avatar builds one: Idle plays nothing, Face holds the shape at
+        /// value while GestureLeft is 1, both Write Defaults on. Returns the parameter.
+        /// </summary>
         string GestureFace(string shape, float value, bool writeDefaults = true)
         {
             const string parameter = "GestureLeft";
@@ -904,8 +902,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(LayerIndex(fx, PinLayerState.RestLayerName), Is.EqualTo(-1), "and no rest layer is built for it");
         }
 
-        // ---- the default look in the uploaded avatar --------------------------------------------------------
-
         MenuEntry FaceOnByDefault()
         {
             var face = menu.AddEntry(EntryKind.Toggle, "Face");
@@ -916,7 +912,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static int LayerIndex(AnimatorController fx, string name) => System.Array.FindIndex(fx.layers, l => l.name == name);
 
-        /// <summary>Empty Write Defaults on layers added to the avatar's FX, after its own or in front of them, the way Modular Avatar's MMD relay and VRCFury's MMD Compatibility fill the first slots.</summary>
+        /// <summary>
+        /// Empty Write Defaults on layers added to the avatar's FX, after its own or in front of them, the way Modular
+        /// Avatar's MMD relay and VRCFury's MMD Compatibility fill the first slots.
+        /// </summary>
         void EmptyLayers(int count, bool first)
         {
             for (int i = 0; i < count; i++)

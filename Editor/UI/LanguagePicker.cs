@@ -100,7 +100,10 @@ namespace DocMe.AvatarDoctor.Editor
             return char.ToUpper(name[0], CultureInfo.InvariantCulture) + name.Substring(1);
         }
 
-        /// <summary>NDMF's own lookup of a language's name (internal to NDMF), so the picker reads exactly as NDMF's switcher does. Null when this NDMF version has none.</summary>
+        /// <summary>
+        /// NDMF's own lookup of a language's name (internal to NDMF), so the picker reads exactly as NDMF's switcher
+        /// does. Null when this NDMF version has none.
+        /// </summary>
         static readonly MethodInfo ndmfNativeName = typeof(LanguagePrefs).GetMethod("GetLocaleNativeName",
             BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(string) }, null);
 
@@ -117,7 +120,10 @@ namespace DocMe.AvatarDoctor.Editor
                     if (ndmfNativeName.Invoke(null, new object[] { code }) is string name && name.Length > 0 && !string.Equals(name, code, StringComparison.OrdinalIgnoreCase))
                         return name;
                 }
-                catch (Exception) { }
+                catch (Exception)
+                {
+                    // An NDMF without this list leaves .NET's name below.
+                }
             }
             try { return CultureInfo.GetCultureInfo(code).NativeName; }
             catch (ArgumentException) { return code; }

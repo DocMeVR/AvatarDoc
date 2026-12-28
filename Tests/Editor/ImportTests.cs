@@ -435,7 +435,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(candidate.Path, Is.EqualTo(new List<string> { "Hats" }));
         }
 
-        /// <summary>A Menu Item toggle with one Object Toggle, on the given parameter (none when null). Made the way the component's own Reset makes one: an automatic value of 1.</summary>
+        /// <summary>
+        /// A Menu Item toggle with one Object Toggle, on the given parameter (none when null). Made the way the
+        /// component's own Reset makes one: an automatic value of 1.
+        /// </summary>
         ModularAvatarMenuItem AddReactiveToggle(string label, string parameter, GameObject target)
         {
             var go = new GameObject("MA " + label);
@@ -646,7 +649,10 @@ namespace DocMe.AvatarDoctor.Editor
             return controller.layers[controller.layers.Length - 1].stateMachine;
         }
 
-        /// <summary>restsOn reproduces the shape of the real Shading LTCGI layer: the same two states and conditions, but the layer starts in its On state because the parameter defaults to true.</summary>
+        /// <summary>
+        /// restsOn reproduces the shape of the real Shading LTCGI layer: the same two states and conditions, but the
+        /// layer starts in its On state because the parameter defaults to true.
+        /// </summary>
         static AnimatorState AddBoolLayer(AnimatorController controller, string layerName, string parameter, AnimationClip off, AnimationClip on, bool restsOn = false)
         {
             controller.AddParameter(parameter, AnimatorControllerParameterType.Bool);
@@ -667,7 +673,10 @@ namespace DocMe.AvatarDoctor.Editor
             return onState;
         }
 
-        /// <summary>A float layer of one state with a 1D blend tree, thresholds evenly spread from 0 to 1. blendParameterY is set the way Unity leaves it on a tree made in the Animator window, which a 1D tree never reads.</summary>
+        /// <summary>
+        /// A float layer of one state with a 1D blend tree, thresholds evenly spread from 0 to 1. blendParameterY is
+        /// set the way Unity leaves it on a tree made in the Animator window, which a 1D tree never reads.
+        /// </summary>
         static BlendTree AddBlendLayer(AnimatorController controller, string layerName, string parameter, params AnimationClip[] clips)
         {
             controller.AddParameter(parameter, AnimatorControllerParameterType.Float);
@@ -1887,7 +1896,11 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Adds a hand made toggle layer to the test avatar's FX controller: an Off state and an On state whose motion the caller sets, reached by one condition on paramName. Full weight and no mask, so only the thing under test makes it unsupported.</summary>
+        /// <summary>
+        /// Adds a hand made toggle layer to the test avatar's FX controller: an Off state and an On state whose motion
+        /// the caller sets, reached by one condition on paramName. Full weight and no mask, so only the thing under
+        /// test makes it unsupported.
+        /// </summary>
         AnimatorState AddFxToggleLayer(string layerName, string paramName, AnimatorControllerParameterType type, AnimatorConditionMode mode, float threshold)
         {
             if (avatar.Fx.parameters.All(p => p.name != paramName)) avatar.Fx.AddParameter(paramName, type);

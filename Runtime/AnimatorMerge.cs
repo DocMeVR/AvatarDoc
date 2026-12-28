@@ -15,7 +15,10 @@ namespace DocMe.AvatarDoctor
         public RuntimeAnimatorController controller;
         /// <summary>Empty: clip paths start at the avatar root. Otherwise every path is prefixed with the path from the avatar root to this object.</summary>
         public Transform pathRoot;
-        /// <summary>States take the avatar's Write Defaults decision. A layer that is one state with a direct blend tree keeps Write Defaults on either way.</summary>
+        /// <summary>
+        /// States take the avatar's Write Defaults decision. A layer that is one state with a direct blend tree keeps
+        /// Write Defaults on either way.
+        /// </summary>
         public bool matchWriteDefaults = true;
         /// <summary>Layer names left out of the merge.</summary>
         public List<string> skipLayers = new List<string>();

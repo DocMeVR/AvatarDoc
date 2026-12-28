@@ -2022,10 +2022,16 @@ namespace DocMe.AvatarDoctor.Editor
             return AvatarPlanCache.GetFor(menu).Messages.Where(m => m.Severity != MessageSeverity.Info).Select(m => m.Key).ToList();
         }
 
-        /// <summary>The capture's own steps short of the screen read: the host window, the arrange step, the list rows, the crop and the markers. Each marker's element must be shown and end inside the kept picture.</summary>
+        /// <summary>
+        /// The capture's own steps short of the screen read: the host window, the arrange step, the list rows, the crop
+        /// and the markers. Each marker's element must be shown and end inside the kept picture.
+        /// </summary>
         static void Rehearse(DocsShotSpec spec, Action<VisualElement> check) => Rehearse(spec, (view, keptBottom) => check(view));
 
-        /// <summary>The same, handing the check the bottom of the kept picture in world points, for a picture that shows something outside the view, such as an open menu.</summary>
+        /// <summary>
+        /// The same, handing the check the bottom of the kept picture in world points, for a picture that shows
+        /// something outside the view, such as an open menu.
+        /// </summary>
         static void Rehearse(DocsShotSpec spec, Action<VisualElement, float> check)
         {
             InspectorShots.InHostWindow(spec.View, spec.Width, spec.Height, (window, frame) =>

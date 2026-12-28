@@ -204,7 +204,11 @@ namespace DocMe.AvatarDoctor.Editor
             finally { if (icon != null) Object.DestroyImmediate(icon); }
         }
 
-        /// <summary>A world-space canvas on the UI layer, one unit in front of the frame's camera and big enough to cover the whole view, drawn by its own CanvasRenderer: what a scene with world-space labels (Lightbox Viewer's) has next to an avatar.</summary>
+        /// <summary>
+        /// A world-space canvas on the UI layer, one unit in front of the frame's camera and big enough to cover the
+        /// whole view, drawn by its own CanvasRenderer: what a scene with world-space labels (Lightbox Viewer's) has
+        /// next to an avatar.
+        /// </summary>
         static GameObject WorldCanvasInFrontOf(IconCapture.Frame frame, out Mesh mesh)
         {
             var go = new GameObject("World canvas", typeof(Canvas), typeof(CanvasRenderer)) { layer = LayerMask.NameToLayer("UI") };
@@ -535,7 +539,10 @@ namespace DocMe.AvatarDoctor.Editor
             finally { Object.DestroyImmediate(texture); }
         }
 
-        /// <summary>A frame far enough behind the fit distance that the target looks small and zoomed out in it, the complaint RenderFitted exists to fix.</summary>
+        /// <summary>
+        /// A frame far enough behind the fit distance that the target looks small and zoomed out in it, the complaint
+        /// RenderFitted exists to fix.
+        /// </summary>
         static IconCapture.Frame ZoomedOut(IconCapture.Frame near, Bounds bounds, float times)
         {
             var forward = near.Rotation * Vector3.forward;
@@ -544,7 +551,10 @@ namespace DocMe.AvatarDoctor.Editor
             return far;
         }
 
-        /// <summary>The width and height, in pixels, of the box around every pixel whose alpha is at or above the threshold. (0, 0) when there is none.</summary>
+        /// <summary>
+        /// The width and height, in pixels, of the box around every pixel whose alpha is at or above the threshold. (0,
+        /// 0) when there is none.
+        /// </summary>
         static (int width, int height) OpaqueExtent(Texture2D texture, float alphaThreshold)
         {
             var pixels = texture.GetPixels32();
@@ -823,7 +833,10 @@ namespace DocMe.AvatarDoctor.Editor
             b.PushChangeGameObjectOrComponentPropertiesEvent(ref args);
         };
 
-        /// <summary>Whether this window's own handler is among the ones ObjectChangeEvents calls. Unity keeps them in the private EventWithPerformanceTracker m_ChangesPublishedEvent.</summary>
+        /// <summary>
+        /// Whether this window's own handler is among the ones ObjectChangeEvents calls. Unity keeps them in the
+        /// private EventWithPerformanceTracker m_ChangesPublishedEvent.
+        /// </summary>
         static bool Listens(IconCaptureWindow window)
         {
             var field = typeof(ObjectChangeEvents).GetField("m_ChangesPublishedEvent", BindingFlags.NonPublic | BindingFlags.Static);
@@ -924,7 +937,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Matches IconBatch's own private frame synthesis, so the test can reproduce the exact frame the batch will pick whether or not a Scene view happens to be open in this Editor session.</summary>
+        /// <summary>
+        /// Matches IconBatch's own private frame synthesis, so the test can reproduce the exact frame the batch will
+        /// pick whether or not a Scene view happens to be open in this Editor session.
+        /// </summary>
         static IconCapture.Frame SynthesizedFrame(Transform avatarRoot, Bounds bounds)
         {
             var forward = avatarRoot != null ? avatarRoot.forward : Vector3.forward;

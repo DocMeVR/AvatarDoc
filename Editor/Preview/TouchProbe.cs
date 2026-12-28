@@ -58,12 +58,10 @@ namespace DocMe.AvatarDoctor.Editor
     }
 
     /// <summary>
-    /// Measures the avatar's contact touch triggers against the test hand the way VRChat measures a receiver: each
-    /// receiver sits where the build puts it (TouchBuilder.CreateContact: a child of the anchor at the offset, the radius
-    /// clamped, scaled by the anchor's largest axis), and a Proximity value runs from 0 at its edge to 1 at its centre,
-    /// read at the hand's centre. A toggle condition or gate reads the scene preview; a parameter or a PhysBone
-    /// condition counts as met, as everywhere else in the preview. A trigger with no contact among its conditions, a
-    /// blend shape trigger and a parameter Fade are left out.
+    /// Measures the avatar's touch triggers against the test hand the way VRChat measures a receiver: placed and scaled
+    /// as TouchBuilder.CreateContact does, with a Proximity value from 0 at the edge to 1 at the centre. A parameter or
+    /// PhysBone condition counts as met. A trigger without a contact, a blend shape trigger and a parameter Fade are
+    /// left out.
     /// </summary>
     public static class TouchProbe
     {
@@ -120,7 +118,10 @@ namespace DocMe.AvatarDoctor.Editor
             return condition.contactTags.Any(t => t != null && carried.Contains(t.Trim()));
         }
 
-        /// <summary>Whether a trigger is one the test hand sets off: a trigger with a contact among the conditions the build reads, whatever its When starts with, but not one a blend shape drives or a parameter fades.</summary>
+        /// <summary>
+        /// Whether a trigger is one the test hand sets off: a trigger with a contact among the conditions the build
+        /// reads, whatever its When starts with, but not one a blend shape drives or a parameter fades.
+        /// </summary>
         public static bool Simulates(MenuEntry entry)
         {
             if (entry == null || entry.kind != EntryKind.Trigger) return false;
@@ -190,7 +191,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Whether one condition holds with the hand where it is: a contact is measured, and kept on the result for drawing; a toggle reads the preview; a parameter or a PhysBone counts as met.</summary>
+        /// <summary>
+        /// Whether one condition holds with the hand where it is: a contact is measured, and kept on the result for
+        /// drawing; a toggle reads the preview; a parameter or a PhysBone counts as met.
+        /// </summary>
         static bool Holds(WhenCondition condition, TestHand hand, MenuTree tree, ParameterPlan plan, ProbedTrigger result)
         {
             switch (condition.kind)

@@ -41,7 +41,10 @@ namespace DocMe.AvatarDoctor.Editor
             window.Show();
         }
 
-        /// <summary>Gives the window what it adds and builds the panel. Tests call this after ScriptableObject.CreateInstance, so no real window shows.</summary>
+        /// <summary>
+        /// Gives the window what it adds and builds the panel. Tests call this after ScriptableObject.CreateInstance,
+        /// so no real window shows.
+        /// </summary>
         public void Init(AddDraft value)
         {
             draft = value ?? new AddDraft();
@@ -72,7 +75,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>An undo can take back what Add made and put the value back where it was, so the line saying what was made goes and the value now is read again.</summary>
+        /// <summary>
+        /// An undo can take back what Add made and put the value back where it was, so the line saying what was made
+        /// goes and the value now is read again.
+        /// </summary>
         void OnUndo()
         {
             status = "";
@@ -162,8 +168,6 @@ namespace DocMe.AvatarDoctor.Editor
             body.Add(said);
             LanguageFont.ApplyToChildren(root);
         }
-
-        // ---- what it changes ---------------------------------------------------------------------------------------
 
         void BuildWhat(VisualElement body)
         {
@@ -272,8 +276,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
             return items;
         }
-
-        // ---- what it makes -----------------------------------------------------------------------------------------
 
         void BuildMake(VisualElement body)
         {
@@ -406,8 +408,6 @@ namespace DocMe.AvatarDoctor.Editor
             return items;
         }
 
-        // ---- the values --------------------------------------------------------------------------------------------
-
         void BuildValues(VisualElement body)
         {
             bool radial = AddToAvatarDoc.MakesRadial(draft);
@@ -428,7 +428,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>One value in its own row, with its own label at the column: a slider for a blend shape or a range, a number, a colour or four numbers.</summary>
+        /// <summary>
+        /// One value in its own row, with its own label at the column: a slider for a blend shape or a range, a number,
+        /// a colour or four numbers.
+        /// </summary>
         VisualElement ValueField(string fieldName, string label, string tip, Vector4 value, Action<Vector4> write)
         {
             var row = new VisualElement { name = fieldName + "-row" };
@@ -473,8 +476,6 @@ namespace DocMe.AvatarDoctor.Editor
             return row;
         }
 
-        // ---- putting it back, Poiyomi ------------------------------------------------------------------------------
-
         void BuildOptions(VisualElement body)
         {
             bool radial = AddToAvatarDoc.MakesRadial(draft);
@@ -506,8 +507,6 @@ namespace DocMe.AvatarDoctor.Editor
             if (baked.Count > 0)
                 body.Add(WarnBox("ad-add-baked", string.Format(L.Text(UiText.CountKey(baked.Count, "ad.ui.add_from.baked")), draft.property, baked.Count, L.JoinList(baked.Select(m => m.name)))));
         }
-
-        // ---- building blocks ---------------------------------------------------------------------------------------
 
         /// <summary>A row with its caption at the label column; the caption carries the tooltip of the control after it.</summary>
         static VisualElement Row(string rowName, string labelKey, string tipKey = null)

@@ -172,7 +172,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         void OpenParts() => AdMenu.Open(part.worldBound, part, PartItems());
 
-        /// <summary>Reads again whether the avatar has a trigger the hand sets off. Called with every header refresh, from the plan the header already holds.</summary>
+        /// <summary>
+        /// Reads again whether the avatar has a trigger the hand sets off. Called with every header refresh, from the
+        /// plan the header already holds.
+        /// </summary>
         public void Refresh(AvatarPlan plan)
         {
             hasTriggers = plan != null && plan.AvatarRoot != null && TouchProbe.HasTouchTriggers(plan.Tree);

@@ -27,13 +27,19 @@ namespace DocMe.AvatarDoctor.Editor
         public bool chosen;
     }
 
-    /// <summary>The outfit set wizard: names a set, collects outfits from pieces dropped off the Hierarchy, offers shrink suggestions, and turns it all into ordinary entries through OutfitSetBuilder.</summary>
+    /// <summary>
+    /// The outfit set wizard: names a set, collects outfits from pieces dropped off the Hierarchy, offers shrink
+    /// suggestions, and turns it all into ordinary entries through OutfitSetBuilder.
+    /// </summary>
     public sealed class OutfitSetWindow : EditorWindow
     {
         /// <summary>The number of suggestions a card shows before folding the rest behind "Show all".</summary>
         const int VisibleShrinks = 8;
 
-        /// <summary>The window's smallest width, which is also the width it opens at, since Unity's default for a new window is narrower. The docs picture of the window uses it too.</summary>
+        /// <summary>
+        /// The window's smallest width, which is also the width it opens at, since Unity's default for a new window is
+        /// narrower. The docs picture of the window uses it too.
+        /// </summary>
         public const float MinWidth = 380f;
 
         public const float MinHeight = 480f;
@@ -54,13 +60,22 @@ namespace DocMe.AvatarDoctor.Editor
 
         /// <summary>What the window last told the creator: a refusal, or the name the set ended up with. Read by the tests.</summary>
         public string LastStatus => lastStatus;
-        /// <summary>Several objects dropped on the still empty outfit list, waiting for the creator to choose how to split them. Not serialized: an in progress drop does not need to survive a reload.</summary>
+        /// <summary>
+        /// Several objects dropped on the still empty outfit list, waiting for the creator to choose how to split them.
+        /// Not serialized: an in progress drop does not need to survive a reload.
+        /// </summary>
         List<GameObject> pendingDrop;
         readonly HashSet<int> expandedShrinks = new HashSet<int>();
-        /// <summary>True only once this instance has actually been shown as a real window, so a test built with CreateInstance never has Close() called on it.</summary>
+        /// <summary>
+        /// True only once this instance has actually been shown as a real window, so a test built with CreateInstance
+        /// never has Close() called on it.
+        /// </summary>
         bool everShown;
 
-        /// <summary>Opens the wizard for a component. A field, not a fixed method, so a test can swap in a fake that only calls Init, never showing a real window.</summary>
+        /// <summary>
+        /// Opens the wizard for a component. A field, not a fixed method, so a test can swap in a fake that only calls
+        /// Init, never showing a real window.
+        /// </summary>
         public static Action<AvatarDoc> Open = menu =>
         {
             var window = GetWindow<OutfitSetWindow>(true, L.Text("ad.ui.outfit.title"));
@@ -70,7 +85,10 @@ namespace DocMe.AvatarDoctor.Editor
             window.Show();
         };
 
-        /// <summary>Sets the component and resets the wizard to a blank set, then rebuilds if the GUI already exists. Tests call this after ScriptableObject.CreateInstance instead of Open, so no real window shows during a test run.</summary>
+        /// <summary>
+        /// Sets the component and resets the wizard to a blank set, then rebuilds if the GUI already exists. Tests call
+        /// this after ScriptableObject.CreateInstance instead of Open, so no real window shows during a test run.
+        /// </summary>
         public void Init(AvatarDoc menu)
         {
             component = menu;
@@ -160,7 +178,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>Adds a piece to an outfit and refreshes its shrink suggestions. Refused with a status message when the piece is not part of this avatar; ignored (not an error) when the outfit already has it.</summary>
+        /// <summary>
+        /// Adds a piece to an outfit and refreshes its shrink suggestions. Refused with a status message when the piece
+        /// is not part of this avatar; ignored (not an error) when the outfit already has it.
+        /// </summary>
         public bool AddPiece(int outfitIndex, GameObject piece)
         {
             if (outfitIndex < 0 || outfitIndex >= outfits.Count || piece == null) return false;
@@ -221,7 +242,10 @@ namespace DocMe.AvatarDoctor.Editor
             return root != null && !MenuModel.IsOutsideAvatar(root, go.transform);
         }
 
-        /// <summary>Recomputes an outfit's shrink suggestions from its current pieces, keeping the chosen state of a suggestion that is still offered (matched by renderer, shape and piece).</summary>
+        /// <summary>
+        /// Recomputes an outfit's shrink suggestions from its current pieces, keeping the chosen state of a suggestion
+        /// that is still offered (matched by renderer, shape and piece).
+        /// </summary>
         void RefreshShrinks(int outfitIndex)
         {
             var outfit = outfits[outfitIndex];
@@ -243,7 +267,11 @@ namespace DocMe.AvatarDoctor.Editor
             outfit.shrinks = next;
         }
 
-        /// <summary>Builds the spec from the wizard's drafts, creates the entries, captures icons, reveals the result and closes. Refused with a status message when nothing would be built (no outfit has a piece and no None option is added).</summary>
+        /// <summary>
+        /// Builds the spec from the wizard's drafts, creates the entries, captures icons, reveals the result and
+        /// closes. Refused with a status message when nothing would be built (no outfit has a piece and no None option
+        /// is added).
+        /// </summary>
         public List<MenuEntry> Create()
         {
             if (component == null) return new List<MenuEntry>();

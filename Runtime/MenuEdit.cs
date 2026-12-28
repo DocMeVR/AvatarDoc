@@ -15,7 +15,10 @@ namespace DocMe.AvatarDoctor
         /// <summary>Which match to take when several controls under the same parent share the name, 0 first.</summary>
         public int occurrence;
         public bool hide;
-        /// <summary>Leave the control out of the build and, when nothing else needs them, its expression parameter and the FX layers it alone drives. Implies hide.</summary>
+        /// <summary>
+        /// Leave the control out of the build and, when nothing else needs them, its expression parameter and the FX
+        /// layers it alone drives. Implies hide.
+        /// </summary>
         public bool remove;
         /// <summary>New rich name. Empty keeps the original.</summary>
         public string name = "";

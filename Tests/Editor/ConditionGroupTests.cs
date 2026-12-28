@@ -130,8 +130,6 @@ namespace DocMe.AvatarDoctor.Editor
                 .ToArray();
         }
 
-        // --- The boolean core ---
-
         [Test]
         public void NegateCoversEveryMode()
         {
@@ -232,8 +230,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(tooComplex, Is.True, "4 to the power of 8 is far past the cap");
             Assert.That(result, Is.Empty, "the work is abandoned rather than walked to the end");
         }
-
-        // --- Building ---
 
         [Test]
         public void TwoGroupsGiveTwoEnterTransitions()
@@ -371,8 +367,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(enter.conditions.Single().parameter, Is.EqualTo("AD/Hat"), "its parameter exists on both platforms, so the condition still works");
         }
 
-        // --- Validation ---
-
         [Test]
         public void EmptyGroupWarnsAndIsIgnored()
         {
@@ -490,8 +484,6 @@ namespace DocMe.AvatarDoctor.Editor
             var tree = MenuModel.Build(avatar.Root.transform, avatar.Descriptor.expressionsMenu, new[] { menu });
             return RemovalPlanner.Plan(tree, avatar.Descriptor);
         }
-
-        // --- Editing ---
 
         [Test]
         public void AddingASecondConditionMovesTheFlatOneIntoTheFirstGroup()

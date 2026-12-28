@@ -24,7 +24,10 @@ namespace DocMe.AvatarDoctor.Editor
         public event Action<bool> TestModeChanged;
         /// <summary>Raised after a test-mode action writes or clears a preview override, so the owner can refresh the header and the detail panel.</summary>
         public event Action PreviewChanged;
-        /// <summary>Raised after a radial drag ticks the override. The wheel has already updated its own wedge and repainted; the owner only needs to keep the header's preview indicator in step.</summary>
+        /// <summary>
+        /// Raised after a radial drag ticks the override. The wheel has already updated its own wedge and repainted;
+        /// the owner only needs to keep the header's preview indicator in step.
+        /// </summary>
         public event Action RadialDragged;
 
         /// <summary>How many times Show has rebuilt the crumbs, icons and labels. Tests use it to prove a cheap update never triggers a full rebuild.</summary>
@@ -58,7 +61,7 @@ namespace DocMe.AvatarDoctor.Editor
             emptyColor = dark ? new Color32(0x2B, 0x2F, 0x34, 0xFF) : new Color32(0xEE, 0xF0, 0xF2, 0xFF);
             selectedColor = dark ? new Color32(0x3F, 0xC9, 0xA8, 0xFF) : new Color32(0x12, 0x8A, 0x6E, 0xFF);
             // Neutral, a shade darker than wedgeColor so a foreign wedge (another tool's item, or the avatar's own
-            // existing menu) reads as dimmed rather than accented. No longer mirrors --ad-source: that variable is gone.
+            // existing menu) reads as dimmed rather than accented.
             foreignColor = dark ? new Color32(0x2E, 0x32, 0x38, 0xFF) : new Color32(0xC8, 0xCB, 0xD0, 0xFF);
 
             var header = new VisualElement();
@@ -123,7 +126,10 @@ namespace DocMe.AvatarDoctor.Editor
             Add(notInMenuStrip);
         }
 
-        /// <summary>Whether a wedge click drives the preview instead of selecting the row. Pushed in by the owner on every refresh; the switch and the Reset button follow it.</summary>
+        /// <summary>
+        /// Whether a wedge click drives the preview instead of selecting the row. Pushed in by the owner on every
+        /// refresh; the switch and the Reset button follow it.
+        /// </summary>
         internal bool TestMode
         {
             get => testMode;
@@ -184,7 +190,10 @@ namespace DocMe.AvatarDoctor.Editor
             ring.MarkDirtyRepaint();
         }
 
-        /// <summary>Selects wedge i as a click would. Tests and keyboard handling use it. Routes to the preview instead of the tree while test mode is on, exactly as the panel's own preview buttons do.</summary>
+        /// <summary>
+        /// Selects wedge i as a click would. Tests and keyboard handling use it. Routes to the preview instead of the
+        /// tree while test mode is on, exactly as the panel's own preview buttons do.
+        /// </summary>
         public void Click(int index)
         {
             if (index < 0 || index >= Model.Wedges.Count) return;
@@ -267,7 +276,12 @@ namespace DocMe.AvatarDoctor.Editor
             ring.MarkDirtyRepaint();
         }
 
-        /// <summary>Presses a simulated touch on a trigger: on, then off on the next press. A trigger in Flip a toggle mode flips its target toggle's preview state instead, and never touches its own override. Does nothing while the trigger's gate is not met, the same as a real touch would. Public so a test can drive it without a real button click.</summary>
+        /// <summary>
+        /// Presses a simulated touch on a trigger: on, then off on the next press. A trigger in Flip a toggle mode
+        /// flips its target toggle's preview state instead, and never touches its own override. Does nothing while the
+        /// trigger's gate is not met, the same as a real touch would. Public so a test can drive it without a real
+        /// button click.
+        /// </summary>
         public void PressTrigger(string triggerId)
         {
             if (string.IsNullOrEmpty(triggerId)) return;
@@ -297,7 +311,10 @@ namespace DocMe.AvatarDoctor.Editor
             PreviewChanged?.Invoke();
         }
 
-        /// <summary>Flips a toggle or radial that is hidden from the menu, as the "Not in the menu" strip's own press does. Public so a test can drive it without a real button click.</summary>
+        /// <summary>
+        /// Flips a toggle or radial that is hidden from the menu, as the "Not in the menu" strip's own press does.
+        /// Public so a test can drive it without a real button click.
+        /// </summary>
         public void PressHiddenToggle(string entryId)
         {
             if (string.IsNullOrEmpty(entryId)) return;
@@ -343,7 +360,11 @@ namespace DocMe.AvatarDoctor.Editor
             UpdateTriggerStates();
         }
 
-        /// <summary>Repaints the strip from the overrides as they stand. A press moves one class; the buttons themselves stay, so nothing under the pointer is replaced. A trigger whose gate is not met is disabled: dimmed, and a press does nothing.</summary>
+        /// <summary>
+        /// Repaints the strip from the overrides as they stand. A press moves one class; the buttons themselves stay,
+        /// so nothing under the pointer is replaced. A trigger whose gate is not met is disabled: dimmed, and a press
+        /// does nothing.
+        /// </summary>
         void UpdateTriggerStates()
         {
             foreach (var child in triggerButtons.Children())

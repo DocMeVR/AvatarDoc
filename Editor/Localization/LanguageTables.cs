@@ -52,7 +52,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Moves whenever what the tables hold may have changed: a reload, or a test's table coming or going.</summary>
         public static int Version { get; private set; }
 
-        /// <summary>The language code a file name stands for, written the standard way ("ja-JP", "zh-Hans"); null when the name is not AvatarDoctor.&lt;code&gt;.po or no language has that code.</summary>
+        /// <summary>
+        /// The language code a file name stands for, written the standard way ("ja-JP", "zh-Hans"); null when the name
+        /// is not AvatarDoctor.&lt;code&gt;.po or no language has that code.
+        /// </summary>
         public static string CodeFromFileName(string fileName)
         {
             if (string.IsNullOrEmpty(fileName)) return null;
@@ -60,7 +63,10 @@ namespace DocMe.AvatarDoctor.Editor
             return match.Success ? Normalize(match.Groups[1].Value) : null;
         }
 
-        /// <summary>A language code written the standard way, or null when no language has it. NDMF reads codes the same way, so a code it accepts is one this accepts.</summary>
+        /// <summary>
+        /// A language code written the standard way, or null when no language has it. NDMF reads codes the same way, so
+        /// a code it accepts is one this accepts.
+        /// </summary>
         public static string Normalize(string code)
         {
             if (string.IsNullOrWhiteSpace(code)) return null;
@@ -140,7 +146,10 @@ namespace DocMe.AvatarDoctor.Editor
         {
             byte[] bytes = null;
             try { bytes = File.ReadAllBytes(Path.GetFullPath(file.Path)); }
-            catch (Exception) { }
+            catch (Exception)
+            {
+                // Null makes LanguageFile.Read report the file as unreadable.
+            }
             return LanguageFile.Read(file.Path, file.Code, file.Shipped, bytes);
         }
 

@@ -7,10 +7,16 @@ using UnityEngine;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Rename, re-icon, hide, move and reset for one existing or foreign menu row, stored as a MenuEdit on some AvatarDoc of the avatar. Every operation records Undo exactly once.</summary>
+    /// <summary>
+    /// Rename, re-icon, hide, move and reset for one existing or foreign menu row, stored as a MenuEdit on some
+    /// AvatarDoc of the avatar. Every operation records Undo exactly once.
+    /// </summary>
     public static class MenuEditing
     {
-        /// <summary>The menu edit for this row, wherever on the avatar it lives. With create true, makes one on menu when none is found. Refuses a row that is not existing or foreign: those are edited directly, not through a menu edit.</summary>
+        /// <summary>
+        /// The menu edit for this row, wherever on the avatar it lives. With create true, makes one on menu when none
+        /// is found. Refuses a row that is not existing or foreign: those are edited directly, not through a menu edit.
+        /// </summary>
         public static MenuEdit EditFor(AvatarDoc menu, TreeRow row, bool create)
         {
             var found = Locate(menu, row, out var occurrence);
@@ -60,7 +66,10 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        /// <summary>True when moving row to targetPath would be refused: a no-op back into the row's current parent, or, for a submenu row, into itself or one of its own descendants. Plain segments are compared, not raw strings.</summary>
+        /// <summary>
+        /// True when moving row to targetPath would be refused: a no-op back into the row's current parent, or, for a
+        /// submenu row, into itself or one of its own descendants. Plain segments are compared, not raw strings.
+        /// </summary>
         public static bool RefusesMove(TreeRow row, string targetPath)
         {
             if (row == null || targetPath == null) return false;
@@ -109,7 +118,11 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>Finds or creates the row's edit and applies mutate to it, recording Undo once on whichever AvatarDoc ends up holding it, then removes it again if it became empty. False, writing nothing, for a row that takes no edit or a locked holder.</summary>
+        /// <summary>
+        /// Finds or creates the row's edit and applies mutate to it, recording Undo once on whichever AvatarDoc ends up
+        /// holding it, then removes it again if it became empty. False, writing nothing, for a row that takes no edit
+        /// or a locked holder.
+        /// </summary>
         static bool Apply(AvatarDoc menu, TreeRow row, string label, Action<MenuEdit> mutate)
         {
             if (!IsEligible(menu, row)) return false;
@@ -128,7 +141,10 @@ namespace DocMe.AvatarDoctor.Editor
         static bool IsEligible(AvatarDoc menu, TreeRow row)
             => menu != null && row != null && (row.Kind == RowKind.Existing || row.Kind == RowKind.Foreign) && row.Item != null;
 
-        /// <summary>The row's existing edit, wherever on the avatar it lives, and the occurrence a new one would need. Null when the row carries none yet, or is not existing or foreign.</summary>
+        /// <summary>
+        /// The row's existing edit, wherever on the avatar it lives, and the occurrence a new one would need. Null when
+        /// the row carries none yet, or is not existing or foreign.
+        /// </summary>
         static MenuEdit Locate(AvatarDoc menu, TreeRow row, out int occurrence)
         {
             occurrence = 0;
@@ -154,7 +170,11 @@ namespace DocMe.AvatarDoctor.Editor
             return menu;
         }
 
-        /// <summary>The component being edited first, then the others on the avatar. A disabled other is left out: the tree never applies its edits, so one found there would change nothing anyone can see, and would come back when it is enabled.</summary>
+        /// <summary>
+        /// The component being edited first, then the others on the avatar. A disabled other is left out: the tree
+        /// never applies its edits, so one found there would change nothing anyone can see, and would come back when it
+        /// is enabled.
+        /// </summary>
         static IEnumerable<AvatarDoc> AllComponentsOf(AvatarDoc menu)
         {
             yield return menu;
@@ -162,7 +182,10 @@ namespace DocMe.AvatarDoctor.Editor
                 if (!MenuModel.IsDisabled(other)) yield return other;
         }
 
-        /// <summary>The occurrence number stamped on the item when its model was built. Reading it from the item, rather than looking the item up in the current tree, keeps a row from an older plan correct.</summary>
+        /// <summary>
+        /// The occurrence number stamped on the item when its model was built. Reading it from the item, rather than
+        /// looking the item up in the current tree, keeps a row from an older plan correct.
+        /// </summary>
         internal static int OccurrenceOf(MenuTree tree, MenuItem target) => target != null ? target.Occurrence : 0;
 
         static string[] PlainSegments(string path) => MenuModel.SplitPath(path).Select(RichName.Strip).ToArray();

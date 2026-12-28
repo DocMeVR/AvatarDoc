@@ -1,7 +1,10 @@
 #if DOCME_NDMF && DOCME_VRCSDK3A
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>How much of AvatarDoc a view shows. Simple keeps to what most avatars need, Advanced shows every tool; neither ever hides something the creator made.</summary>
+    /// <summary>
+    /// How much of AvatarDoc a view shows. Simple keeps to what most avatars need, Advanced shows every tool; neither
+    /// ever hides something the creator made.
+    /// </summary>
     public enum ViewMode { Simple, Advanced }
 
     /// <summary>Where the chosen mode is kept: one preference for the person, shared by every AvatarDoc component, never one per component.</summary>

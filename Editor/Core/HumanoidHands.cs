@@ -6,7 +6,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Resolves a grabbable's hand bones from the avatar's own humanoid rig.</summary>
     public static class HumanoidHands
     {
-        /// <summary>The left or right hand bone of the avatar's humanoid rig, or null when the avatar has no humanoid Animator or that bone is missing. Pure: reads the rig, changes nothing.</summary>
+        /// <summary>
+        /// The left or right hand bone of the avatar's humanoid rig, or null when the avatar has no humanoid Animator
+        /// or that bone is missing. Pure: reads the rig, changes nothing.
+        /// </summary>
         public static Transform Hand(Transform avatarRoot, bool left)
         {
             if (avatarRoot == null) return null;

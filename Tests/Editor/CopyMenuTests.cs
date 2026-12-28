@@ -138,8 +138,6 @@ namespace DocMe.AvatarDoctor.Editor
         static IEnumerable<string> Ids(AvatarDoc menu)
             => menu.entries.Select(e => e.id).Concat(menu.menuEdits.Select(e => e.id)).Concat(menu.animators.Select(m => m.id)).Concat(menu.menuAssets.Select(m => m.id));
 
-        // ---- finding the objects by their place ------------------------------------------------------------------
-
         [Test]
         public void AnObjectATransformAndAMeshAreFoundAtTheSamePlace()
         {
@@ -261,8 +259,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- objects that are not there --------------------------------------------------------------------------
-
         [Test]
         public void AMissingObjectIsListedWithItsEntriesAndPickedInTheWindow()
         {
@@ -343,8 +339,6 @@ namespace DocMe.AvatarDoctor.Editor
             Sibling(b.Body.gameObject, "Earring");
             Assert.That(MenuCopy.Plan(Draft(menu)).Listed.Single().Suggestion, Is.Null, "two of that name: no suggestion");
         }
-
-        // ---- pick by hand when copying ---------------------------------------------------------------------------
 
         [Test]
         public void AMarkedObjectIsAlwaysPickedByHandAndTheMarkCarriesOver()
@@ -578,8 +572,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(menu.pickByHand.Count, Is.EqualTo(2));
         }
 
-        // ---- the checks ------------------------------------------------------------------------------------------
-
         [Test]
         public void TheChecksNameAShapeASlotAndAPropertyTheOtherAvatarLacks()
         {
@@ -627,8 +619,6 @@ namespace DocMe.AvatarDoctor.Editor
             b.Body.sharedMaterials = new[] { a.MaterialA, a.MaterialA };
             Assert.That(MenuCopy.Plan(Draft(menu)).Checks, Is.Empty, "the same mesh and materials: nothing to say");
         }
-
-        // ---- replace or add another ------------------------------------------------------------------------------
 
         [Test]
         public void ReplaceKeepsTheIdsAndTheComponentItself()
@@ -837,15 +827,16 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- a round trip ----------------------------------------------------------------------------------------
-
         [Test]
         public void ARoundTripBuildsTheSameFxOnBothVersions() => RoundTrip(newIds: false);
 
         [Test]
         public void ARoundTripWithNewIdsBuildsTheSameFxToo() => RoundTrip(newIds: true);
 
-        /// <summary>Copies an FT style menu onto a duplicate of its avatar and builds both. newIds adds the copy beside an empty AvatarDoc with Add another, which gives it new ids.</summary>
+        /// <summary>
+        /// Copies an FT style menu onto a duplicate of its avatar and builds both. newIds adds the copy beside an empty
+        /// AvatarDoc with Add another, which gives it new ids.
+        /// </summary>
         void RoundTrip(bool newIds)
         {
             GeneratedAssets.Note();
@@ -923,7 +914,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The built FX controller, the expression parameters and the menu as text: every layer, state, transition, clip curve and blend tree, in order.</summary>
+        /// <summary>
+        /// The built FX controller, the expression parameters and the menu as text: every layer, state, transition,
+        /// clip curve and blend tree, in order.
+        /// </summary>
         internal static string Dump(GameObject built)
         {
             var descriptor = built.GetComponent<VRCAvatarDescriptor>();
@@ -994,9 +988,6 @@ namespace DocMe.AvatarDoctor.Editor
                 if (control.subMenu != null) DumpMenu(control.subMenu, text, indent + "  ", seen);
             }
         }
-
-
-        // ---- what the review asked for -------------------------------------------------------------------------
 
         [Test]
         public void AnObjectUsedAsItselfAndAsItsMeshIsOnePick()
@@ -1227,7 +1218,11 @@ namespace DocMe.AvatarDoctor.Editor
         static IEnumerable<FieldInfo> DataFields(Type type) => type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
             .Where(f => (f.IsPublic || f.GetCustomAttribute<SerializeField>() != null) && f.GetCustomAttribute<NonSerializedAttribute>() == null && !f.IsInitOnly);
 
-        /// <summary>Walks the data the way Unity serializes it, one element in every list. make fills every GameObject or Component field with an object of avatar a named after its path and adds the list elements; otherwise it only collects the paths.</summary>
+        /// <summary>
+        /// Walks the data the way Unity serializes it, one element in every list. make fills every GameObject or
+        /// Component field with an object of avatar a named after its path and adds the list elements; otherwise it
+        /// only collects the paths.
+        /// </summary>
         void Fill(object holder, string path, List<(string path, Type type)> leaves, bool make)
         {
             foreach (var field in DataFields(holder.GetType()))
@@ -1286,8 +1281,6 @@ namespace DocMe.AvatarDoctor.Editor
             var existing = go.GetComponent(make);
             return existing != null ? existing : go.AddComponent(make);
         }
-
-        // ---- the window and the ways in --------------------------------------------------------------------------
 
         [Test]
         public void TheWindowListsTheOtherAvatarsAndSaysWhereTheCopyGoes()
@@ -1368,7 +1361,11 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(opened?.source, Is.SameAs(menu));
         }
 
-        /// <summary>A copy that shows every part of the window: a component already there that is locked and one that is not, an object not found with a suggestion and one without, same-named objects, an object marked Pick by hand when copying and a check.</summary>
+        /// <summary>
+        /// A copy that shows every part of the window: a component already there that is locked and one that is not, an
+        /// object not found with a suggestion and one without, same-named objects, an object marked Pick by hand when
+        /// copying and a check.
+        /// </summary>
         CopyDraft Busy()
         {
             var addon = At(a, "MenuAddon");

@@ -35,7 +35,10 @@ namespace DocMe.AvatarDoctor.Editor
         public Vector4 off;
         public bool putBack = true;
         public bool markForPoiyomi = true;
-        /// <summary>The entry the last Add made, which the draft now adds to, and what it was made as: an undo that takes the entry away brings New toggle or New radial back.</summary>
+        /// <summary>
+        /// The entry the last Add made, which the draft now adds to, and what it was made as: an undo that takes the
+        /// entry away brings New toggle or New radial back.
+        /// </summary>
         public string madeId = "";
         public AddMake madeAs;
     }
@@ -102,7 +105,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (draft.make != AddMake.AddTo || draft.targetId != draft.madeId) draft.madeId = "";
         }
 
-        /// <summary>Keeps the component a new entry goes into, while it is still one of the avatar's; otherwise picks the first one that is not locked, else the first.</summary>
+        /// <summary>
+        /// Keeps the component a new entry goes into, while it is still one of the avatar's; otherwise picks the first
+        /// one that is not locked, else the first.
+        /// </summary>
         public static void EnsureComponent(AddDraft draft)
         {
             if (draft == null) return;
@@ -123,7 +129,10 @@ namespace DocMe.AvatarDoctor.Editor
             Refill(draft);
         }
 
-        /// <summary>Sets the draft to a property of one material slot: its value now is the On value, the shader's own default the Off value, and its display name the entry's name.</summary>
+        /// <summary>
+        /// Sets the draft to a property of one material slot: its value now is the On value, the shader's own default
+        /// the Off value, and its display name the entry's name.
+        /// </summary>
         public static void PickProperty(AddDraft draft, int slot, string property)
         {
             if (draft == null) return;
@@ -266,7 +275,10 @@ namespace DocMe.AvatarDoctor.Editor
             return index >= 0 ? CleanDisplayName(material.shader.GetPropertyDescription(index), draft.property) : draft.property ?? "";
         }
 
-        /// <summary>A shader's display name as a name for an entry: what comes before "--{", trimmed, or the property's own name when nothing is left.</summary>
+        /// <summary>
+        /// A shader's display name as a name for an entry: what comes before "--{", trimmed, or the property's own name
+        /// when nothing is left.
+        /// </summary>
         public static string CleanDisplayName(string display, string property)
         {
             var name = display ?? "";
@@ -342,7 +354,10 @@ namespace DocMe.AvatarDoctor.Editor
             return draft.make == AddMake.NewRadial;
         }
 
-        /// <summary>The materials besides the renderer's own a property curve on it reaches: the ones the entry swaps onto it, and the ones the rest of the avatar does.</summary>
+        /// <summary>
+        /// The materials besides the renderer's own a property curve on it reaches: the ones the entry swaps onto it,
+        /// and the ones the rest of the avatar does.
+        /// </summary>
         static List<Material> Swapped(AddDraft draft)
         {
             var swapped = new List<Material>();

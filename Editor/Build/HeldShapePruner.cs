@@ -10,21 +10,19 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Keeps only the shape set rule curves that matter. A rule writes every shape it holds while the layers are built
-    /// (Record); in the final pass, once Modular Avatar and VRCFury have added their layers, a recorded curve stays when
-    /// something else moves its shape, when the rule holds at 0 a shape whose default is not 0, or when it is a shape
-    /// VRChat blinks or speaks with that the rule's switch holds. Every other recorded curve goes: nothing moves that
-    /// shape, so it already shows the value the rule would hold it at, and leaving it unanimated keeps the controller
-    /// small. What moves a shape is any curve of any clip in a playable layer's controller except the recorded rule
-    /// curves themselves, a kept rule curve that holds a shape at 0 away from its default, which really moves it, and an
-    /// override's target, which the override pass pins in every clip that has it. Only what plays from the avatar's own
-    /// controllers counts: a shape something outside them moves, such as an MMD world's dance, is not held any more.
+    /// Keeps only the shape set rule curves that matter. A rule writes every shape it holds while the layers are built.
+    /// In the final pass a curve stays when something else moves its shape, when it holds at 0 a shape that rests
+    /// elsewhere, or when it holds a shape VRChat blinks or speaks with. The other shapes already show the held value.
+    /// Only the avatar's own controllers count: a shape an MMD dance moves from outside is not held.
     /// </summary>
     public static class HeldShapePruner
     {
         const float Epsilon = 0.0001f;
 
-        /// <summary>Records every shape a rule wrote into content, once its state is in the layer: the state's motion when child is -1, or that child of the state's blend tree.</summary>
+        /// <summary>
+        /// Records every shape a rule wrote into content, once its state is in the layer: the state's motion when child
+        /// is -1, or that child of the state's blend tree.
+        /// </summary>
         public static void Record(PinLayerState pins, ClipContent content, MenuEntry entry, string layerName, VirtualStateMachine stateMachine, VirtualState state, int child, BaseState baseState, ShapeSetModel.HeldContext context)
         {
             if (pins == null || content == null || entry == null || state == null) return;
@@ -48,11 +46,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Runs before ReleasePinsToRest, so a dropped shape is never handed back to rest by its layer: a layer that no
-        /// longer writes the shape in any state loses its binding here, and its Reset state, still empty now, never gets
-        /// a curve for it. Runs before ClipRewriter too, so a blend shape trigger copies its shape from the clips as they
-        /// will play. Says once per rule how many of its shapes it still holds, when that is fewer than all of them.
-        /// overrides may be null.
+        /// Drops the rule curves nothing needs. Runs before ReleasePinsToRest, so a dropped shape gets no curve in its
+        /// layer's Reset, and before ClipRewriter, so a trigger copies the clips as they will play. Reports once per
+        /// rule how many shapes it still holds, when that is fewer than all. overrides may be null.
         /// </summary>
         public static List<ModelMessage> Prune(AnimatorServicesContext asc, PinLayerState pins, OverrideState overrides)
         {
@@ -115,10 +111,16 @@ namespace DocMe.AvatarDoctor.Editor
             return messages;
         }
 
-        /// <summary>A Zero rule on a shape whose default is not 0: it changes what the shape shows, so it is kept and it moves the shape for every other rule.</summary>
+        /// <summary>
+        /// A Zero rule on a shape whose default is not 0: it changes what the shape shows, so it is kept and it moves
+        /// the shape for every other rule.
+        /// </summary>
         static bool HoldsAwayFromDefault(PinLayerState.HeldCurve curve) => curve.Value == ShapeSetValue.Zero && Mathf.Abs(curve.DefaultWeight) > Epsilon;
 
-        /// <summary>Every (path, blendShape property) some curve moves in any clip of the playable layers' controllers, except the recorded rule curves.</summary>
+        /// <summary>
+        /// Every (path, blendShape property) some curve moves in any clip of the playable layers' controllers, except
+        /// the recorded rule curves.
+        /// </summary>
         static HashSet<(string path, string property)> MovedShapes(AnimatorServicesContext asc, Dictionary<VirtualClip, HashSet<EditorCurveBinding>> ruleCurves)
         {
             var moved = new HashSet<(string, string)>();
@@ -141,7 +143,10 @@ namespace DocMe.AvatarDoctor.Editor
             return moved;
         }
 
-        /// <summary>How many places each clip plays from in the playable layers' controllers: every state, every child of its blend tree at any depth, and every motion a synced layer puts in a state.</summary>
+        /// <summary>
+        /// How many places each clip plays from in the playable layers' controllers: every state, every child of its
+        /// blend tree at any depth, and every motion a synced layer puts in a state.
+        /// </summary>
         static Dictionary<VirtualClip, int> ClipUses(AnimatorServicesContext asc)
         {
             var uses = new Dictionary<VirtualClip, int>();
@@ -166,7 +171,10 @@ namespace DocMe.AvatarDoctor.Editor
             return uses;
         }
 
-        /// <summary>The clip and binding a record names, in the controller as it is now. False when the layer, the state, the child or the curve is gone (another tool rebuilt it): such a curve is left alone.</summary>
+        /// <summary>
+        /// The clip and binding a record names, in the controller as it is now. False when the layer, the state, the
+        /// child or the curve is gone (another tool rebuilt it): such a curve is left alone.
+        /// </summary>
         static bool TryResolve(AnimatorServicesContext asc, Dictionary<string, VirtualLayer> byName, PinLayerState.HeldCurve curve, out VirtualClip clip, out EditorCurveBinding binding)
         {
             clip = null;

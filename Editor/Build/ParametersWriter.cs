@@ -87,7 +87,11 @@ namespace DocMe.AvatarDoctor.Editor
             ("_Stretch", PlannedType.Float), ("_Squish", PlannedType.Float),
         };
 
-        /// <summary>Folds in what NDMF reports for the avatar: contacts, other plugins, and a PhysBone prefix expanded into its typed sub-parameters. A declaration already in the map wins, but still learns that another tool uses its name, and an animator name learns that a tool declares it synced.</summary>
+        /// <summary>
+        /// Folds in what NDMF reports for the avatar: contacts, other plugins, and a PhysBone prefix expanded into its
+        /// typed sub-parameters. A declaration already in the map wins, but still learns that another tool uses its
+        /// name, and an animator name learns that a tool declares it synced.
+        /// </summary>
         public static void AddProvided(Dictionary<string, ExistingParameter> existing, IEnumerable<ProvidedParameter> provided)
         {
             if (existing == null || provided == null) return;
@@ -132,7 +136,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Whether a report comes from another tool's component: not AvatarDoc, and not one of VRChat's own components (the descriptor only declares names; contacts and PhysBones write theirs).</summary>
+        /// <summary>
+        /// Whether a report comes from another tool's component: not AvatarDoc, and not one of VRChat's own components
+        /// (the descriptor only declares names; contacts and PhysBones write theirs).
+        /// </summary>
         public static bool ReportedByAnotherTool(ProvidedParameter parameter)
         {
             var source = parameter?.Source;
@@ -162,7 +169,10 @@ namespace DocMe.AvatarDoctor.Editor
         public static List<VRCExpressionParameters.Parameter> ReferencedParameters(Transform avatarRoot)
             => avatarRoot == null ? new List<VRCExpressionParameters.Parameter>() : VrcFuryReader.FullControllerGlobalParameters(avatarRoot);
 
-        /// <summary>Folds in the names ReferencedParameters found. A declaration already in the map wins; the rest join as animator names, since the tool that refers to them declares them itself.</summary>
+        /// <summary>
+        /// Folds in the names ReferencedParameters found. A declaration already in the map wins; the rest join as
+        /// animator names, since the tool that refers to them declares them itself.
+        /// </summary>
         public static void AddReferenced(Dictionary<string, ExistingParameter> existing, IEnumerable<VRCExpressionParameters.Parameter> referenced)
         {
             if (existing == null || referenced == null) return;
@@ -215,7 +225,10 @@ namespace DocMe.AvatarDoctor.Editor
                 : ModelMessage.Error("ad.error.bits_exceeded", total, limit, added);
         }
 
-        /// <summary>Writes the plan into a clone of the expression parameters. A removal plan takes its freed parameters out of the clone; the asset the avatar points at is never changed.</summary>
+        /// <summary>
+        /// Writes the plan into a clone of the expression parameters. A removal plan takes its freed parameters out of
+        /// the clone; the asset the avatar points at is never changed.
+        /// </summary>
         public static void Write(BuildContext context, VRCAvatarDescriptor descriptor, ParameterPlan plan, RemovalPlan removal = null)
         {
             var asset = descriptor.expressionParameters;

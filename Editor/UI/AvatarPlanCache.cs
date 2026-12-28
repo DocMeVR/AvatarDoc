@@ -18,7 +18,10 @@ namespace DocMe.AvatarDoctor.Editor
         public MenuTree Tree;
         public ParameterPlan Plan;
         public List<TriggerPlan> Triggers = new List<TriggerPlan>();
-        /// <summary>Every parameter the avatar has before AvatarDoc adds its own, by name, as the planners read them: the expression parameters, the FX controller's and what the NDMF providers (Modular Avatar among them) declare.</summary>
+        /// <summary>
+        /// Every parameter the avatar has before AvatarDoc adds its own, by name, as the planners read them: the
+        /// expression parameters, the FX controller's and what the NDMF providers (Modular Avatar among them) declare.
+        /// </summary>
         public Dictionary<string, ExistingParameter> Existing = new Dictionary<string, ExistingParameter>();
         public List<ModelMessage> Messages = new List<ModelMessage>();
         public AnimationUsage Usage = AnimationUsage.Empty;
@@ -30,7 +33,10 @@ namespace DocMe.AvatarDoctor.Editor
         public int Version;
         /// <summary>Why this plan was built: what dropped its avatar's plan before it. Read by the slow refresh console line.</summary>
         public string BuildReason = "";
-        /// <summary>The Write Defaults mode AvatarDoc's own layers will build with, read from the avatar's own FX controller by AnimatorBuilder.DecideWriteDefaultsForAvatar.</summary>
+        /// <summary>
+        /// The Write Defaults mode AvatarDoc's own layers will build with, read from the avatar's own FX controller by
+        /// AnimatorBuilder.DecideWriteDefaultsForAvatar.
+        /// </summary>
         public bool WriteDefaultsOn = true;
         /// <summary>
         /// Which entry's own row gets credit for a shared constraint's target: a follow or a grabbable claims a
@@ -49,7 +55,10 @@ namespace DocMe.AvatarDoctor.Editor
             return entry == null ? Enumerable.Empty<ModelMessage>() : MessagesForId(entry.id);
         }
 
-        /// <summary>The messages filed under this id directly: an entry id, or any other id a message was given with For (a merged animator's id, for instance).</summary>
+        /// <summary>
+        /// The messages filed under this id directly: an entry id, or any other id a message was given with For (a
+        /// merged animator's id, for instance).
+        /// </summary>
         public IEnumerable<ModelMessage> MessagesForId(string id)
         {
             if (string.IsNullOrEmpty(id)) return Enumerable.Empty<ModelMessage>();
@@ -84,7 +93,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
     }
 
-    /// <summary>The merged tree and parameter plan the scene preview works from. Smaller than an AvatarPlan: no foreign menu, no messages, no usage index.</summary>
+    /// <summary>
+    /// The merged tree and parameter plan the scene preview works from. Smaller than an AvatarPlan: no foreign menu, no
+    /// messages, no usage index.
+    /// </summary>
     public sealed class PreviewPlan
     {
         public MenuTree Tree;
@@ -95,12 +107,9 @@ namespace DocMe.AvatarDoctor.Editor
     }
 
     /// <summary>
-    /// Builds the model once per avatar root and hands the same instance out until something it reads changes. An
-    /// editor event is classified before anything is dropped: a change names the object it touched, so only the
-    /// avatar that object lives under plans again; a hierarchy change drops only an avatar that gained or lost a
-    /// transform; an animator, expressions menu or parameters asset drops every plan, and a material or a mesh only
-    /// the plans that read it. An undo, an animator asset change or import and an explicit Invalidate also drop the
-    /// controller reads.
+    /// Builds the model once per avatar root and hands it out until something it reads changes. Each editor event drops
+    /// as little as it can: a changed object only its avatar's plan, an animator, menu or parameters asset every plan,
+    /// a material or mesh the plans that read it. An undo or an animator import also drops the controller reads.
     /// </summary>
     public static class AvatarPlanCache
     {
@@ -131,7 +140,10 @@ namespace DocMe.AvatarDoctor.Editor
             public int Dirty;
             public Scene Scene;
         }
-        /// <summary>How long a self edit note waits for Unity's report of the write. The report comes at the end of the same frame, after the panel's own refresh, however slow that refresh is.</summary>
+        /// <summary>
+        /// How long a self edit note waits for Unity's report of the write. The report comes at the end of the same
+        /// frame, after the panel's own refresh, however slow that refresh is.
+        /// </summary>
         const double SelfEditSeconds = 10.0;
         /// <summary>
         /// Each cached avatar's transform count and blueprint id, read when its caches were first filled after a wide
@@ -145,9 +157,15 @@ namespace DocMe.AvatarDoctor.Editor
         /// drops that avatar's plan; a change to a material or a mesh no plan read drops nothing.
         /// </summary>
         static readonly Dictionary<Transform, HashSet<int>> assetsRead = new Dictionary<Transform, HashSet<int>>();
-        /// <summary>AvatarDoc components outside every avatar that a view asked a plan for. Such a plan is built afresh on every ask, so a change under the same top object only has to move Version for its view to look again.</summary>
+        /// <summary>
+        /// AvatarDoc components outside every avatar that a view asked a plan for. Such a plan is built afresh on every
+        /// ask, so a change under the same top object only has to move Version for its view to look again.
+        /// </summary>
         static readonly HashSet<AvatarDoc> looseComponents = new HashSet<AvatarDoc>();
-        /// <summary>Why each avatar's plan was last dropped by something that named the avatar. allDropReason stands for every avatar since the last drop of them all.</summary>
+        /// <summary>
+        /// Why each avatar's plan was last dropped by something that named the avatar. allDropReason stands for every
+        /// avatar since the last drop of them all.
+        /// </summary>
         static readonly Dictionary<Transform, string> dropReasons = new Dictionary<Transform, string>();
         static string allDropReason = "";
         static int version;
@@ -160,16 +178,16 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         static int structureVersion;
         /// <summary>
-        /// Per avatar root, how many times that avatar's own served plan could have changed: a menu edit, a move
-        /// or a wider component change all bump the one avatar that happened under. Added to globalEpoch, which a
-        /// coarse InvalidateAll bumps instead, since a coarse event does not know which avatar it touched and so
-        /// has to mark every one of them stale. PlatformParity keys its per-avatar comparison cache off this
-        /// instead of Version or StructureVersion, so editing one avatar never forces a twin's own untouched
-        /// entry to rebuild, and a reorder (which does not touch StructureVersion) still recomputes it.
+        /// How often each avatar's plan could have changed. Added to globalEpoch, which counts the events that cannot
+        /// say which avatar they touched. PlatformParity keys its cache by this, so an edit of one avatar does not
+        /// rebuild its twin's list.
         /// </summary>
         static readonly Dictionary<Transform, int> planVersions = new Dictionary<Transform, int>();
         static int globalEpoch;
-        /// <summary>The platform the cached plans were built for. The active build target can change while the editor is open, and a test can stand in for it.</summary>
+        /// <summary>
+        /// The platform the cached plans were built for. The active build target can change while the editor is open,
+        /// and a test can stand in for it.
+        /// </summary>
         static bool? builtForMobile;
 
         public static int Version => version;
@@ -229,7 +247,10 @@ namespace DocMe.AvatarDoctor.Editor
             return avatarRoot != null && dropReasons.TryGetValue(avatarRoot, out var reason) ? reason : allDropReason;
         }
 
-        /// <summary>An undo or a redo says nothing about what it put back, an Animator window edit included, so every plan goes and the controller reads with them.</summary>
+        /// <summary>
+        /// An undo or a redo says nothing about what it put back, an Animator window edit included, so every plan goes
+        /// and the controller reads with them.
+        /// </summary>
         static void OnUndoRedo() => InvalidateAll("undo or redo", notify: true, controllers: true);
 
         /// <summary>
@@ -293,13 +314,10 @@ namespace DocMe.AvatarDoctor.Editor
         static string Describe(Object target) => target != null ? target.GetType().Name + " '" + target.name + "'" : "a destroyed object";
 
         /// <summary>
-        /// Takes one batch of ObjectChangeEvents, the way Unity publishes it at the end of a frame. An event that
-        /// names a scene object is taken to the avatar that object lives under. An animator asset drops every plan
-        /// and the controller reads; an expressions menu or parameters asset drops every plan; a material or a mesh
-        /// drops only the plans that read it, and any other asset (a texture, a shader) is read by no plan.
-        /// EditorUtility.SetDirty marks a scene changed without saying what changed: a mark of a scene this
-        /// inspector's own noted write is in is that write's mark, a mark of any other scene drops every plan.
-        /// Public so a test can hand it a batch the way Unity does.
+        /// Takes one batch of ObjectChangeEvents, which Unity publishes at the end of a frame, and drops the plans each
+        /// event concerns. EditorUtility.SetDirty marks a scene without saying what changed: when the inspector just
+        /// wrote into that scene the mark is its own, otherwise every plan is dropped. Public so a test can hand it a
+        /// batch.
         /// </summary>
         public static void OnChangesPublished(ref ObjectChangeEventStream stream)
         {
@@ -400,7 +418,10 @@ namespace DocMe.AvatarDoctor.Editor
             NoteChanged(changed);
         }
 
-        /// <summary>One object a change event named, how it named it, and whether an avatar below it counts as changed too (a hierarchy made, or one a prefab merge or update rewrote).</summary>
+        /// <summary>
+        /// One object a change event named, how it named it, and whether an avatar below it counts as changed too (a
+        /// hierarchy made, or one a prefab merge or update rewrote).
+        /// </summary>
         readonly struct Change
         {
             public readonly Object Target;
@@ -439,7 +460,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>Remembers the first animator asset and the first expressions asset a batch changed, by type and name, for the reason the drop gives, and every other asset for the plans that read it.</summary>
+        /// <summary>
+        /// Remembers the first animator asset and the first expressions asset a batch changed, by type and name, for
+        /// the reason the drop gives, and every other asset for the plans that read it.
+        /// </summary>
         static void NoteAsset(int instanceId, GUID guid, ref string animatorAsset, ref string expressionsAsset, List<int> otherAssets)
         {
             var asset = EditorUtility.InstanceIDToObject(instanceId);
@@ -495,7 +519,10 @@ namespace DocMe.AvatarDoctor.Editor
             structureVersion++;
         }
 
-        /// <summary>The materials a plan's property targets read, with the root of each variant (Poiyomi's lock reads the root's marks), and the meshes its shape targets read, by instance id.</summary>
+        /// <summary>
+        /// The materials a plan's property targets read, with the root of each variant (Poiyomi's lock reads the root's
+        /// marks), and the meshes its shape targets read, by instance id.
+        /// </summary>
         static HashSet<int> AssetsReadBy(MenuTree tree, VRCAvatarDescriptor descriptor)
         {
             var ids = new HashSet<int>();
@@ -536,7 +563,10 @@ namespace DocMe.AvatarDoctor.Editor
             return ids;
         }
 
-        /// <summary>A controller and everything inside one: a state machine, a state, a transition, a behaviour, a clip or a blend tree, and an avatar mask.</summary>
+        /// <summary>
+        /// A controller and everything inside one: a state machine, a state, a transition, a behaviour, a clip or a
+        /// blend tree, and an avatar mask.
+        /// </summary>
         static bool IsAnimatorAsset(System.Type type)
         {
             return typeof(RuntimeAnimatorController).IsAssignableFrom(type)
@@ -549,18 +579,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Takes one batch of changed scene objects: their avatars' plans are dropped, and an open panel is told at
-        /// once only when one of them is an AvatarDoc or the avatar descriptor. A renderer or a component under the
-        /// avatar changes per pointer move while something is dragged, so those wait for the poller. A transform
-        /// holds nothing a plan reads. A destroyed object and one that is neither a GameObject nor a component (the
-        /// object a prefab instance keeps its overrides in) name no avatar; a destroyed component already arrives as
-        /// a structure change of its GameObject. An object outside every avatar drops nothing, but a hierarchy made
-        /// or rewritten above avatars drops the avatars below it, and a change under an AvatarDoc outside every
-        /// avatar moves Version for that component's view. An AvatarDoc is the only kind of
-        /// object this cannot see cause a wide drop for: it never adds, removes or retargets a PhysBone, a contact
-        /// receiver, a controller asset or a Modular Avatar component by itself, so a batch made up only of
-        /// AvatarDoc changes drops just the built tree and removal plan, the same as InvalidateMenu, and leaves the
-        /// avatar-wide parameter walk and the NDMF-provided list standing.
+        /// Drops the plans of the avatars these objects belong to. An object above avatars drops the ones below it; a
+        /// transform drops nothing, because no plan reads a position. An open panel hears of it at once only when one
+        /// of the objects is an AvatarDoc or the avatar descriptor, since a renderer can change with every pointer
+        /// move. A batch of AvatarDoc changes only drops the menu part, as InvalidateMenu does.
         /// </summary>
         public static void NoteChangedObjects(IReadOnlyList<Object> changed)
         {
@@ -662,12 +684,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Drops this avatar's plan and, with it, the plans of the other copies of the same blueprint. A parity
-        /// warning lives in the plan of the copy that raised it, so fixing one copy has to replan the other: on
-        /// its own, the changed root's plan would leave a warning about a difference that is gone. Only the
-        /// avatars that already hold a plan are looked at, so this costs nothing on an avatar without a twin. A
-        /// twin's own components never changed just because this avatar did, so a twin is always dropped narrow
-        /// regardless of how the primary root was dropped.
+        /// Drops this avatar's plan and those of the other copies of its blueprint: a parity warning lives in the plan
+        /// of the copy that raised it, so fixing one copy has to replan the other. Only avatars that already hold a
+        /// plan are looked at.
         /// </summary>
         static void Drop(Transform avatarRoot, bool wide, string reason)
         {
@@ -707,7 +726,10 @@ namespace DocMe.AvatarDoctor.Editor
             VrcFuryReader.ClearCache(avatarRoot);
         }
 
-        /// <summary>Notes the avatar's transform count and blueprint the first time one of its caches is filled after a wide drop, for OnHierarchyChanged to compare with.</summary>
+        /// <summary>
+        /// Notes the avatar's transform count and blueprint the first time one of its caches is filled after a wide
+        /// drop, for OnHierarchyChanged to compare with.
+        /// </summary>
         static void Remember(Transform avatarRoot)
         {
             if (avatarRoot != null && !snapshots.ContainsKey(avatarRoot)) snapshots[avatarRoot] = (avatarRoot.hierarchyCount, BlueprintOf(avatarRoot));
@@ -731,7 +753,10 @@ namespace DocMe.AvatarDoctor.Editor
             selfEdited[target.GetInstanceID()] = new SelfNote { Time = EditorApplication.timeSinceStartup, Dirty = EditorUtility.GetDirtyCount(target), Scene = scene };
         }
 
-        /// <summary>Drops every plan when the editor now builds for the other platform. Every entry point that hands a plan out asks first, so a switched build target never shows a plan made for the platform before it.</summary>
+        /// <summary>
+        /// Drops every plan when the editor now builds for the other platform. Every entry point that hands a plan out
+        /// asks first, so a switched build target never shows a plan made for the platform before it.
+        /// </summary>
         static void CheckPlatform()
         {
             bool mobile = Platform.IsMobileTarget;
@@ -744,7 +769,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The L.LanguageVersion the cached plans were built in; -1 before the first plan.</summary>
         static int builtForLanguage = -1;
 
-        /// <summary>A plan holds texts made while it was built (a message's details, a Convert reason read from a controller), so a language change drops every plan and the controller reads with them.</summary>
+        /// <summary>
+        /// A plan holds texts made while it was built (a message's details, a Convert reason read from a controller),
+        /// so a language change drops every plan and the controller reads with them.
+        /// </summary>
         static void CheckLanguage()
         {
             if (builtForLanguage == L.LanguageVersion) return;
@@ -756,17 +784,16 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Drops every plan and everything read from the controllers behind them.</summary>
         public static void Invalidate() => InvalidateAll("Invalidate", notify: true, controllers: true);
 
-        /// <summary>Drops every plan after an asset was read from disk: an import is never an ObjectChangeEvents change. controllers for an animation or a controller, whose reads go with it.</summary>
+        /// <summary>
+        /// Drops every plan after an asset was read from disk: an import is never an ObjectChangeEvents change.
+        /// controllers for an animation or a controller, whose reads go with it.
+        /// </summary>
         internal static void InvalidateImported(string path, bool controllers) => InvalidateAll("asset imported: " + path, notify: true, controllers);
 
         /// <summary>
-        /// Drops every plan, for an event that cannot say which avatar it touched. Every avatar's per-root version
-        /// moves too, through the shared epoch, known or not yet seen. controllers also drops what was read from
-        /// the controller assets: LayerAnalysis's layer reads (with TouchBuilder's tracking control owners and the
-        /// cached Write Defaults and layer control answers) and ParameterUsage's controller reads. Their
-        /// (instance id, GetDirtyCount) keys miss an edit that touched only a state, a transition or a behaviour
-        /// (AddCondition records its undo on the transition), so an undo or redo, an animator asset change or
-        /// import and an explicit Invalidate drop them here; nothing else can change a controller.
+        /// Drops every plan, for an event that cannot say which avatar it touched. controllers also drops what was read
+        /// from controller assets: their dirty count misses an edit that touched only a state, a transition or a
+        /// behaviour.
         /// </summary>
         static void InvalidateAll(string reason, bool notify, bool controllers)
         {
@@ -798,14 +825,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// A move: a reorder or a reparent that changes where entries sit without adding, removing, renaming or
-        /// changing what any of them read or write. The tree still has to be rebuilt so the new order and parents
-        /// show, but the removal plan and the avatar-wide NDMF parameter walk answer exactly what they did before
-        /// the move, so this drops only the built plan and leaves those standing instead of paying to redo them.
-        /// Generated parameters are appended in menu order, so a reorder can still move where they land: the twin
-        /// comparison has to see that, so this also touches this avatar's own plan version (PlatformParity keys
-        /// its cache off it) and drops the built plan of any twin, so an open twin inspector replans against the
-        /// new order too instead of showing a comparison that is one move stale.
+        /// After a move that changes only where entries sit. Drops the built tree, but keeps the removal plan and the
+        /// avatar-wide parameter walk, which a move cannot change. Parameters are added in menu order, so the
+        /// comparison with a twin has to be made again.
         /// </summary>
         public static void InvalidateOrder(Transform avatarRoot)
         {
@@ -848,13 +870,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// An edit confined to one AvatarDoc's own serialized data: a rename, an add or remove, a retargeted
-        /// control, a flag flip, a hide, a reset or a move of an existing row. None of it can add, remove or
-        /// retarget a PhysBone, a contact receiver, a controller asset or a Modular Avatar component, so the
-        /// avatar-wide parameter walk and the NDMF-provided parameter list both still answer what they did before
-        /// the edit; only the built tree and the removal plan, which do read this avatar's own entries, are
-        /// dropped, the same as a wide drop minus the three avatar-wide caches. A twin is dropped narrow too, so
-        /// its own open inspector replans and sees this avatar's new state in the comparison.
+        /// After an edit of one AvatarDoc's own data. Such an edit cannot change a PhysBone, a contact, a controller or
+        /// a Modular Avatar component, so the avatar-wide reads stay and only the tree and the removal plan are
+        /// dropped. A twin's go too, so an open inspector of it compares with the new state.
         /// </summary>
         public static void InvalidateMenu(Transform avatarRoot)
         {
@@ -890,7 +908,10 @@ namespace DocMe.AvatarDoctor.Editor
             return walked;
         }
 
-        /// <summary>The names other tools' components report below the avatar root, walked once per avatar and kept as long as the NDMF-provided list is.</summary>
+        /// <summary>
+        /// The names other tools' components report below the avatar root, walked once per avatar and kept as long as
+        /// the NDMF-provided list is.
+        /// </summary>
         public static HashSet<string> OtherToolNamesFor(Transform avatarRoot)
         {
             if (avatarRoot == null) return new HashSet<string>();
@@ -901,7 +922,10 @@ namespace DocMe.AvatarDoctor.Editor
             return names;
         }
 
-        /// <summary>The parameters of the expression parameters assets the avatar's other components refer to, read once per avatar and kept as long as the NDMF-provided list is.</summary>
+        /// <summary>
+        /// The parameters of the expression parameters assets the avatar's other components refer to, read once per
+        /// avatar and kept as long as the NDMF-provided list is.
+        /// </summary>
         public static IReadOnlyList<VRCExpressionParameters.Parameter> ReferencedFor(Transform avatarRoot)
         {
             if (avatarRoot == null) return noReferenced;
@@ -915,11 +939,8 @@ namespace DocMe.AvatarDoctor.Editor
         static readonly List<VRCExpressionParameters.Parameter> noReferenced = new List<VRCExpressionParameters.Parameter>();
 
         /// <summary>
-        /// The removal plan for this avatar, walked once and kept across a reorder or a reparent (InvalidateOrder):
-        /// what a control removes and what keeps a parameter alive reads which names are marked for removal and
-        /// what else on the avatar reads them, an avatar-wide walk that costs nothing to skip when a move is all
-        /// that happened. Anything that could change either of those (InvalidateAll, or dropping this avatar's
-        /// plan) clears the cached answer first, so this only ever recomputes when it has to.
+        /// This avatar's removal plan, kept across a move (InvalidateOrder), because finding out who uses which
+        /// parameter walks the whole avatar. Every change that could alter it clears it first.
         /// </summary>
         static RemovalPlan RemovalPlanFor(Transform avatarRoot, MenuTree tree, VRCAvatarDescriptor descriptor)
         {

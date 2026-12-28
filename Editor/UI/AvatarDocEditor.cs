@@ -11,7 +11,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Where the Inspector's view keeps its fold and expansion state. A test swaps in a store that never reaches the real EditorPrefs.</summary>
         public static Func<IViewPrefs> MakeViewPrefs = () => new EditorPrefsViewPrefs();
 
-        /// <summary>Where the Inspector's view reads which first-use tips were dismissed. A test swaps in a store that never reaches the real EditorPrefs.</summary>
+        /// <summary>
+        /// Where the Inspector's view reads which first-use tips were dismissed. A test swaps in a store that never
+        /// reaches the real EditorPrefs.
+        /// </summary>
         public static Func<ITipStore> MakeTipStore = () => new EditorPrefsTipStore();
 
         public override VisualElement CreateInspectorGUI()

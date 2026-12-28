@@ -15,7 +15,11 @@ namespace DocMe.AvatarDoctor.Editor
             return target.explicitOff && target.mode != ShapeEffectMode.Pin ? target.minWeight : baseWeight;
         }
 
-        /// <summary>A Pin target's main clip carries a value only while its control is on. Its curves live in a pin layer with Write Defaults off, which writes nothing for it while the control is off: AvatarDoctor writes its rest once, at load and on the way out, even where another layer owns it, and then leaves it to whatever else moves it.</summary>
+        /// <summary>
+        /// A Pin target's main clip carries a value only while its control is on. Its curves live in a pin layer with
+        /// Write Defaults off, which writes nothing for it while the control is off: AvatarDoctor writes its rest once,
+        /// at load and on the way out, even where another layer owns it, and then leaves it to whatever else moves it.
+        /// </summary>
         public static bool WritesWhenOff(BlendShapeTarget target) => target.mode != ShapeEffectMode.Pin;
 
         public static float RadialShapeWeight(BlendShapeTarget target, float t) => Mathf.Lerp(target.minWeight, target.maxWeight, Mathf.Clamp01(t));
@@ -31,28 +35,40 @@ namespace DocMe.AvatarDoctor.Editor
             return LinkAbove(sourceWeight, threshold) ? target.weight : baseWeight;
         }
 
-        /// <summary>How far a Smooth blend shape trigger's effects are on at this shape weight: 0 at or below Start, 1 at or above Full, a straight line between.</summary>
+        /// <summary>
+        /// How far a Smooth blend shape trigger's effects are on at this shape weight: 0 at or below Start, 1 at or
+        /// above Full, a straight line between.
+        /// </summary>
         public static float SmoothFraction(float sourceWeight, float start, float full)
         {
             if (full <= start) return sourceWeight >= start ? 1f : 0f;
             return Mathf.Clamp01((sourceWeight - start) / (full - start));
         }
 
-        /// <summary>How far a blend shape trigger's shape and property effects are on at this weight: the Smooth fraction, or all or nothing at the threshold for Switch.</summary>
+        /// <summary>
+        /// How far a blend shape trigger's shape and property effects are on at this weight: the Smooth fraction, or
+        /// all or nothing at the threshold for Switch.
+        /// </summary>
         public static float LinkFraction(MenuEntry entry, float sourceWeight)
         {
             if (entry.linkStyle == BlendShapeLinkStyle.Switch) return LinkAbove(sourceWeight, entry.sourceThreshold) ? 1f : 0f;
             return SmoothFraction(sourceWeight, entry.EffectiveSmoothStart, entry.EffectiveSmoothFull);
         }
 
-        /// <summary>A blend shape trigger's shape effect at one source weight, in either style. A Follow row is the source times its multiplier in both; any other row goes from its rest (the scene weight) to its weight.</summary>
+        /// <summary>
+        /// A blend shape trigger's shape effect at one source weight, in either style. A Follow row is the source times
+        /// its multiplier in both; any other row goes from its rest (the scene weight) to its weight.
+        /// </summary>
         public static float LinkShapeWeight(MenuEntry entry, BlendShapeTarget target, float sourceWeight, float baseWeight)
         {
             if (target.mode == ShapeEffectMode.Follow) return FollowWeight(sourceWeight, target.multiplier);
             return Mathf.Lerp(baseWeight, target.weight, LinkFraction(entry, sourceWeight));
         }
 
-        /// <summary>A blend shape trigger's property effect at one source weight: from the row's rest (its off value, else the material's own) to its value.</summary>
+        /// <summary>
+        /// A blend shape trigger's property effect at one source weight: from the row's rest (its off value, else the
+        /// material's own) to its value.
+        /// </summary>
         public static Vector4 LinkPropertyValue(MenuEntry entry, MaterialPropertyTarget target, float sourceWeight, Vector4 baseValue)
             => Vector4.Lerp(PropertyValue(target, false, baseValue), PropertyValue(target, true, baseValue), LinkFraction(entry, sourceWeight));
 
@@ -66,17 +82,27 @@ namespace DocMe.AvatarDoctor.Editor
         public static Vector4 FadePropertyValue(MaterialPropertyTarget target, float fraction, Vector4 baseValue)
             => Vector4.Lerp(PropertyValue(target, false, baseValue), PropertyValue(target, true, baseValue), Mathf.Clamp01(fraction));
 
-        /// <summary>A Fade trigger's object part way. Unity counts a blended m_IsActive above zero as active, so an object either end shows stays shown until that end's share of the blend reaches zero.</summary>
+        /// <summary>
+        /// A Fade trigger's object part way. Unity counts a blended m_IsActive above zero as active, so an object
+        /// either end shows stays shown until that end's share of the blend reaches zero.
+        /// </summary>
         public static bool FadeObjectActive(ObjectTarget target, float fraction)
         {
             fraction = Mathf.Clamp01(fraction);
             return (ObjectActive(target, false) && fraction < 1f) || (ObjectActive(target, true) && fraction > 0f);
         }
 
-        /// <summary>Whether a Fade trigger part way shows its swapped material: a blend takes an object reference from the clip that weighs more, so the swap shows past halfway.</summary>
+        /// <summary>
+        /// Whether a Fade trigger part way shows its swapped material: a blend takes an object reference from the clip
+        /// that weighs more, so the swap shows past halfway.
+        /// </summary>
         public static bool FadeMaterialOn(float fraction) => fraction > 0.5f;
 
-        /// <summary>A property target's value while a toggle is on or off, packed into a Vector4 (float in x, colour in rgba, vector in xyzw). Off falls back to what the materials already hold, unless the target carries an off value of its own.</summary>
+        /// <summary>
+        /// A property target's value while a toggle is on or off, packed into a Vector4 (float in x, colour in rgba,
+        /// vector in xyzw). Off falls back to what the materials already hold, unless the target carries an off value
+        /// of its own.
+        /// </summary>
         public static Vector4 PropertyValue(MaterialPropertyTarget target, bool on, Vector4 baseValue)
         {
             if (on) return PackedValue(target);

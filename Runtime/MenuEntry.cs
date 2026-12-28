@@ -16,19 +16,29 @@ namespace DocMe.AvatarDoctor
 
     public enum BlendShapeLinkMode { Add = 0, Replace = 1 }
 
-    /// <summary>How a blend shape trigger's effects follow its shape: blended between Start and Full, or switched at one weight. Smooth is 0, so every trigger saved before the choice existed loads as Smooth.</summary>
+    /// <summary>
+    /// How a blend shape trigger's effects follow its shape: blended between Start and Full, or switched at one weight.
+    /// Smooth is 0, so every trigger saved before the choice existed loads as Smooth.
+    /// </summary>
     public enum BlendShapeLinkStyle { Smooth = 0, Switch = 1 }
 
     /// <summary>Which of a PhysBone's own parameters a PhysBone sourced trigger watches.</summary>
     public enum PhysBoneEvent { Grabbed = 0, Posed = 1, AngleAbove = 2, StretchAbove = 3, SquishAbove = 4 }
 
-    /// <summary>What a Contact or PhysBone sourced trigger does with its condition: hold its own effects, flip another toggle, or blend its effects by how close the hand is. A Parameter sourced trigger holds its effects, or blends them with its first parameter's value (FollowValue).</summary>
+    /// <summary>
+    /// What a Contact or PhysBone sourced trigger does with its condition: hold its own effects, flip another toggle,
+    /// or blend its effects by how close the hand is. A Parameter sourced trigger holds its effects, or blends them
+    /// with its first parameter's value (FollowValue).
+    /// </summary>
     public enum TouchMode { Hold = 0, FlipToggle = 1, FollowDistance = 2, FollowValue = 3 }
 
     /// <summary>One entry's platform choice. Inherit takes the enclosing submenu's, or the component's when no submenu above it sets one.</summary>
     public enum EntryPlatform { Inherit = 0, Both = 1, PCOnly = 2, MobileOnly = 3 }
 
-    /// <summary>Settings of an exclusive group, kept by the component the group belongs to. A toggle of another component joins the group only through its link (MenuEntry.groupComponent).</summary>
+    /// <summary>
+    /// Settings of an exclusive group, kept by the component the group belongs to. A toggle of another component joins
+    /// the group only through its link (MenuEntry.groupComponent).
+    /// </summary>
     [Serializable]
     public class ExclusiveGroup
     {
@@ -48,7 +58,11 @@ namespace DocMe.AvatarDoctor
         public Texture2D icon;
         /// <summary>Which platforms this entry is built on. Inherit follows the enclosing submenu, then the component.</summary>
         public EntryPlatform platform = EntryPlatform.Inherit;
-        /// <summary>Which row of the Gesture faces window made this entry, such as "left:1" for its left Fist trigger, or "switch" for its menu switch. Empty for every entry the creator made; a copy made with Duplicate is the creator's own and starts empty.</summary>
+        /// <summary>
+        /// Which row of the Gesture faces window made this entry, such as "left:1" for its left Fist trigger, or
+        /// "switch" for its menu switch. Empty for every entry the creator made; a copy made with Duplicate is the
+        /// creator's own and starts empty.
+        /// </summary>
         public string gestureFace = "";
 
         /// <summary>The name stripped of rich text tags. The build uses this for parameters, layer names, paths and messages.</summary>
@@ -61,15 +75,26 @@ namespace DocMe.AvatarDoctor
         public bool synced = true;
         public string parameterName = "";
         public float parameterValue = 1f;
-        /// <summary>With a custom parameter name: the entry is left out of the build (no menu control, layer or parameter) when nothing on the avatar but AvatarDoc uses that name. For a prefab whose toggles switch parts another tool makes only when the creator turns them on.</summary>
+        /// <summary>
+        /// With a custom parameter name: the entry is left out of the build (no menu control, layer or parameter) when
+        /// nothing on the avatar but AvatarDoc uses that name. For a prefab whose toggles switch parts another tool
+        /// makes only when the creator turns them on.
+        /// </summary>
         public bool onlyIfUsed;
         public string exclusiveGroup = "";
         /// <summary>The AvatarDoc whose exclusive group of that name this toggle joins. Empty means its own component.</summary>
         public AvatarDoc groupComponent;
         public int groupValue;
-        /// <summary>Seconds the toggle's main layer takes to fade between Off and On. Zero means an instant switch. Ignored on a member of an exclusive group.</summary>
+        /// <summary>
+        /// Seconds the toggle's main layer takes to fade between Off and On. Zero means an instant switch. Ignored on a
+        /// member of an exclusive group.
+        /// </summary>
         public float blendSeconds;
-        /// <summary>Toggles and radials only: the entry keeps its parameter, layer, group membership and default exactly as if this were false, but gets no menu control and takes no menu slot. False by default, so old data loads as shown in the menu.</summary>
+        /// <summary>
+        /// Toggles and radials only: the entry keeps its parameter, layer, group membership and default exactly as if
+        /// this were false, but gets no menu control and takes no menu slot. False by default, so old data loads as
+        /// shown in the menu.
+        /// </summary>
         public bool hiddenFromMenu;
 
         // Trigger
@@ -118,7 +143,10 @@ namespace DocMe.AvatarDoctor
         public bool contactAllowOthers = true;
         /// <summary>Zero means an ordinary touch (a Constant receiver); above zero is the "closer than" fraction of a Proximity receiver.</summary>
         public float contactProximity;
-        /// <summary>Follow distance only: the receiver's Proximity value at which the effects are fully on. A per-entry setting, not a per-condition one.</summary>
+        /// <summary>
+        /// Follow distance only: the receiver's Proximity value at which the effects are fully on. A per-entry setting,
+        /// not a per-condition one.
+        /// </summary>
         [Range(0.05f, 1f)] public float contactFullAt = 0.8f;
 
         /// <summary>
@@ -142,11 +170,17 @@ namespace DocMe.AvatarDoctor
         public string flipToggleId = "";
 
         // Trigger: several conditions
-        /// <summary>The trigger is met when any group is met, and a group is met when all of its conditions are. Empty means the trigger works from its flat source fields above, which is how every scene saved before this existed loads.</summary>
+        /// <summary>
+        /// The trigger is met when any group is met, and a group is met when all of its conditions are. Empty means the
+        /// trigger works from its flat source fields above, which is how every scene saved before this existed loads.
+        /// </summary>
         public List<ConditionGroup> when = new List<ConditionGroup>();
 
         // Trigger: menu switch gate
-        /// <summary>The id of an AvatarDoctor toggle that must be in the chosen state for this trigger to work. Empty means always. On a blend shape trigger or a Fade contact it is one more requirement.</summary>
+        /// <summary>
+        /// The id of an AvatarDoctor toggle that must be in the chosen state for this trigger to work. Empty means
+        /// always. On a blend shape trigger or a Fade contact it is one more requirement.
+        /// </summary>
         public string gateToggleId = "";
         public bool gateToggleOn = true;
 
@@ -157,9 +191,15 @@ namespace DocMe.AvatarDoctor
         public List<MaterialPropertyTarget> properties = new List<MaterialPropertyTarget>();
         /// <summary>Custom animation clips merged into the build. Toggles and radials only; triggers, overrides and presets ignore this.</summary>
         public List<AnimationTarget> animations = new List<AnimationTarget>();
-        /// <summary>While this entry is on (a toggle) or met (a trigger), each target follows its transform instead of hanging where it belongs. Toggles and triggers only.</summary>
+        /// <summary>
+        /// While this entry is on (a toggle) or met (a trigger), each target follows its transform instead of hanging
+        /// where it belongs. Toggles and triggers only.
+        /// </summary>
         public List<FollowTarget> follows = new List<FollowTarget>();
-        /// <summary>Meshes whose other shapes this entry holds, at 0 or at their default, while it is on. Toggles and triggers with effects of their own only (<see cref="OffersShapeSets"/>).</summary>
+        /// <summary>
+        /// Meshes whose other shapes this entry holds, at 0 or at their default, while it is on. Toggles and triggers
+        /// with effects of their own only (<see cref="OffersShapeSets"/>).
+        /// </summary>
         public List<ShapeSetRule> shapeSets = new List<ShapeSetRule>();
 
         // Grabbable: the whole "hold this in a hand" arrangement in one entry.
@@ -167,15 +207,24 @@ namespace DocMe.AvatarDoctor
         public GameObject grabObject;
         /// <summary>Which hand or hands may hold it. Both builds one claim per hand.</summary>
         public GrabHands grabHands = GrabHands.Both;
-        /// <summary>Off (the default) snaps the object onto the hand's own origin; on keeps the pose it already has relative to the hand, as posed in the scene.</summary>
+        /// <summary>
+        /// Off (the default) snaps the object onto the hand's own origin; on keeps the pose it already has relative to
+        /// the hand, as posed in the scene.
+        /// </summary>
         public bool grabKeepOffset;
         /// <summary>On by default: other players may grab it too, not only its own wearer.</summary>
         public bool grabAnyone = true;
         /// <summary>Seconds the object takes to blend back to its rest place once released.</summary>
         public float grabReturnSeconds = 0.15f;
-        /// <summary>Multiplies the receiver radius the object's own bounds would otherwise give it: how close a hand has to be, beyond the computed default.</summary>
+        /// <summary>
+        /// Multiplies the receiver radius the object's own bounds would otherwise give it: how close a hand has to be,
+        /// beyond the computed default.
+        /// </summary>
         public float grabReach = 1f;
-        /// <summary>Off (the default): the entry is not a menu control, has no icon and takes no menu slot, like a hidden toggle. On: a normal toggle that allows grabbing at all, with a parameter and a menu slot like any toggle's.</summary>
+        /// <summary>
+        /// Off (the default): the entry is not a menu control, has no icon and takes no menu slot, like a hidden
+        /// toggle. On: a normal toggle that allows grabbing at all, with a parameter and a menu slot like any toggle's.
+        /// </summary>
         public bool grabMenuToggle;
 
         // Preset
@@ -201,13 +250,10 @@ namespace DocMe.AvatarDoctor
         public bool IsFlipTrigger => kind == EntryKind.Trigger && (source == TriggerSource.Contact || source == TriggerSource.PhysBone) && touchMode == TouchMode.FlipToggle;
 
         /// <summary>
-        /// A Fade trigger: its effects blend in with how close the touching hand is (a Contact source in
-        /// FollowDistance), or with the value of a Float parameter (a Parameter source in FollowValue,
-        /// <see cref="IsFollowValueTrigger"/>), instead of switching fully on or off. True only when the first
-        /// condition the trigger actually reads is of its source's own kind; a trigger whose data says Fade but
-        /// fails any of that behaves and shows as Hold, the same as a stale FlipToggle on a trigger of another
-        /// source. This is the one predicate the build and the inspector both ask, so they never disagree about
-        /// which trigger this mode really applies to.
+        /// A Fade trigger: its effects blend in with the distance of the touching hand (a Contact source in
+        /// FollowDistance) or with a Float parameter (FollowValue, <see cref="IsFollowValueTrigger"/>) instead of
+        /// switching. A trigger whose first condition does not fit that counts as Hold. The build and the inspector
+        /// both ask here.
         /// </summary>
         public bool IsFollowDistanceTrigger
         {
@@ -243,7 +289,10 @@ namespace DocMe.AvatarDoctor
         /// </summary>
         public bool HasDriver => kind == EntryKind.Trigger && (source == TriggerSource.BlendShape || IsFollowDistanceTrigger);
 
-        /// <summary>The group a driven trigger keeps its requirements in: the first one holding a condition, the same group a Fade contact's driver sits first in. -1 while it has none.</summary>
+        /// <summary>
+        /// The group a driven trigger keeps its requirements in: the first one holding a condition, the same group a
+        /// Fade contact's driver sits first in. -1 while it has none.
+        /// </summary>
         public int RequirementGroupIndex
         {
             get
@@ -255,7 +304,10 @@ namespace DocMe.AvatarDoctor
             }
         }
 
-        /// <summary>A driven trigger's requirements, each with the place it is stored at: every condition of its requirement group, after the driver on a Fade contact.</summary>
+        /// <summary>
+        /// A driven trigger's requirements, each with the place it is stored at: every condition of its requirement
+        /// group, after the driver on a Fade contact.
+        /// </summary>
         public IEnumerable<(int groupIndex, int index, WhenCondition condition)> Requirements()
         {
             int g = RequirementGroupIndex;
@@ -270,7 +322,10 @@ namespace DocMe.AvatarDoctor
             }
         }
 
-        /// <summary>How many conditions a driven trigger keeps but never reads: every one outside its requirement group, left over from a time it had several groups.</summary>
+        /// <summary>
+        /// How many conditions a driven trigger keeps but never reads: every one outside its requirement group, left
+        /// over from a time it had several groups.
+        /// </summary>
         public int IgnoredConditionCount
         {
             get
@@ -284,7 +339,11 @@ namespace DocMe.AvatarDoctor
             }
         }
 
-        /// <summary>Whether this trigger carries its conditions in groups rather than in the flat source fields. A trigger whose groups are all empty still counts: it says nothing, and that is reported, rather than falling back to fields the author has left behind.</summary>
+        /// <summary>
+        /// Whether this trigger carries its conditions in groups rather than in the flat source fields. A trigger whose
+        /// groups are all empty still counts: it says nothing, and that is reported, rather than falling back to fields
+        /// the author has left behind.
+        /// </summary>
         public bool UsesWhenGroups => kind == EntryKind.Trigger && when != null && when.Count > 0;
 
         /// <summary>
@@ -301,7 +360,11 @@ namespace DocMe.AvatarDoctor
             }
         }
 
-        /// <summary>The groups the build works from, each with the place it is stored at, so a message or a generated name can say which group and which condition it means. Groups with no conditions are left out; a blend shape trigger has at most its requirement group.</summary>
+        /// <summary>
+        /// The groups the build works from, each with the place it is stored at, so a message or a generated name can
+        /// say which group and which condition it means. Groups with no conditions are left out; a blend shape trigger
+        /// has at most its requirement group.
+        /// </summary>
         public IEnumerable<(int groupIndex, ConditionGroup group)> EffectiveGroups()
         {
             if (kind != EntryKind.Trigger) yield break;
@@ -325,7 +388,10 @@ namespace DocMe.AvatarDoctor
             }
         }
 
-        /// <summary>Every condition of the groups as they are stored, with the group and the position each one sits at. The flat fields are not included: this is what writes and validation messages name.</summary>
+        /// <summary>
+        /// Every condition of the groups as they are stored, with the group and the position each one sits at. The flat
+        /// fields are not included: this is what writes and validation messages name.
+        /// </summary>
         public IEnumerable<(ConditionGroup group, WhenCondition condition, int groupIndex, int index)> StoredConditions()
         {
             if (!UsesWhenGroups) yield break;
@@ -338,7 +404,11 @@ namespace DocMe.AvatarDoctor
             }
         }
 
-        /// <summary>A preset counts its states and named parameters instead of the object, blend shape and material targets it never has. Properties count only where <see cref="BuildsProperties"/> says they are built, and custom animations only on a toggle or a radial.</summary>
+        /// <summary>
+        /// A preset counts its states and named parameters instead of the object, blend shape and material targets it
+        /// never has. Properties count only where <see cref="BuildsProperties"/> says they are built, and custom
+        /// animations only on a toggle or a radial.
+        /// </summary>
         public bool HasEffects
         {
             get
@@ -367,11 +437,9 @@ namespace DocMe.AvatarDoctor
         }
 
         /// <summary>
-        /// A toggle or radial that only drives the parameter it names: it gets a menu control and a planned
-        /// parameter, but no layer, since whatever reads that parameter (usually a merged animator) holds the
-        /// effect. Asked here rather than read from the fields, so every part of the build agrees on what one is.
-        /// A member of an exclusive group is never one: the group owns its members' parameter, so a custom name
-        /// on a member means nothing and a member with no targets is the group's "off" choice as it always was.
+        /// A toggle or radial that only drives the parameter it names. It gets a menu control and a parameter but no
+        /// layer, because whatever reads the parameter holds the effect. A member of an exclusive group is never one:
+        /// the group owns its parameter.
         /// </summary>
         public bool IsParameterControl
         {
@@ -388,10 +456,17 @@ namespace DocMe.AvatarDoctor
         /// <summary>A rule that really holds something: it has a mesh and is switched on. An inert placeholder (switched off) counts nowhere.</summary>
         bool HasActiveShapeSetRule => shapeSets.Any(r => r != null && r.mesh != null && r.On);
 
-        /// <summary>Whether this entry can hold the rest of a mesh (a shape set rule): a toggle, or a trigger with effects of its own. A radial has two ends, and a flip trigger has no effects. The model, the build and the panel all ask here.</summary>
+        /// <summary>
+        /// Whether this entry can hold the rest of a mesh (a shape set rule): a toggle, or a trigger with effects of
+        /// its own. A radial has two ends, and a flip trigger has no effects. The model, the build and the panel all
+        /// ask here.
+        /// </summary>
         public bool OffersShapeSets => kind == EntryKind.Toggle || (kind == EntryKind.Trigger && !IsFlipTrigger);
 
-        /// <summary>True when a blend shape target is held only while the control is on, or an active shape set rule does, either of which needs a pin layer of its own.</summary>
+        /// <summary>
+        /// True when a blend shape target is held only while the control is on, or an active shape set rule does,
+        /// either of which needs a pin layer of its own.
+        /// </summary>
         public bool HasPins => blendShapes.Any(t => t.mode == ShapeEffectMode.Pin) || HasActiveShapeSetRule;
 
         /// <summary>Triggers and overrides are rules: they ignore parentId, take no menu slot and bind no parameter.</summary>

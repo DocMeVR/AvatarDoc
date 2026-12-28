@@ -344,7 +344,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static readonly string[] MessageKeys = { "ad.error.bits_exceeded", "ad.error.trigger_too_complex", "ad.ui.message.learn_more" };
 
-        /// <summary>Read when a test asks, not when the class loads, so a language file that cannot be read fails one test instead of every test of the class.</summary>
+        /// <summary>
+        /// Read when a test asks, not when the class loads, so a language file that cannot be read fails one test
+        /// instead of every test of the class.
+        /// </summary>
         static Dictionary<string, Dictionary<string, string>> Languages() => new Dictionary<string, Dictionary<string, string>>
         {
             { "en-US", null },

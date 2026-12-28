@@ -29,7 +29,10 @@ namespace DocMe.AvatarDoctor.Editor
         Driver,
         /// <summary>A contact receiver or a PhysBone writes it.</summary>
         Contact,
-        /// <summary>Another tool on the avatar declares or drives it: a VRCFury toggle on a global parameter, a Modular Avatar parameter declaration or menu item.</summary>
+        /// <summary>
+        /// Another tool on the avatar declares or drives it: a VRCFury toggle on a global parameter, a Modular Avatar
+        /// parameter declaration or menu item.
+        /// </summary>
         OtherTool,
         /// <summary>A controller declares the name without any layer reading it. On its own this keeps nothing.</summary>
         Declaration,
@@ -56,23 +59,26 @@ namespace DocMe.AvatarDoctor.Editor
         internal static readonly string[] PhysBoneSuffixes = { "_IsGrabbed", "_IsPosed", "_Angle", "_Stretch", "_Squish" };
 
         readonly Dictionary<string, List<ParameterReader>> readers = new Dictionary<string, List<ParameterReader>>();
-        /// <summary>The avatar-wide readers this usage was built from, shared with every other usage of the same avatar. Never mutated once set: only this instance's own readers dictionary is written to.</summary>
+        /// <summary>
+        /// The avatar-wide readers this usage was built from, shared with every other usage of the same avatar. Never
+        /// mutated once set: only this instance's own readers dictionary is written to.
+        /// </summary>
         IReadOnlyDictionary<string, List<ParameterReader>> baseReaders;
 
         /// <summary>
-        /// The avatar-wide part of a scan, kept per avatar root: FX and other controllers, contact receivers,
-        /// PhysBones, VRCFury and Modular Avatar components other than the merged menu. None of it reads an
-        /// AvatarDoc's own entries or menu order, only the avatar's components and controller assets, so it holds
-        /// across a rename, an added entry, a retargeted control or any other edit confined to one AvatarDoc's own
-        /// data. AvatarPlanCache drops it the same way it drops everything else that actually depends on those
-        /// components: NoteChangedObjects and InvalidateAll, never a menu-only edit.
+        /// The part of a scan that does not depend on AvatarDoc's own entries, per avatar root: controllers, contact
+        /// receivers, PhysBones, VRCFury and Modular Avatar components. It survives a menu edit. AvatarPlanCache drops
+        /// it when one of those changes.
         /// </summary>
         static readonly Dictionary<Transform, ParameterUsage> avatarWide = new Dictionary<Transform, ParameterUsage>();
 
         /// <summary>How often the avatar-wide part was actually rebuilt instead of reused. Read by the tests and the performance probe.</summary>
         public static int AvatarWideBuilds { get; private set; }
 
-        /// <summary>How many avatar roots currently hold a cached avatar-wide reader graph. Read by the tests, to prove a build clears the entry it made for its own clone rather than leaving it behind.</summary>
+        /// <summary>
+        /// How many avatar roots currently hold a cached avatar-wide reader graph. Read by the tests, to prove a build
+        /// clears the entry it made for its own clone rather than leaving it behind.
+        /// </summary>
         public static int AvatarWideCacheCount => avatarWide.Count;
 
         /// <summary>Forgets the avatar-wide reader cache for this avatar, or every avatar when root is null.</summary>
@@ -206,7 +212,10 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>Everything that reads this parameter name: the avatar-wide readers first, then this scan's own menu readers, in the order each side was found.</summary>
+        /// <summary>
+        /// Everything that reads this parameter name: the avatar-wide readers first, then this scan's own menu readers,
+        /// in the order each side was found.
+        /// </summary>
         public IReadOnlyList<ParameterReader> Readers(string parameter)
         {
             if (string.IsNullOrWhiteSpace(parameter)) return System.Array.Empty<ParameterReader>();
@@ -238,7 +247,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
 #if DOCME_MA
-        /// <summary>Every parameter the controls of a finished menu asset name, nested submenus included. The visited set stops an asset that reaches itself.</summary>
+        /// <summary>
+        /// Every parameter the controls of a finished menu asset name, nested submenus included. The visited set stops
+        /// an asset that reaches itself.
+        /// </summary>
         void AddMenuAsset(VRCExpressionsMenu menu, object owner, HashSet<VRCExpressionsMenu> visited)
         {
             if (menu == null || menu.controls == null || !visited.Add(menu)) return;
@@ -263,7 +275,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>One name a controller reads, with the layer it sits in. The kind is filled in by the caller, which alone knows whether this controller is the avatar's own FX.</summary>
+        /// <summary>
+        /// One name a controller reads, with the layer it sits in. The kind is filled in by the caller, which alone
+        /// knows whether this controller is the avatar's own FX.
+        /// </summary>
         struct ControllerRead
         {
             public string Name;
@@ -274,15 +289,9 @@ namespace DocMe.AvatarDoctor.Editor
             public bool IsDriver;
         }
 
-        // Deserialising a controller is the expensive part, and the inspector asks for the same handful of
-        // controllers on every refresh, so what was read from each one is kept until the asset is imported again.
-        // Keyed by instance id AND EditorUtility.GetDirtyCount, not the instance id alone: the count changes on
-        // every edit the Animator window makes, saved or not (both AddLayer and AddCondition route through the
-        // controller's shared undo handler, which marks the asset dirty the same way any other Undo-recorded
-        // change does), so an edit nobody explicitly invalidated for still misses instead of reading what the
-        // controller used to say. DropCaches stays for the one case dirty count cannot see: an asset reimported
-        // from disk keeps neither its old instance id nor its old dirty count, so nothing to key against survives,
-        // but the entries this leaves behind would otherwise sit here unused forever.
+        // Reading a controller is the slow part, and the inspector asks for the same few on every refresh, so each is
+        // kept until it is imported again. The dirty count tells an edited controller from the one that was read, saved
+        // or not. AvatarPlanCache calls DropCaches for the edits it misses.
         static readonly Dictionary<(int id, int dirty), List<ControllerRead>> controllerReads = new Dictionary<(int, int), List<ControllerRead>>();
 
         /// <summary>Forgets what was read from the controller assets. Called when one of them is imported, the way MergeBuilder's caches are dropped.</summary>

@@ -19,7 +19,10 @@ namespace DocMe.AvatarDoctor.Editor
         public float BlendSeconds;
     }
 
-    /// <summary>One source of a followed object's constraint: the entry that claims it, the source index it was given, and, for a grabbable's own claim, which hand it answers to.</summary>
+    /// <summary>
+    /// One source of a followed object's constraint: the entry that claims it, the source index it was given, and, for
+    /// a grabbable's own claim, which hand it answers to.
+    /// </summary>
     public sealed class FollowClaim
     {
         public MenuEntry Entry;
@@ -27,7 +30,10 @@ namespace DocMe.AvatarDoctor.Editor
         public GrabClaimInfo Grab;
     }
 
-    /// <summary>One followed object's constraint and every claim on a source of it, in tree order. Source 0 is always the object's rest place; a claim's own index is one plus its place in this list.</summary>
+    /// <summary>
+    /// One followed object's constraint and every claim on a source of it, in tree order. Source 0 is always the
+    /// object's rest place; a claim's own index is one plus its place in this list.
+    /// </summary>
     sealed class FollowConstraint
     {
         public VRCParentConstraint Constraint;
@@ -46,10 +52,16 @@ namespace DocMe.AvatarDoctor.Editor
 
         internal readonly Dictionary<GameObject, FollowConstraint> ByTarget = new Dictionary<GameObject, FollowConstraint>();
 
-        /// <summary>The PhysBone a grabbable's own menu toggle enables and disables, one per grabbable entry that has a menu toggle. Read by AnimatorBuilder and DefaultsApplier so the toggle's own layer can write it.</summary>
+        /// <summary>
+        /// The PhysBone a grabbable's own menu toggle enables and disables, one per grabbable entry that has a menu
+        /// toggle. Read by AnimatorBuilder and DefaultsApplier so the toggle's own layer can write it.
+        /// </summary>
         public readonly Dictionary<MenuEntry, VRCPhysBone> GrabPhysBones = new Dictionary<MenuEntry, VRCPhysBone>();
 
-        /// <summary>The first source this entry claims on the object, for an ordinary follow row. A grabbable claims more than one (one per allowed hand); use TryGetGrabSource for those.</summary>
+        /// <summary>
+        /// The first source this entry claims on the object, for an ordinary follow row. A grabbable claims more than
+        /// one (one per allowed hand); use TryGetGrabSource for those.
+        /// </summary>
         public bool TryGetSource(MenuEntry entry, GameObject target, out VRCParentConstraint constraint, out int sourceIndex)
         {
             constraint = null;
@@ -65,7 +77,10 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>The source a grabbable's claim for one hand uses, or false when that hand was never built (not an allowed hand, or the humanoid rig had no bone for it).</summary>
+        /// <summary>
+        /// The source a grabbable's claim for one hand uses, or false when that hand was never built (not an allowed
+        /// hand, or the humanoid rig had no bone for it).
+        /// </summary>
         public bool TryGetGrabSource(MenuEntry entry, GameObject target, GrabHands hand, out VRCParentConstraint constraint, out int sourceIndex)
         {
             constraint = null;

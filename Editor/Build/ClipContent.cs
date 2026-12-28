@@ -29,10 +29,16 @@ namespace DocMe.AvatarDoctor.Editor
         readonly List<Key> order = new List<Key>();
         readonly Transform avatarRoot;
 
-        /// <summary>Custom clip curves merged in on top of the generated values, in avatar-root-relative paths. A float binding carries curve; an object reference binding carries keys.</summary>
+        /// <summary>
+        /// Custom clip curves merged in on top of the generated values, in avatar-root-relative paths. A float binding
+        /// carries curve; an object reference binding carries keys.
+        /// </summary>
         readonly List<(EditorCurveBinding binding, AnimationCurve curve, ObjectReferenceKeyframe[] keys)> customCurves = new List<(EditorCurveBinding, AnimationCurve, ObjectReferenceKeyframe[])>();
 
-        /// <summary>Generated blend shape and property values written as a linear ramp instead of a constant, for a radial whose custom clips replace its blend tree with one motion-time clip.</summary>
+        /// <summary>
+        /// Generated blend shape and property values written as a linear ramp instead of a constant, for a radial whose
+        /// custom clips replace its blend tree with one motion-time clip.
+        /// </summary>
         readonly List<(Key key, float from, float to)> ramps = new List<(Key, float, float)>();
         float rampLength = 1f / 60f;
 
@@ -45,7 +51,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The loop setting the merged clip takes from the entry's first usable custom clip.</summary>
         bool? customLoop;
 
-        /// <summary>Set for the clip a radial plays with its parameter as motion time: a looping clip wraps at 1.0, which would snap the radial back to its start at 100 percent.</summary>
+        /// <summary>
+        /// Set for the clip a radial plays with its parameter as motion time: a looping clip wraps at 1.0, which would
+        /// snap the radial back to its start at 100 percent.
+        /// </summary>
         bool noLoop;
 
         /// <summary>Targets outside avatarRoot are skipped. Passing null keeps every target.</summary>
@@ -60,7 +69,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         public void SetShape(SkinnedMeshRenderer renderer, string shape, float weight) => Set(renderer, "blendShape." + shape, weight);
 
-        /// <summary>A shape a rule holds: written like any shape, and remembered as the rule's, so the build can record the curve for HeldShapePruner.</summary>
+        /// <summary>
+        /// A shape a rule holds: written like any shape, and remembered as the rule's, so the build can record the
+        /// curve for HeldShapePruner.
+        /// </summary>
         public void SetHeldShape(SkinnedMeshRenderer renderer, string shape, float weight, ShapeSetRule rule)
         {
             SetShape(renderer, shape, weight);
@@ -123,19 +135,22 @@ namespace DocMe.AvatarDoctor.Editor
             return taken;
         }
 
-        /// <summary>Writes one source's weight on a follow's constraint. The exact property VRChat exposes for animation: "Sources.source&lt;N&gt;.Weight".</summary>
+        /// <summary>
+        /// Writes one source's weight on a follow's constraint. The exact property VRChat exposes for animation:
+        /// "Sources.source&lt;N&gt;.Weight".
+        /// </summary>
         public void SetFollowWeight(VRCParentConstraint constraint, int sourceIndex, float weight) => Set(constraint, "Sources.source" + sourceIndex + ".Weight", weight);
 
-        /// <summary>Enables or disables a component, such as a grabbable's PhysBone under its own menu toggle. The same "m_Enabled" property every Behaviour exposes for animation, the component-level counterpart of SetActive.</summary>
+        /// <summary>
+        /// Enables or disables a component, such as a grabbable's PhysBone under its own menu toggle. The same
+        /// "m_Enabled" property every Behaviour exposes for animation, the component-level counterpart of SetActive.
+        /// </summary>
         public void SetEnabled(Component component, bool enabled) => Set(component, "m_Enabled", enabled ? 1f : 0f);
 
         /// <summary>
-        /// Writes a shader property for the whole renderer. A float uses value.x; a colour writes its r/g/b/a; a vector
-        /// writes its x/y/z/w. Each is written under every name the materials animate it by (PoiyomiLock.CurveTargets):
-        /// the renderer's own, the ones the entry swaps onto it and the ones the rest of the build does (baseState). A
-        /// Poiyomi material that renames the property once locked gets that name too. fromOwnBase gives the value
-        /// from a material's own scene value: a renamed name, which only its own material reads, rests at that
-        /// material's value instead of the first material's.
+        /// Writes a shader property for the whole renderer, under every name its materials animate it by
+        /// (PoiyomiLock.CurveTargets). A float uses value.x, a colour r/g/b/a, a vector x/y/z/w. With fromOwnBase a
+        /// renamed property rests at the value of its own material, not the first material's.
         /// </summary>
         public void SetProperty(Renderer renderer, string property, PropertyValueType type, Vector4 value, MenuEntry entry = null, BaseState baseState = null, Func<Vector4, Vector4> fromOwnBase = null)
         {
@@ -147,7 +162,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The materials besides the renderer's own that a property curve on it reaches: the ones this entry swaps onto it, and the ones every entry of the build does.</summary>
+        /// <summary>
+        /// The materials besides the renderer's own that a property curve on it reaches: the ones this entry swaps onto
+        /// it, and the ones every entry of the build does.
+        /// </summary>
         static IEnumerable<Material> Swapped(Renderer renderer, MenuEntry entry, BaseState baseState)
         {
             if (entry != null)
@@ -181,11 +199,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Writes a toggle's targets in the On or Off state. Off values come from the base state. The shape set
-        /// splits a toggle between its main layer and its pin layer; objects and materials belong to the main one.
-        /// followPlan is read only for a grabbable's own menu toggle, to enable or disable the PhysBone it built:
-        /// the entry's own layer is the only one that ever claims that switch, so it is safe to write here, unlike
-        /// a follow's source weights.
+        /// Writes a toggle's targets in its On or Off state; Off values come from the base state. shapes splits a
+        /// toggle between its main layer and its pin layer. followPlan is only for a grabbable's own toggle, which
+        /// switches the PhysBone it built.
         /// </summary>
         public void WriteToggle(MenuEntry entry, bool on, BaseState baseState, ShapeSet shapes = ShapeSet.All, FollowPlan followPlan = null)
         {
@@ -269,7 +285,10 @@ namespace DocMe.AvatarDoctor.Editor
                     SetShape(target.renderer, target.shape, target.weight);
         }
 
-        /// <summary>Writes a radial's shapes at position t (0..1) between their min and max weights. baseState names the materials the rest of the build swaps in.</summary>
+        /// <summary>
+        /// Writes a radial's shapes at position t (0..1) between their min and max weights. baseState names the
+        /// materials the rest of the build swaps in.
+        /// </summary>
         public void WriteRadial(MenuEntry entry, float t, BaseState baseState = null)
         {
             foreach (var target in entry.blendShapes)
@@ -280,7 +299,10 @@ namespace DocMe.AvatarDoctor.Editor
                     SetProperty(target.renderer, target.property, target.type, EffectMath.RadialPropertyValue(target, t), entry, baseState);
         }
 
-        /// <summary>Writes a radial's blend shape and property values as linear ramps from their min to max across [0, length], for a radial whose custom clips replace the blend tree with one motion-time clip.</summary>
+        /// <summary>
+        /// Writes a radial's blend shape and property values as linear ramps from their min to max across [0, length],
+        /// for a radial whose custom clips replace the blend tree with one motion-time clip.
+        /// </summary>
         public void WriteRadialRamp(MenuEntry entry, float length, BaseState baseState = null)
         {
             rampLength = length;
@@ -304,7 +326,11 @@ namespace DocMe.AvatarDoctor.Editor
                     SetRamp(target.renderer, "material." + name + channel, from[component], to[component]);
         }
 
-        /// <summary>Merges an entry's collected custom clip bindings on top of the values already written here. A binding this content already writes (compared by avatar-root-relative path, type and property) keeps the generated value; the entry gets one ad.info.animation_overridden with the count of bindings that lost.</summary>
+        /// <summary>
+        /// Merges an entry's collected custom clip bindings on top of the values already written here. A binding this
+        /// content already writes (compared by avatar-root-relative path, type and property) keeps the generated value;
+        /// the entry gets one ad.info.animation_overridden with the count of bindings that lost.
+        /// </summary>
         public void MergeCustom(IReadOnlyList<(EditorCurveBinding binding, AnimationCurve curve, ObjectReferenceKeyframe[] keys)> custom, MenuEntry entry, List<ModelMessage> messages)
         {
             if (custom.Count == 0) return;
@@ -322,7 +348,11 @@ namespace DocMe.AvatarDoctor.Editor
             if (overridden.Count > 0) messages.Add(ModelMessage.Info(UiText.CountKey(overridden.Count, "ad.info.animation_overridden"), entry.PlainName, overridden.Count).For(entry.id));
         }
 
-        /// <summary>Writes the scene value of every custom binding that resolves on the avatar (skipping one this content already writes), so a Write-Defaults-off avatar returns to rest after a custom clip plays. A binding that never resolved is left out and reported once with the count.</summary>
+        /// <summary>
+        /// Writes the scene value of every custom binding that resolves on the avatar (skipping one this content
+        /// already writes), so a Write-Defaults-off avatar returns to rest after a custom clip plays. A binding that
+        /// never resolved is left out and reported once with the count.
+        /// </summary>
         public void WriteCustomOff(IReadOnlyList<(EditorCurveBinding binding, AnimationCurve curve, ObjectReferenceKeyframe[] keys)> custom, BaseState baseState, MenuEntry entry, List<ModelMessage> messages)
         {
             if (custom.Count == 0) return;
@@ -357,7 +387,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>True when this content already writes the generated value for this binding, compared by avatar-root-relative path, type and property name.</summary>
+        /// <summary>
+        /// True when this content already writes the generated value for this binding, compared by avatar-root-relative
+        /// path, type and property name.
+        /// </summary>
         bool Writes(EditorCurveBinding binding)
         {
             foreach (var key in order)
@@ -367,7 +400,10 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>True when a custom curve for this binding is already merged or restored, so a binding two of a group's members share is not written twice.</summary>
+        /// <summary>
+        /// True when a custom curve for this binding is already merged or restored, so a binding two of a group's
+        /// members share is not written twice.
+        /// </summary>
         bool HasCustomCurve(EditorCurveBinding binding)
         {
             foreach (var (existing, _, _) in customCurves)
@@ -386,7 +422,11 @@ namespace DocMe.AvatarDoctor.Editor
 
         bool Outside(Transform target) => MenuModel.IsOutsideAvatar(avatarRoot, target);
 
-        /// <summary>Writes a blend shape trigger's effects for one value of its source shape, in its own style: what the scene should show at that weight. withShapes false leaves out its shapes and rules, which its Write Defaults off layer holds.</summary>
+        /// <summary>
+        /// Writes a blend shape trigger's effects for one value of its source shape, in its own style: what the scene
+        /// should show at that weight. withShapes false leaves out its shapes and rules, which its Write Defaults off
+        /// layer holds.
+        /// </summary>
         public void WriteLinkDefault(MenuEntry entry, float sourceWeight, BaseState baseState, bool withShapes = true)
         {
             bool above = EffectMath.LinkAbove(sourceWeight, entry.sourceThreshold);
@@ -517,7 +557,10 @@ namespace DocMe.AvatarDoctor.Editor
             return clip;
         }
 
-        /// <summary>A custom binding's path is authored relative to the avatar root; resolved to an actual object it uses the same virtual path the generated content does, so overrides find it too. An unresolved path is kept as-is.</summary>
+        /// <summary>
+        /// A custom binding's path is authored relative to the avatar root; resolved to an actual object it uses the
+        /// same virtual path the generated content does, so overrides find it too. An unresolved path is kept as-is.
+        /// </summary>
         EditorCurveBinding RemapCustomBinding(AnimatorServicesContext asc, EditorCurveBinding binding)
         {
             if (avatarRoot == null) return binding;

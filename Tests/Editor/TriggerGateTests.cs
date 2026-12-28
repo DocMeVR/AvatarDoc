@@ -346,8 +346,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(trigger.gateToggleId, Is.EqualTo(gate.id), "the original is left alone");
         }
 
-        // --- Toggles hidden from the menu (addition) ---
-
         [Test]
         public void HiddenToggleHasNoControlButKeepsItsParameterAndLayer()
         {

@@ -134,8 +134,6 @@ namespace DocMe.AvatarDoctor.Editor
 
         static AnimatorStateTransition[] To(AnimatorState from, string destination) => from.transitions.Where(t => t.destinationState.name == destination).ToArray();
 
-        // ---- Build: the mirror ---------------------------------------------------------------------------------
-
         [Test]
         public void TheMirrorCurveCopiesTheShapeKeyForKeyInEveryFxClip()
         {
@@ -459,7 +457,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(rest.Evaluate(0f), Is.EqualTo(0f), "at 0, where VRChat's blinking starts from");
         }
 
-        /// <summary>Written after the first failing run, so it never ran red; its body fails without the requirement receivers in TouchBuilder.Describe.</summary>
+        /// <summary>
+        /// Written after the first failing run, so it never ran red; its body fails without the requirement receivers
+        /// in TouchBuilder.Describe.
+        /// </summary>
         [Test]
         public void AContactRequirementOnABlendShapeTriggerGetsItsReceiver()
         {
@@ -497,8 +498,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(tree.Messages.Any(m => m.Key == "ad.warn.smooth_range"), Is.False, "Switch never reads the range");
         }
 
-        // ---- Build: Fade contacts with requirements -------------------------------------------------------------
-
         [Test]
         public void AFadeContactWithARequirementNeedsItToComeNear()
         {
@@ -519,7 +518,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(leave, Is.EquivalentTo(new[] { "AD/Contact/Pat Less", "AD/Hat IfNot" }), "the hand leaving, or the requirement failing, each leaves on its own");
         }
 
-        /// <summary>Regression guard: passes before and after the change it guards by design. Its one red run came from a locale bug in Words, since fixed.</summary>
+        /// <summary>
+        /// Regression guard: passes before and after the change it guards by design. Its one red run came from a locale
+        /// bug in Words, since fixed.
+        /// </summary>
         [Test]
         public void AFadeContactWithoutRequirementsKeepsItsTwoTransitions()
         {
@@ -565,8 +567,6 @@ namespace DocMe.AvatarDoctor.Editor
             var enter = WayOut(State(Layer(fx, "AD: Pat (distance)"), "Far"));
             Assert.That(enter.conditions.Select(c => c.parameter), Is.EquivalentTo(new[] { "AD/Contact/Pat", "AD/Hat" }));
         }
-
-        // ---- Load ----------------------------------------------------------------------------------------------
 
         /// <summary>
         /// A trigger saved before the style existed (its data has no linkStyle, smoothStart or smoothFull) loads and
@@ -618,8 +618,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Shape(smile, "Blush"), Is.Null, "Replace still takes the shape's own curve out");
             Assert.That(AnimationUtility.GetEditorCurve((AnimationClip)smile, MirrorBinding("AD/Shape/Old link")), Is.Not.Null);
         }
-
-        // ---- The pause, clips outside FX, the source switch, the copy's default, the provider ------
 
         void BlinkWith(string shape)
         {
@@ -806,8 +804,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(view.Detail.Q<Label>("ad-when-any"), Is.Null, "never Any of these: the build does not read that card");
         }
 
-        // ---- Inspector -----------------------------------------------------------------------------------------
-
         AvatarDoctorView View() => new AvatarDoctorView(new SerializedObject(menu), menu);
 
         [Test]
@@ -945,8 +941,6 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        // ---- Preview -------------------------------------------------------------------------------------------
-
         Dictionary<Renderer, RendererState> Preview(Dictionary<string, float> overrides = null)
         {
             AvatarPlanCache.Invalidate();
@@ -1015,8 +1009,6 @@ namespace DocMe.AvatarDoctor.Editor
             var on = Preview(new Dictionary<string, float> { [pat.id] = 1f, [hat.id] = 1f });
             Assert.That(on[avatar.Body].Shapes[blush], Is.EqualTo(100f));
         }
-
-        // ---- Words ---------------------------------------------------------------------------------------------
 
         [Test]
         public void WhatThisBuildsCountsTheLayerAndNoBits()

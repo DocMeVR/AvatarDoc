@@ -145,7 +145,11 @@ namespace DocMe.AvatarDoctor.Editor
             return new Summary(menuControls, bits, fxLayers, contacts, physBones, constraints, clips);
         }
 
-        /// <summary>Whether this entry is the one credited with a shared constraint's target: the plan's own claim map says so, or, for a plan built without one (a test's own hand built AvatarPlan), every entry is credited on its own, the way the model worked before entries could share credit.</summary>
+        /// <summary>
+        /// Whether this entry is the one credited with a shared constraint's target: the plan's own claim map says so,
+        /// or, for a plan built without one (a test's own hand built AvatarPlan), every entry is credited on its own,
+        /// the way the model worked before entries could share credit.
+        /// </summary>
         static bool ClaimsTarget(AvatarPlan plan, MenuEntry entry, UnityEngine.GameObject target)
         {
             if (plan.ConstraintClaims == null) return true;
@@ -155,11 +159,8 @@ namespace DocMe.AvatarDoctor.Editor
         static string Number(float value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>
-        /// The FX layers this entry's own control or trigger would add: matches AnimatorBuilder.Build's and
-        /// TriggerBuilder.Build's own choices (a parameter control drives its parameter and nothing else; an
-        /// exclusive group shares one layer across its members; a pinned toggle or trigger adds a pin layer of its
-        /// own and keeps its main layer only when something besides its pins goes there; a blend shape trigger,
-        /// a flip and a Fade contact build one layer of their own), without building anything to find out.
+        /// How many FX layers this entry would add, by the same choices AnimatorBuilder.Build and TriggerBuilder.Build
+        /// make, without building anything.
         /// </summary>
         static int FxLayerCount(MenuEntry entry, Transform avatarRoot)
         {
@@ -182,14 +183,20 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A toggle's or a condition trigger's own layers: the main layer, which the builder leaves out when the entry has pins and nothing else for it to write, plus the pin layer.</summary>
+        /// <summary>
+        /// A toggle's or a condition trigger's own layers: the main layer, which the builder leaves out when the entry
+        /// has pins and nothing else for it to write, plus the pin layer.
+        /// </summary>
         static int MainAndPinLayers(MenuEntry entry, Transform avatarRoot)
         {
             if (!entry.HasPins) return 1;
             return WritesOutsideItsPins(entry, avatarRoot) ? 2 : 1;
         }
 
-        /// <summary>Whether ClipContent.WriteToggle with ShapeSet.MainOnly, plus a toggle's own custom clips, would write anything for this entry: the condition both builders keep the main layer of a pinned entry on.</summary>
+        /// <summary>
+        /// Whether ClipContent.WriteToggle with ShapeSet.MainOnly, plus a toggle's own custom clips, would write
+        /// anything for this entry: the condition both builders keep the main layer of a pinned entry on.
+        /// </summary>
         static bool WritesOutsideItsPins(MenuEntry entry, Transform avatarRoot)
         {
             foreach (var target in entry.objects)

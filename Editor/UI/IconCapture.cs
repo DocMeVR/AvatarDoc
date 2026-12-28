@@ -10,7 +10,10 @@ using Object = UnityEngine.Object;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Renders a control's pieces alone, against a transparent background, and saves the result as a menu icon. Nothing in the scene changes.</summary>
+    /// <summary>
+    /// Renders a control's pieces alone, against a transparent background, and saves the result as a menu icon. Nothing
+    /// in the scene changes.
+    /// </summary>
     public static class IconCapture
     {
         const string IconsFolderLeaf = "AvatarDoc Icons";
@@ -130,7 +133,10 @@ namespace DocMe.AvatarDoctor.Editor
             return fitted;
         }
 
-        /// <summary>Renders the targets alone through a camera made for this one call. The capture window keeps a Rig instead, for as long as it is open.</summary>
+        /// <summary>
+        /// Renders the targets alone through a camera made for this one call. The capture window keeps a Rig instead,
+        /// for as long as it is open.
+        /// </summary>
         public static Texture2D Render(Frame frame, IReadOnlyList<Renderer> targets, int size, Color background)
         {
             using (var rig = new Rig()) return rig.Render(frame, targets, size, background);
@@ -277,7 +283,12 @@ namespace DocMe.AvatarDoctor.Editor
                 }
             }
 
-            /// <summary>Re-aims the frame so the square, given as a viewport centre and a scale relative to the whole frame, fills the whole view: an orthographic camera shifts and shrinks in its own plane; a perspective one re-aims through the square's centre, with the field of view narrowed by the same scale, using the rig's camera only for the viewport math.</summary>
+            /// <summary>
+            /// Re-aims the frame so the square, given as a viewport centre and a scale relative to the whole frame,
+            /// fills the whole view: an orthographic camera shifts and shrinks in its own plane; a perspective one
+            /// re-aims through the square's centre, with the field of view narrowed by the same scale, using the rig's
+            /// camera only for the viewport math.
+            /// </summary>
             Frame Narrow(Frame frame, float centerU, float centerV, float scale)
             {
                 var narrowed = frame;
@@ -314,12 +325,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The layers the capture camera looks at: the targets' own, and those of every enabled light in the open
-        /// scenes. Switching other renderers off leaves anything that is not a Renderer drawing, a world-space
-        /// canvas first of all (CanvasRenderer is not a Renderer), so the mask holds nothing else. The built-in
-        /// pipeline leaves a light out of a camera's render when the light's object is on a layer outside the
-        /// camera's mask, so the lights' layers have to be in it or the pieces would be drawn unlit. The draws for
-        /// pieces switched off in the scene are a command buffer, which culling does not reach.
+        /// The layers the capture camera sees: the targets' and those of every enabled light. A world-space canvas is
+        /// no Renderer and cannot be switched off with the others, so no other layer is in the mask. Without a light's
+        /// layer the camera would leave that light out.
         /// </summary>
         public static int CaptureMask(IReadOnlyList<Renderer> targets)
         {
@@ -332,11 +340,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Collects a draw for every target piece that is switched off in the scene, so a toggle that starts off still
-        /// gets a picture. Nothing is switched on: the mesh is drawn as it stands, with the blend shape and material
-        /// values it has right now. A skinned piece is baked into a temporary mesh the caller destroys. Returns null
-        /// when every target is on. Graphics.DrawMesh queues for a frame the edit mode camera never reaches, so the
-        /// draws go on the camera as a command buffer instead.
+        /// Collects a draw for every target that is switched off in the scene, so a toggle that starts off still gets a
+        /// picture. A skinned piece is baked into a temporary mesh, which the caller destroys. A command buffer,
+        /// because Graphics.DrawMesh waits for a frame the edit mode camera never draws. Null when every target is on.
         /// </summary>
         static CommandBuffer DrawSwitchedOff(IReadOnlyList<Renderer> targets, List<Mesh> baked)
         {
@@ -375,7 +381,10 @@ namespace DocMe.AvatarDoctor.Editor
             return buffer;
         }
 
-        /// <summary>Working size of a fitted render that gets saved. The live preview asks for PreviewWorkingSize instead, which costs a quarter of the pixels while the Scene view is being moved.</summary>
+        /// <summary>
+        /// Working size of a fitted render that gets saved. The live preview asks for PreviewWorkingSize instead, which
+        /// costs a quarter of the pixels while the Scene view is being moved.
+        /// </summary>
         public const int WorkingSize = 1024;
         public const int PreviewWorkingSize = 512;
         const float AlphaThreshold = 0.02f;
@@ -386,19 +395,19 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Renders once at a large working size, finds the square around what is actually drawn (the loose renderer
-        /// bounds are not used here), and produces the final icon from that square: cropped, scaled with a bilinear
-        /// blit and, for a solid background, composited after the crop so the alpha threshold used to find the
-        /// content never changes a pixel's own alpha. When the square is still small in the working image, a second
-        /// pass narrows the camera onto it first so the icon stays sharp instead of being upscaled. An empty render
-        /// (no pixel above the alpha threshold) is returned unchanged, at the requested size and background.
+        /// Renders once at a large size, finds the square around what was drawn and cuts the icon from it. When that
+        /// square is small, a second pass moves the camera closer, so the icon stays sharp. A solid background is added
+        /// after the cut, so it does not count as content. An empty picture is returned as it is.
         /// </summary>
         public static Texture2D RenderFitted(Frame frame, IReadOnlyList<Renderer> targets, int size, Color background, float margin = 0.06f, int workingSize = WorkingSize)
         {
             using (var rig = new Rig()) return rig.RenderFitted(frame, targets, size, background, margin, workingSize);
         }
 
-        /// <summary>The square around a content box: side is the longer edge times the margin factor, clamped to the image by shifting, never by shrinking below the content.</summary>
+        /// <summary>
+        /// The square around a content box: side is the longer edge times the margin factor, clamped to the image by
+        /// shifting, never by shrinking below the content.
+        /// </summary>
         static SquareRegion SquareAround(RectInt box, int imageSize, float margin)
         {
             float longer = Mathf.Max(box.width, box.height);
@@ -434,7 +443,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>Crops the square out of the working render and scales it to the requested size with a bilinear blit, then composites the requested background under it when it is not transparent.</summary>
+        /// <summary>
+        /// Crops the square out of the working render and scales it to the requested size with a bilinear blit, then
+        /// composites the requested background under it when it is not transparent.
+        /// </summary>
         static Texture2D CropScaleComposite(Texture2D working, SquareRegion square, int size, Color background)
         {
             int imageSize = working.width;
@@ -462,7 +474,11 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Blends the requested background under the icon in place. A render against a transparent clear already leaves its colour weighted by its own alpha, so adding the background scaled by the leftover alpha keeps edges clean instead of the dark fringe a naive straight-alpha composite would leave.</summary>
+        /// <summary>
+        /// Blends the requested background under the icon in place. A render against a transparent clear already leaves
+        /// its colour weighted by its own alpha, so adding the background scaled by the leftover alpha keeps edges
+        /// clean instead of the dark fringe a naive straight-alpha composite would leave.
+        /// </summary>
         static void Composite(Texture2D icon, Color background)
         {
             Color32 bg = background;
@@ -508,11 +524,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The path of an icon this tool saved earlier that only the entry being captured holds: a PNG inside the
-        /// icons folder, held by at most one thing on the AvatarDocs of the open scenes. Null for no icon; for one
-        /// that lives anywhere else, since a picture the creator brought is never overwritten; and for one another
-        /// entry holds too (Duplicate and a copied component keep the icon), since a capture would replace that
-        /// entry's picture as well.
+        /// The file of an icon this tool saved earlier that only this entry uses, so a new capture may overwrite it.
+        /// Null for a picture from anywhere else and for one another entry shares (Duplicate and a copied component
+        /// keep the icon).
         /// </summary>
         static string OwnIconPath(Texture2D icon)
         {
@@ -523,7 +537,10 @@ namespace DocMe.AvatarDoctor.Editor
             return ours && HoldersOf(icon) <= 1 ? path : null;
         }
 
-        /// <summary>How many things on the AvatarDocs of the open scenes hold this picture: an entry's icon, a component's submenu icon, a menu edit's icon or an installed menu asset's icon. The entry being captured is one of them.</summary>
+        /// <summary>
+        /// How many things on the AvatarDocs of the open scenes hold this picture: an entry's icon, a component's
+        /// submenu icon, a menu edit's icon or an installed menu asset's icon. The entry being captured is one of them.
+        /// </summary>
         static int HoldersOf(Texture2D icon)
         {
             int holders = 0;
@@ -550,7 +567,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>A leaf name that cannot leave the icons folder: invalid characters become underscores, and leading or trailing dots and spaces go, so ".." and "../evil" cannot walk up.</summary>
+        /// <summary>
+        /// A leaf name that cannot leave the icons folder: invalid characters become underscores, and leading or
+        /// trailing dots and spaces go, so ".." and "../evil" cannot walk up.
+        /// </summary>
         static string Safe(string name)
         {
             var invalid = Path.GetInvalidFileNameChars();

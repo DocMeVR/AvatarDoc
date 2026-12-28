@@ -59,8 +59,6 @@ namespace DocMe.AvatarDoctor.Editor
             return texts;
         }
 
-        // ---- the guard on every real file ---------------------------------------------------------------------
-
         [Test]
         public void EveryLanguageFileIsValidPo()
         {
@@ -251,8 +249,6 @@ namespace DocMe.AvatarDoctor.Editor
             AssertNone(problems);
         }
 
-        // ---- counts and the keys the code asks for ---------------------------------------------------------------
-
         /// <summary>
         /// Placeholders a plural noun follows that never stand for one, so they need no singular: a limit, or a value
         /// that is only said above one. Each with the reason, by key and placeholder.
@@ -338,8 +334,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
             return found;
         }
-
-        // ---- finding the files --------------------------------------------------------------------------------
 
         [Test]
         public void ALanguageFileIsKnownByItsNameAlone()
@@ -474,8 +468,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(File.Exists(Path.Combine(fullRoot, "Docs~", "translating.md")), Is.True, "the translators' guide lives in Docs~/translating.md");
             Assert.That(File.Exists(Path.Combine(fullRoot, "Docs~", "glossary.md")), Is.True, "the glossary lives in Docs~/glossary.md");
         }
-
-        // ---- each check catches its mistake ------------------------------------------------------------------
 
         [Test]
         public void BrokenPoIsNamedWithItsLine()

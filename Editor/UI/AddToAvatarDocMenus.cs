@@ -85,7 +85,10 @@ namespace DocMe.AvatarDoctor.Editor
             Open(AddToAvatarDoc.ForRenderer((Renderer)command.context));
         }
 
-        /// <summary>The first renderer of the selected objects that uses the material and is part of an avatar in the scene, with the first slot it uses it in; null when there is none.</summary>
+        /// <summary>
+        /// The first renderer of the selected objects that uses the material and is part of an avatar in the scene,
+        /// with the first slot it uses it in; null when there is none.
+        /// </summary>
         public static (Renderer renderer, int slot)? RendererUsing(Material material, IEnumerable<GameObject> selected)
         {
             if (material == null || selected == null) return null;

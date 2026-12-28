@@ -213,7 +213,10 @@ namespace DocMe.AvatarDoctor.Editor
             RightEyeBone = rightEye;
         }
 
-        /// <summary>Adds shapes to Body's own mesh that are not already there, for a start's shape guess to find. Existing shapes and their frames are left alone.</summary>
+        /// <summary>
+        /// Adds shapes to Body's own mesh that are not already there, for a start's shape guess to find. Existing
+        /// shapes and their frames are left alone.
+        /// </summary>
         public void AddBodyShapes(params string[] shapes)
         {
             foreach (var shape in shapes)

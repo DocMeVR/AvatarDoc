@@ -69,8 +69,6 @@ namespace DocMe.AvatarDoctor.Editor
             return text;
         }
 
-        // ---- the avatar ---------------------------------------------------------------------------------------------
-
         GestureFaceRow Row(int gesture, GestureHand hand, GestureTracking tracking, params (string shape, float weight)[] shapes)
         {
             var row = new GestureFaceRow { gesture = gesture, hand = hand, tracking = tracking };
@@ -110,7 +108,10 @@ namespace DocMe.AvatarDoctor.Editor
             avatar.Fx.layers = layers;
         }
 
-        /// <summary>A face tracking layer the way the templates build one: a Direct tree, Write Defaults on, holding the shape at value, beside a disabled state.</summary>
+        /// <summary>
+        /// A face tracking layer the way the templates build one: a Direct tree, Write Defaults on, holding the shape
+        /// at value, beside a disabled state.
+        /// </summary>
         void FaceTracking(string shape, float value)
         {
             var parameter = "FT/" + shape;
@@ -153,8 +154,6 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         static string Shown(IEnumerable<float> weights) => "(" + string.Join(", ", weights) + ")";
-
-        // ---- played back --------------------------------------------------------------------------------------------
 
         [TestCase(20f)]
         [TestCase(60f)]
@@ -552,7 +551,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A left fist that loses to right faces on every other gesture, Wins and Paused in turn, so the cards under it fill more than one trigger.</summary>
+        /// <summary>
+        /// A left fist that loses to right faces on every other gesture, Wins and Paused in turn, so the cards under it
+        /// fill more than one trigger.
+        /// </summary>
         GestureFacesDraft SplitDraft()
         {
             TrackingParameter();
@@ -614,8 +616,6 @@ namespace DocMe.AvatarDoctor.Editor
                 Assert.That((player.Weight("Blush"), player.Weight("Eye_Big")), Is.EqualTo((0f, 100f)), "both hands: the left face at the rest it was made with");
             }
         }
-
-        // ---- what Make writes ---------------------------------------------------------------------------------------
 
         [Test]
         public void MakeWritesOrdinaryTaggedTriggersInOneUndoStep()
@@ -1187,8 +1187,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(unders.Select(t => t.EffectiveWhen.Count), Is.EqualTo(new[] { 4, 2 }));
             Assert.That(AvatarPlanCache.GetFor(menu).Messages.Where(m => m.Severity != MessageSeverity.Info).Select(m => m.Key), Is.Empty, "each fits what a layer may hold");
         }
-
-        // ---- the window ---------------------------------------------------------------------------------------------
 
         GestureFacesWindow Window(GestureFacesDraft draft)
         {

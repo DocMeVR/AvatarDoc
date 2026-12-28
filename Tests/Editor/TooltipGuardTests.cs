@@ -41,8 +41,6 @@ namespace DocMe.AvatarDoctor.Editor
 
         AvatarDoctorView View(AvatarDoc menu) => new AvatarDoctorView(new SerializedObject(menu), menu);
 
-        // ---- the generic sweep -------------------------------------------------------------------------------
-
         /// <summary>
         /// The short, explicit, reviewable set of controls that legitimately carry no tooltip: an icon-only picker
         /// button (its text is empty), and a remove or clear button whose whole meaning is its "x"/"×" glyph. A
@@ -121,8 +119,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- test 1: every entry kind's panel, the shell, and the detached windows --------------------------
-
         [Test]
         public void EveryLabelledControlInThePanelsHasATooltip()
         {
@@ -183,7 +179,10 @@ namespace DocMe.AvatarDoctor.Editor
             ScanAvatarDocShapesEditor();
         }
 
-        /// <summary>The header, the tree's own toolbar, the summary panel, the lock banner and the wheel: the parts of the shell that are not any one entry's detail panel.</summary>
+        /// <summary>
+        /// The header, the tree's own toolbar, the summary panel, the lock banner and the wheel: the parts of the shell
+        /// that are not any one entry's detail panel.
+        /// </summary>
         void ScanShell(AvatarDoctorView view)
         {
             AssertAllTooltipped(view.Header, "header");
@@ -203,7 +202,10 @@ namespace DocMe.AvatarDoctor.Editor
             AssertAllTooltipped(wheel, "wheel");
         }
 
-        /// <summary>One entry of every kind, every trigger source (including a When-groups trigger covering all four condition kinds), a merged animator, an installed menu asset and a declared parameter, all on one component.</summary>
+        /// <summary>
+        /// One entry of every kind, every trigger source (including a When-groups trigger covering all four condition
+        /// kinds), a merged animator, an installed menu asset and a declared parameter, all on one component.
+        /// </summary>
         Dictionary<string, string> BuildOneOfEveryKind(AvatarDoc menu, out AnimatorController controller, out VRCExpressionsMenu assetMenu)
         {
             var ids = new Dictionary<string, string>();
@@ -399,8 +401,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- test 2: the target rows, which an unattached ListView never materialises on its own ------------
-
         [Test]
         public void EveryLabelledControlInTheTargetRowsHasATooltip()
         {
@@ -451,8 +451,6 @@ namespace DocMe.AvatarDoctor.Editor
             view.Tree.SelectEntry(over.id);
             AssertAllTooltipped(view.Detail.Q<TargetListView>("ad-blendshapes").RowAt(0), "pinned (override) blend shape row");
         }
-
-        // ---- tests 3 and 4: the English file's own ".tip" text and its bookkeeping ------------------------------
 
         static Dictionary<string, string> ReadLocalizationEntries() => LocalizationFileTests.ShippedTexts("en-US");
 

@@ -45,17 +45,26 @@ namespace DocMe.AvatarDoctor.Editor
             return Descendants(menu, menu.FindEntry(ancestorId) ?? new MenuEntry { id = ancestorId, kind = EntryKind.Submenu }).Contains(entry);
         }
 
-        /// <summary>Whether a write to this component's entry data is refused: no component at all, or one its maker has locked. The one guard every entry-data mutator (here, in MenuEditing, and in the helpers built on them) calls first.</summary>
+        /// <summary>
+        /// Whether a write to this component's entry data is refused: no component at all, or one its maker has locked.
+        /// The one guard every entry-data mutator (here, in MenuEditing, and in the helpers built on them) calls first.
+        /// </summary>
         public static bool Refuses(AvatarDoc menu) => menu == null || menu.locked;
 
-        /// <summary>Marks an edited component dirty. On a prefab instance the edit also has to be written as an override, or it is lost on the next reload.</summary>
+        /// <summary>
+        /// Marks an edited component dirty. On a prefab instance the edit also has to be written as an override, or it
+        /// is lost on the next reload.
+        /// </summary>
         internal static void MarkChanged(UnityEngine.Object target)
         {
             EditorUtility.SetDirty(target);
             if (PrefabUtility.IsPartOfPrefabInstance(target)) PrefabUtility.RecordPrefabInstancePropertyModifications(target);
         }
 
-        /// <summary>Gives the members of one exclusive group the values 1, 2, 3 and so on in the order given, in one Undo step. Refused, changing nothing, when any component holding a member is locked.</summary>
+        /// <summary>
+        /// Gives the members of one exclusive group the values 1, 2, 3 and so on in the order given, in one Undo step.
+        /// Refused, changing nothing, when any component holding a member is locked.
+        /// </summary>
         public static bool NumberGroupMembers(IReadOnlyList<ControlNode> members)
         {
             var live = members.Where(m => m != null && m.Component != null && !m.Disabled).ToList();
@@ -155,11 +164,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Gives a toggle or a radial its blend shape row for this shape: the row it already has keeps its place and
-        /// takes the values, else a new row is added. A toggle's row writes on while on; while off it goes back to the
-        /// scene's weight when offIsRest, else it writes off. A pinned row stays pinned and only takes on. A radial's
-        /// row runs from off at its lowest to on at its highest. Refused, changing nothing, on a locked component or
-        /// an entry that is neither a toggle nor a radial. One Undo step.
+        /// Gives a toggle or radial its row for this shape, or updates the one it has. A toggle writes on while on, and
+        /// while off it writes off or, with offIsRest, the scene's weight. A pinned row only takes on. A radial runs
+        /// from off to on. Refused on a locked component or another kind of entry. One Undo step.
         /// </summary>
         public static BlendShapeTarget PutShape(AvatarDoc menu, MenuEntry entry, SkinnedMeshRenderer renderer, string shape, float on, float off, bool offIsRest)
         {
@@ -264,7 +271,11 @@ namespace DocMe.AvatarDoctor.Editor
             return copy;
         }
 
-        /// <summary>Points a preset's states, a trigger's source toggle, the toggles its conditions read and a touch trigger's flip target at the new ids of the entries that were copied or re-identified in the same operation. Anything else they name is left alone.</summary>
+        /// <summary>
+        /// Points a preset's states, a trigger's source toggle, the toggles its conditions read and a touch trigger's
+        /// flip target at the new ids of the entries that were copied or re-identified in the same operation. Anything
+        /// else they name is left alone.
+        /// </summary>
         static void RemapLinks(MenuEntry entry, Dictionary<string, string> idMap)
         {
             if (!string.IsNullOrEmpty(entry.sourceToggleId) && idMap.TryGetValue(entry.sourceToggleId, out var source)) entry.sourceToggleId = source;
@@ -301,7 +312,10 @@ namespace DocMe.AvatarDoctor.Editor
             return Reorder(menu, entry, newParentId, int.MaxValue);
         }
 
-        /// <summary>Puts the entry under newParentId at siblingIndex among that parent's non-trigger entries. Refuses moves into the entry itself or its descendants.</summary>
+        /// <summary>
+        /// Puts the entry under newParentId at siblingIndex among that parent's non-trigger entries. Refuses moves into
+        /// the entry itself or its descendants.
+        /// </summary>
         public static bool Reorder(AvatarDoc menu, MenuEntry entry, string newParentId, int siblingIndex)
         {
             if (Refuses(menu)) return false;
@@ -322,7 +336,11 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>Renames a submenu of this component and rewrites the install paths of other components that point at it or below it. An entry this component does not hold is refused: its Undo record and its lock belong to another component. False when nothing was written: a refusal, a blank name or the same name.</summary>
+        /// <summary>
+        /// Renames a submenu of this component and rewrites the install paths of other components that point at it or
+        /// below it. An entry this component does not hold is refused: its Undo record and its lock belong to another
+        /// component. False when nothing was written: a refusal, a blank name or the same name.
+        /// </summary>
         public static bool RenameSubmenu(AvatarDoc menu, MenuEntry submenu, string newName, MenuTree tree)
         {
             if (Refuses(menu) || submenu == null || !menu.entries.Contains(submenu)) return false;
@@ -383,11 +401,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Gives a trigger its first group, so a second condition can join it. Does nothing once the trigger has
-        /// groups. A trigger's flat single source moves into the group first; the flat fields are left as they are,
-        /// simply not read any more, which keeps an undo of the whole step trivial. A blend shape trigger's shape
-        /// stays in its flat fields, since it is the driver and not a condition, so its first group starts empty
-        /// and holds requirements only.
+        /// Gives a trigger its first group, so a second condition can join it. Its single source moves into the group;
+        /// the flat fields stay as they are but are no longer read. A blend shape trigger's shape stays in its flat
+        /// fields, because it is the driver and not a condition.
         /// </summary>
         static void EnsureGroups(MenuEntry trigger)
         {
@@ -397,7 +413,11 @@ namespace DocMe.AvatarDoctor.Editor
             else trigger.when.Add(new ConditionGroup { all = { WhenCondition.FromEntry(trigger) } });
         }
 
-        /// <summary>Adds a condition to one group of a trigger, moving the flat single source into the first group if that has not happened yet. On a blend shape trigger or a Fade contact it is a requirement, added to the card the driver reads. Returns the condition, or null when the write is refused.</summary>
+        /// <summary>
+        /// Adds a condition to one group of a trigger, moving the flat single source into the first group if that has
+        /// not happened yet. On a blend shape trigger or a Fade contact it is a requirement, added to the card the
+        /// driver reads. Returns the condition, or null when the write is refused.
+        /// </summary>
         public static WhenCondition AddCondition(AvatarDoc menu, MenuEntry trigger, int groupIndex)
         {
             if (Refuses(menu) || trigger == null || trigger.kind != EntryKind.Trigger) return null;
@@ -411,7 +431,11 @@ namespace DocMe.AvatarDoctor.Editor
             return condition;
         }
 
-        /// <summary>Puts the condition the trigger's flat source fields describe first in one of its groups: what a trigger that was following a blend shape keeps when its source is switched away while it has requirements, since its group becomes its whole rule.</summary>
+        /// <summary>
+        /// Puts the condition the trigger's flat source fields describe first in one of its groups: what a trigger that
+        /// was following a blend shape keeps when its source is switched away while it has requirements, since its
+        /// group becomes its whole rule.
+        /// </summary>
         public static WhenCondition PutFlatSourceFirst(AvatarDoc menu, MenuEntry trigger, int groupIndex)
         {
             if (Refuses(menu) || trigger == null || trigger.kind != EntryKind.Trigger || trigger.source == TriggerSource.BlendShape) return null;
@@ -435,7 +459,10 @@ namespace DocMe.AvatarDoctor.Editor
             return condition;
         }
 
-        /// <summary>Removes one condition. A group left empty by it goes too, and the trigger folds back to its flat single condition row the moment only one condition is left anywhere in its rule, not only once every group is gone.</summary>
+        /// <summary>
+        /// Removes one condition. A group left empty by it goes too, and the trigger folds back to its flat single
+        /// condition row the moment only one condition is left anywhere in its rule, not only once every group is gone.
+        /// </summary>
         public static bool RemoveCondition(AvatarDoc menu, MenuEntry trigger, int groupIndex, int index)
         {
             if (Refuses(menu) || trigger == null || !trigger.UsesWhenGroups) return false;
@@ -451,7 +478,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>Removes a whole group of a trigger's rule, folding back to the flat single condition row the same way RemoveCondition does when that leaves only one condition standing.</summary>
+        /// <summary>
+        /// Removes a whole group of a trigger's rule, folding back to the flat single condition row the same way
+        /// RemoveCondition does when that leaves only one condition standing.
+        /// </summary>
         public static bool RemoveConditionGroup(AvatarDoc menu, MenuEntry trigger, int groupIndex)
         {
             if (Refuses(menu) || trigger == null || !trigger.UsesWhenGroups) return false;
@@ -465,12 +495,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Once a trigger's rule holds one condition or none across every remaining group, the groups themselves
-        /// are cleared so the panel folds back to its one plain row instead of a single-condition card still
-        /// captioned "All of": a group card only earns its keep once "+ And" or "+ Or" has actually built a rule
-        /// with more than one condition in it. fallback supplies the condition to write onto the flat fields when
-        /// none is left in when itself (the condition that was just removed), the same value a trigger with no
-        /// groups at all would already read.
+        /// Clears the groups once a trigger's rule is down to one condition or none, so the panel shows one plain row
+        /// instead of a card. fallback is the condition just removed, written onto the flat fields when none is left.
         /// </summary>
         static void CollapseToFlatIfOneConditionLeft(MenuEntry trigger, WhenCondition fallback)
         {
@@ -488,7 +514,10 @@ namespace DocMe.AvatarDoctor.Editor
             trigger.when.Clear();
         }
 
-        /// <summary>Switches one condition to another kind. The fields of the kind it leaves keep their values, so switching back and forth costs nothing.</summary>
+        /// <summary>
+        /// Switches one condition to another kind. The fields of the kind it leaves keep their values, so switching
+        /// back and forth costs nothing.
+        /// </summary>
         public static bool SetConditionKind(AvatarDoc menu, MenuEntry trigger, int groupIndex, int index, WhenConditionKind kind)
         {
             if (Refuses(menu) || trigger == null || !trigger.UsesWhenGroups) return false;
@@ -533,7 +562,10 @@ namespace DocMe.AvatarDoctor.Editor
             return removed;
         }
 
-        /// <summary>Checks or unchecks one layer of a merged animator. skipLayers holds the unchecked ones, so skipping is what is written down. False when nothing was written.</summary>
+        /// <summary>
+        /// Checks or unchecks one layer of a merged animator. skipLayers holds the unchecked ones, so skipping is what
+        /// is written down. False when nothing was written.
+        /// </summary>
         public static bool SetLayerSkipped(AvatarDoc menu, AnimatorMerge merge, string layer, bool skipped)
         {
             if (Refuses(menu) || merge == null || string.IsNullOrEmpty(layer)) return false;
@@ -598,15 +630,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Captures a mesh's blend shapes above 0 into the entry's rows: a row the entry already has for that shape
-        /// keeps its place and takes the new weight, nothing else about it changes beyond what intoUpperEnd and
-        /// mode say below. One shared path for every section: intoUpperEnd writes maxWeight and zeroes minWeight (a
-        /// radial's two ends) instead of the plain weight field; mode, when given, is written onto every row this
-        /// call touches (Pin for a toggle or a trigger condition, Fixed for a blend shape link); left null a row's
-        /// mode is untouched (a radial's ends carry none, an override pins by kind regardless of it). withRule adds
-        /// the entry's rule for the mesh at 0, or turns on the one it has, leaving that one's value as it is; only a
-        /// toggle's Capture asks for it. Returns how many shapes were captured, 0 when refused or the mesh has none
-        /// above 0, in which case nothing else here runs.
+        /// Captures a mesh's blend shapes above 0 into the entry's rows. A shape that already has a row keeps it and
+        /// takes the new weight. intoUpperEnd writes a radial's maxWeight and zeroes minWeight. mode, when given, goes
+        /// onto every row touched. withRule adds the entry's rule for the mesh, or turns on the one it has. Returns how
+        /// many shapes were captured, 0 when refused or none is above 0.
         /// </summary>
         public static int CaptureShapeSet(AvatarDoc menu, MenuEntry entry, SkinnedMeshRenderer mesh, bool intoUpperEnd = false, ShapeEffectMode? mode = ShapeEffectMode.Pin, bool withRule = true)
         {
@@ -712,12 +739,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Gives a fresh id to every entry, merged animator, installed menu asset and menu edit whose id an earlier
-        /// owner already holds, earlier meaning higher up in the order the components sit on the avatar. The first
-        /// owner keeps its id, since presets, gates and flip targets of other components may name it; the copies
-        /// change. It repairs every component of the avatar whichever view asks, and leaves a locked component as
-        /// it is, so the model's duplicate warning goes on standing for it. Each component other than menu that it
-        /// repairs gets one console line. Returns how many ids changed.
+        /// Gives a new id to every entry, merged animator, menu asset and menu edit whose id is taken by one higher up
+        /// on the avatar. The first owner keeps it, since presets, gates and flips may name it. A locked component is
+        /// left alone and keeps its warning. Returns how many ids changed.
         /// </summary>
         public static int EnsureUniqueIds(AvatarDoc menu, IEnumerable<AvatarDoc> others)
         {
@@ -737,7 +761,10 @@ namespace DocMe.AvatarDoctor.Editor
             return changed;
         }
 
-        /// <summary>The given components in the order they sit on the avatar, the same order the model reads them in. One outside that hierarchy, which should not happen, goes last.</summary>
+        /// <summary>
+        /// The given components in the order they sit on the avatar, the same order the model reads them in. One
+        /// outside that hierarchy, which should not happen, goes last.
+        /// </summary>
         static List<AvatarDoc> InHierarchyOrder(AvatarDoc menu, IEnumerable<AvatarDoc> others)
         {
             var wanted = new List<AvatarDoc>();

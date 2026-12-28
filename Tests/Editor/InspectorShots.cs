@@ -12,22 +12,10 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Screenshots a real, on screen UI Toolkit view for a design review, through Unity's own screen buffer
-    /// (InternalEditorUtility.ReadScreenPixel) rather than a mock render, so what lands in the PNG is pixel for
-    /// pixel what a human would see. Call it from a TEMPORARY test file for a design review, or through
-    /// DocsShot.Take from the explicit DocsShots classes for the docs site. For a review: build a throwaway
-    /// AvatarDoc on a TestAvatar, build a fresh AvatarDoctorView per width (a reused view keeps its first window's
-    /// resolved Yoga sizes on a second, differently sized pass), call Capture(view, path, width) for each shot,
-    /// then view.RemoveFromHierarchy(), and delete the temporary test file and its .meta again once the review is
-    /// done. See Tests/Editor/InspectorShotsExample.cs.txt for a minimal copy and paste starting point.
-    ///
-    /// Every call parks a throwaway EditorWindow at a fixed screen position and forces it to the front with plain
-    /// Win32 calls, because a screen read only ever shows whatever is actually topmost there and Unity's own
-    /// EditorWindow.Focus() cannot reliably win that fight from an automated call (Windows' anti focus stealing
-    /// rule silently refuses to hand real OS foreground to a background process on its own say so). That means
-    /// each call steals the machine's foreground focus, however briefly, from whatever the person at the keyboard
-    /// was doing, once per capture; it always lets go again (the window is closed in a finally block) but the
-    /// interruption itself is real, so this is for a deliberate, short review run, not something to leave looping.
+    /// Takes pictures of a real view through Unity's screen buffer, so the PNG shows what a person would see. The docs
+    /// pictures go through DocsShot.Take; InspectorShotsExample.cs.txt shows a one-off use. Build a new
+    /// AvatarDoctorView per width, since a reused one keeps its first window's sizes. Each picture brings its window to
+    /// the front for a moment, so run it on purpose and never in a loop.
     /// </summary>
     public static class InspectorShots
     {
@@ -38,7 +26,11 @@ namespace DocMe.AvatarDoctor.Editor
 
         class HostWindow : EditorWindow { }
 
-        /// <summary>What a crop sees right after the read: the host window and the frame around the view, still open and laid out as in the picture, the picture's size in pixels, and whether the window held the front of the screen for the read.</summary>
+        /// <summary>
+        /// What a crop sees right after the read: the host window and the frame around the view, still open and laid
+        /// out as in the picture, the picture's size in pixels, and whether the window held the front of the screen for
+        /// the read.
+        /// </summary>
         public sealed class ShotFrame
         {
             public readonly EditorWindow Window;
@@ -58,17 +50,11 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Hosts <paramref name="view"/> in a throwaway, pinned size EditorWindow at a fixed screen position, raises
-        /// it above whatever else is on screen, reads its real pixels and writes them to <paramref name="pngPath"/>
-        /// (its containing folder is created if missing), then always closes the window. Returns
-        /// <paramref name="pngPath"/>. <paramref name="beforeCapture"/>, when given, runs once right after the
-        /// window opens and again before every retry's read: raising the window back to OS foreground during a
-        /// retry can itself reset which element the panel thinks is focused or selected, silently undoing state the
-        /// caller only set once before calling this, so anything transient (a row selected, a field focused, a fold
-        /// opened, the panel's own frames run so list rows draw) belongs in there rather than only being set before
-        /// the call. <paramref name="crop"/>, when given, runs once after the read while the window is still open and
-        /// returns the part of the picture to keep, measured from its top left corner; it may throw to stop the
-        /// capture, and then nothing is written. Without it the whole window is kept.
+        /// Shows <paramref name="view"/> in a window of a fixed size, brings it to the front, writes its pixels to
+        /// <paramref name="pngPath"/> and closes it. Returns <paramref name="pngPath"/>. <paramref
+        /// name="beforeCapture"/> runs before every read, because bringing the window back to the front can reset the
+        /// focus and the selection. <paramref name="crop"/> returns the part of the picture to keep, measured from its
+        /// top left corner. When it throws, nothing is written.
         /// </summary>
         public static string Capture(VisualElement view, string pngPath, float width, float height = 900f, Action<VisualElement> beforeCapture = null, Func<ShotFrame, RectInt> crop = null)
         {
@@ -123,7 +109,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Raises the open host window to the front, reads its pixels until a read is confirmed in front or five seconds pass, crops the picture and writes it.</summary>
+        /// <summary>
+        /// Raises the open host window to the front, reads its pixels until a read is confirmed in front or five
+        /// seconds pass, crops the picture and writes it.
+        /// </summary>
         static void ReadAndWrite(EditorWindow window, VisualElement frame, VisualElement view, string pngPath, Action<VisualElement> beforeCapture, Func<ShotFrame, RectInt> crop)
         {
             string titleMarker = window.titleContent.text;
@@ -163,12 +152,9 @@ namespace DocMe.AvatarDoctor.Editor
                 beforeCapture?.Invoke(view);
                 LayoutProbe.Validate(view);
 
-                // Forces a real, synchronous repaint and reads it back; retries for up to five real wall clock
-                // seconds (never an unbounded loop), only trusting a read taken at the instant this window actually
-                // held OS foreground both right before and right after the read (a won SetForegroundWindow can land
-                // before the desktop compositor has actually flipped a new frame to the buffer ReadScreenPixel
-                // samples, so a single "was it foreground" check right before the read is not enough on its own).
-                // Whatever the newest attempt was is kept as a fallback if none is ever confirmed.
+                // Repaint and read, for up to five seconds, until the window was in front both before and after a read.
+                // One check before the read is not enough: the desktop may not have drawn the new frame yet. The newest
+                // try is kept in case none is confirmed.
                 double deadline = EditorApplication.timeSinceStartup + 5.0;
                 bool confirmed = false;
                 do
@@ -245,8 +231,8 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        // ---- Plain Win32, reached the same way LayoutProbe reaches ValidateLayout: nothing here is public API,
-        // and none of it touches the creator's own windows, only this method's own throwaway one. ----
+        // Unity cannot reliably bring a window to the front by itself, so this goes through Windows. It only touches the
+        // window Capture opened.
 
         delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
 
@@ -280,7 +266,11 @@ namespace DocMe.AvatarDoctor.Editor
             return found;
         }
 
-        /// <summary>Marks the window topmost (so it draws above other applications' windows too, not only Unity's own) and, if something else currently holds OS foreground, borrows that window's input thread just long enough to hand foreground over without Windows silently refusing the request.</summary>
+        /// <summary>
+        /// Marks the window topmost (so it draws above other applications' windows too, not only Unity's own) and, if
+        /// something else currently holds OS foreground, borrows that window's input thread just long enough to hand
+        /// foreground over without Windows silently refusing the request.
+        /// </summary>
         static void Raise(IntPtr hWnd)
         {
             if (hWnd == IntPtr.Zero) return;

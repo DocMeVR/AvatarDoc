@@ -13,7 +13,10 @@ namespace DocMe.AvatarDoctor.Editor
         static readonly Color Transparent = new Color(0f, 0f, 0f, 0f);
         static readonly HashSet<EntryKind> Capturable = new HashSet<EntryKind> { EntryKind.Toggle, EntryKind.Radial, EntryKind.Submenu, EntryKind.Preset };
 
-        /// <summary>Captures an icon for each entry without one that has pieces to show. Frames from the Scene view when one is active, else a synthesized front view. Returns how many icons were made.</summary>
+        /// <summary>
+        /// Captures an icon for each entry without one that has pieces to show. Frames from the Scene view when one is
+        /// active, else a synthesized front view. Returns how many icons were made.
+        /// </summary>
         public static int CaptureMissing(AvatarDoc menu, MenuTree tree, Transform avatarRoot, IEnumerable<MenuEntry> only = null)
         {
             if (EntryEditing.Refuses(menu) || tree == null) return 0;

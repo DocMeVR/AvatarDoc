@@ -7,7 +7,10 @@ using UnityEngine.UIElements;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Lists what VRCFury, Modular Avatar and hand made animator layers would install on the avatar, and converts the ticked ones into entries of one AvatarDoc.</summary>
+    /// <summary>
+    /// Lists what VRCFury, Modular Avatar and hand made animator layers would install on the avatar, and converts the
+    /// ticked ones into entries of one AvatarDoc.
+    /// </summary>
     public sealed class ImportWindow : EditorWindow
     {
         // A window only keeps public or serialized fields across a domain reload, and losing this would blank it.
@@ -37,7 +40,10 @@ namespace DocMe.AvatarDoctor.Editor
             window.Show();
         }
 
-        /// <summary>Sets the component to scan and rebuilds. Tests call this after ScriptableObject.CreateInstance instead of Open, so no real window shows during a test run.</summary>
+        /// <summary>
+        /// Sets the component to scan and rebuilds. Tests call this after ScriptableObject.CreateInstance instead of
+        /// Open, so no real window shows during a test run.
+        /// </summary>
         public void Init(AvatarDoc menu)
         {
             // The same component again (Convert pressed while the window is open) keeps what the creator ticked; a
@@ -79,7 +85,10 @@ namespace DocMe.AvatarDoctor.Editor
             L.LanguageChanged -= OnLanguageChanged;
         }
 
-        /// <summary>The title, the notes and every candidate's reason were made in the old language, so the candidates are read again (keeping the ticks) and the panel is built again.</summary>
+        /// <summary>
+        /// The title, the notes and every candidate's reason were made in the old language, so the candidates are read
+        /// again (keeping the ticks) and the panel is built again.
+        /// </summary>
         void OnLanguageChanged()
         {
             titleContent = new GUIContent(L.Text("ad.ui.import"));
@@ -153,7 +162,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Names a candidate across scans by where it comes from: its source, the components it would remove, the layer and control it replaces, its place in the menu and its name.</summary>
+        /// <summary>
+        /// Names a candidate across scans by where it comes from: its source, the components it would remove, the layer
+        /// and control it replaces, its place in the menu and its name.
+        /// </summary>
         static string KeyOf(ImportCandidate c)
         {
             var origins = c.OriginComponents == null ? ""
@@ -166,7 +178,10 @@ namespace DocMe.AvatarDoctor.Editor
                 c.OriginOccurrence, string.Join("/", c.Path ?? new List<string>()), c.Group ?? "", what);
         }
 
-        /// <summary>Ticks or unticks the row at index, and every other candidate of the same group with it: a group stands or falls together, so it ticks and unticks as one.</summary>
+        /// <summary>
+        /// Ticks or unticks the row at index, and every other candidate of the same group with it: a group stands or
+        /// falls together, so it ticks and unticks as one.
+        /// </summary>
         public void SetChecked(int index, bool value)
         {
             if (index < 0 || index >= checkedFlags.Count || !candidates[index].Supported) return;
@@ -190,7 +205,11 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>True when a ticked candidate belongs to a group and originals would not be removed: applying would merge the group's controller a second time, exactly what ad.import.reason.group_needs_removal already refuses at apply time. Shown ahead of time instead of letting the apply fail silently.</summary>
+        /// <summary>
+        /// True when a ticked candidate belongs to a group and originals would not be removed: applying would merge the
+        /// group's controller a second time, exactly what ad.import.reason.group_needs_removal already refuses at apply
+        /// time. Shown ahead of time instead of letting the apply fail silently.
+        /// </summary>
         bool NeedsGroupRemovalWarning()
         {
             if (removeOriginals) return false;
@@ -199,7 +218,11 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>Creates entries for every ticked candidate, removing the originals when asked, then rescans and rebuilds. Returns the created entries. Refuses and rescans instead when a candidate's origin component has been destroyed since the scan (an Undo, a scene edit), since the whole list may no longer match the scene.</summary>
+        /// <summary>
+        /// Creates entries for every ticked candidate, removing the originals when asked, then rescans and rebuilds.
+        /// Returns the created entries. Refuses and rescans instead when a candidate's origin component has been
+        /// destroyed since the scan (an Undo, a scene edit), since the whole list may no longer match the scene.
+        /// </summary>
         public List<MenuEntry> RunImport()
         {
             if (component == null) return new List<MenuEntry>();

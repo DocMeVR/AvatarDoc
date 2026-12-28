@@ -15,7 +15,10 @@ namespace DocMe.AvatarDoctor.Editor
         readonly Dictionary<EditorCurveBinding, float> customFloats = new Dictionary<EditorCurveBinding, float>();
         readonly Dictionary<EditorCurveBinding, Object> customObjects = new Dictionary<EditorCurveBinding, Object>();
 
-        /// <summary>The tree's shape set context, so every layer of one build reads the avatar's tracked and piece driven shapes once. Null for a base state made without a tree.</summary>
+        /// <summary>
+        /// The tree's shape set context, so every layer of one build reads the avatar's tracked and piece driven shapes
+        /// once. Null for a base state made without a tree.
+        /// </summary>
         public ShapeSetModel.HeldContext HeldContext { get; private set; }
 
         MenuTree tree;
@@ -116,7 +119,10 @@ namespace DocMe.AvatarDoctor.Editor
             return slot >= 0 && slot < shared.Length ? shared[slot] : null;
         }
 
-        /// <summary>The scene value of a property target, packed into a Vector4. Read from the captured value, or from the first material that has the property when nothing was captured for it.</summary>
+        /// <summary>
+        /// The scene value of a property target, packed into a Vector4. Read from the captured value, or from the first
+        /// material that has the property when nothing was captured for it.
+        /// </summary>
         public Vector4 PropertyOf(Renderer renderer, string property, PropertyValueType type)
         {
             if (properties.TryGetValue((renderer, property), out var value)) return value;
@@ -126,7 +132,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The scene value of a custom animation binding captured before the build changed anything, or false when it never resolved.</summary>
         public bool TryGetCustomFloat(EditorCurveBinding binding, out float value) => customFloats.TryGetValue(binding, out value);
 
-        /// <summary>The scene object reference of a custom animation binding captured before the build changed anything, or false when it never resolved.</summary>
+        /// <summary>
+        /// The scene object reference of a custom animation binding captured before the build changed anything, or
+        /// false when it never resolved.
+        /// </summary>
         public bool TryGetCustomObject(EditorCurveBinding binding, out Object value) => customObjects.TryGetValue(binding, out value);
 
         static Vector4 ReadProperty(Renderer renderer, string property, PropertyValueType type, MenuEntry entry)

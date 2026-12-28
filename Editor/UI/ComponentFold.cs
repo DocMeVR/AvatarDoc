@@ -3,7 +3,10 @@ using UnityEditor;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Whether a header fold (Component settings, so far) is open, saved per component the same way tree expansion is: closed by default, remembered across the session and between Editor restarts.</summary>
+    /// <summary>
+    /// Whether a header fold (Component settings, so far) is open, saved per component the same way tree expansion is:
+    /// closed by default, remembered across the session and between Editor restarts.
+    /// </summary>
     public static class ComponentFold
     {
         const string Prefix = "DocMe.AvatarDoctor.Fold:";

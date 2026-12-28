@@ -25,7 +25,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The heading the Quick start section starts and ends at, so this only ever reads that one section, never the whole file.</summary>
         const string SectionHeading = "## Quick start";
 
-        /// <summary>The Quick start section's own text, from its heading up to the next "## " heading, or null when the README or the section itself cannot be found.</summary>
+        /// <summary>
+        /// The Quick start section's own text, from its heading up to the next "## " heading, or null when the README
+        /// or the section itself cannot be found.
+        /// </summary>
         public static string QuickStartSection()
         {
             var path = ReadmePath();

@@ -64,7 +64,10 @@ namespace DocMe.AvatarDoctor
     public class AnimationTarget
     {
         public AnimationClip clip;
-        /// <summary>Empty: the clip's paths are relative to the avatar root. Otherwise every path is prefixed with the path from the avatar root to this object.</summary>
+        /// <summary>
+        /// Empty: the clip's paths are relative to the avatar root. Otherwise every path is prefixed with the path from
+        /// the avatar root to this object.
+        /// </summary>
         public Transform pathRoot;
     }
 
@@ -74,7 +77,10 @@ namespace DocMe.AvatarDoctor
     {
         public GameObject target;
         public Transform follows;
-        /// <summary>True: the source keeps the pose the object has relative to follows as it is posed in the scene right now. False (a new row's default): the object snaps onto follows' own origin.</summary>
+        /// <summary>
+        /// True: the source keeps the pose the object has relative to follows as it is posed in the scene right now.
+        /// False (a new row's default): the object snaps onto follows' own origin.
+        /// </summary>
         public bool keepOffset;
     }
 }

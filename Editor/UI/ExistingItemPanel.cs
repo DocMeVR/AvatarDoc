@@ -162,7 +162,10 @@ namespace DocMe.AvatarDoctor.Editor
             AdMenu.Open(anchor.worldBound, anchor, popup);
         }
 
-        /// <summary>What this row's removal does, straight from the plan the build uses: what it frees first, then one line per parameter that has to stay and what keeps it.</summary>
+        /// <summary>
+        /// What this row's removal does, straight from the plan the build uses: what it frees first, then one line per
+        /// parameter that has to stay and what keeps it.
+        /// </summary>
         static List<string> ResultLines(AvatarDoctorView owner, MenuEdit edit)
         {
             var lines = new List<string>();

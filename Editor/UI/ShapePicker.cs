@@ -6,13 +6,19 @@ using UnityEngine.UIElements;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Every blend shape on every skinned mesh under the avatar, in an AdMenu with a search field: a group per mesh, or the shapes themselves when only one mesh has any.</summary>
+    /// <summary>
+    /// Every blend shape on every skinned mesh under the avatar, in an AdMenu with a search field: a group per mesh, or
+    /// the shapes themselves when only one mesh has any.
+    /// </summary>
     public static class ShapePicker
     {
         /// <summary>Swapped in tests so opening the picker never opens a real menu.</summary>
         public static Action<Rect, Transform, Action<SkinnedMeshRenderer, string>> ShowOverride;
 
-        /// <summary>For callers outside AvatarDoc, which hand over only the button's world rectangle: the button is looked for with AdMenu.FindTarget.</summary>
+        /// <summary>
+        /// For callers outside AvatarDoc, which hand over only the button's world rectangle: the button is looked for
+        /// with AdMenu.FindTarget.
+        /// </summary>
         public static void Show(Rect anchor, Transform avatarRoot, Action<SkinnedMeshRenderer, string> onPick)
         {
             if (ShowOverride != null)
@@ -27,7 +33,10 @@ namespace DocMe.AvatarDoctor.Editor
         internal static void Show(VisualElement anchor, Transform avatarRoot, Action<SkinnedMeshRenderer, string> onPick) =>
             Show(anchor.worldBound, anchor, avatarRoot, onPick);
 
-        /// <summary>Opens the picker under anchor in the window that hosts target, for a control that may be gone by now (target is then what outlives it).</summary>
+        /// <summary>
+        /// Opens the picker under anchor in the window that hosts target, for a control that may be gone by now (target
+        /// is then what outlives it).
+        /// </summary>
         internal static void Show(Rect anchor, VisualElement target, Transform avatarRoot, Action<SkinnedMeshRenderer, string> onPick)
         {
             if (ShowOverride != null)

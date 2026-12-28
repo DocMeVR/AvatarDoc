@@ -16,7 +16,9 @@ namespace DocMe.AvatarDoctor.Editor
         readonly TrickleDown phase;
         List<GameObject> dragging;
 
-        /// <param name="phase">TrickleDown for a target that holds a control answering drags itself, such as a TreeView: the drag is then looked at before that control sees it, and stopped only when this takes the drop.</param>
+        /// <param name="phase">TrickleDown for a target that holds a control answering drags itself, such as a
+        /// TreeView: the drag is then looked at before that control sees it, and stopped only when this takes the
+        /// drop.</param>
         public HierarchyDropManipulator(VisualElement target, Func<GameObject, bool> accept, Action<List<GameObject>> onDrop, TrickleDown phase = TrickleDown.NoTrickleDown)
         {
             this.target = target;
@@ -47,7 +49,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         void OnEnter(DragEnterEvent e) => Look();
 
-        /// <summary>Reads what is being dragged right now. A control inside the target can swallow the enter and leave events of a drag, so an early target reads again on every update rather than trust what it saw last.</summary>
+        /// <summary>
+        /// Reads what is being dragged right now. A control inside the target can swallow the enter and leave events of
+        /// a drag, so an early target reads again on every update rather than trust what it saw last.
+        /// </summary>
         void Look()
         {
             dragging = DragAndDrop.objectReferences.OfType<GameObject>().Where(accept).ToList();

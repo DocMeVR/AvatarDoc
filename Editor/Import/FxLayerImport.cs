@@ -8,7 +8,11 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Converts a Toggle control of the avatar's own menu, driven by an FX layer, into an import candidate. Conservative by design: a build removes the origin layer, so anything that cannot be read with confidence is unsupported rather than guessed at.</summary>
+    /// <summary>
+    /// Converts a Toggle control of the avatar's own menu, driven by an FX layer, into an import candidate.
+    /// Conservative by design: a build removes the origin layer, so anything that cannot be read with confidence is
+    /// unsupported rather than guessed at.
+    /// </summary>
     public static class FxLayerImport
     {
         public static List<ImportCandidate> Scan(Transform avatarRoot, MenuTree tree, ParameterUsage usage = null)
@@ -32,7 +36,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Layer names an earlier import already left out of the build, from every AvatarDoc on the avatar. Offering one of those again would make a second entry on the same parameter.</summary>
+        /// <summary>
+        /// Layer names an earlier import already left out of the build, from every AvatarDoc on the avatar. Offering
+        /// one of those again would make a second entry on the same parameter.
+        /// </summary>
         internal static HashSet<string> ConvertedLayers(Transform avatarRoot)
         {
             var result = new HashSet<string>();
@@ -132,7 +139,11 @@ namespace DocMe.AvatarDoctor.Editor
             return candidate;
         }
 
-        /// <summary>True when another control anywhere in the avatar's own menu (any control type) names the same parameter, either as its own parameter or as one of a puppet's sub parameters (radial, two axis, four axis). A parameter more than one control drives is unsafe to convert one control at a time.</summary>
+        /// <summary>
+        /// True when another control anywhere in the avatar's own menu (any control type) names the same parameter,
+        /// either as its own parameter or as one of a puppet's sub parameters (radial, two axis, four axis). A
+        /// parameter more than one control drives is unsafe to convert one control at a time.
+        /// </summary>
         internal static bool OtherControlsShareParameter(MenuNode root, string paramName, MenuItem self)
         {
             bool Walk(MenuNode node)

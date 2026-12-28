@@ -93,11 +93,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Reloads the lock fields always: they show on this panel too. The summary text itself, a full read of
-        /// the plan's parameters, menu, shape sets, animators and messages, is only ever built while this panel is
-        /// the one showing: rebuilding it on every refresh of a hidden panel (the common case, since the detail
-        /// panel is the default view) paid for a summary nobody was reading. OpenSummary and SetFormat both build
-        /// it themselves the moment it actually becomes visible, so nothing here goes stale.
+        /// Reloads the lock fields, which show on this panel too. The summary text reads the whole plan, so it is only
+        /// built while the panel shows; OpenSummary and SetFormat build it when it appears.
         /// </summary>
         public void Refresh(AvatarPlan plan)
         {

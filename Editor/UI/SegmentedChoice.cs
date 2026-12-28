@@ -5,7 +5,10 @@ using UnityEngine.UIElements;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>A row of flat buttons standing in for a two or three way dropdown: exactly one item is on, and clicking the chosen one again does nothing.</summary>
+    /// <summary>
+    /// A row of flat buttons standing in for a two or three way dropdown: exactly one item is on, and clicking the
+    /// chosen one again does nothing.
+    /// </summary>
     public sealed class SegmentedChoice : VisualElement
     {
         readonly List<Button> items = new List<Button>();
@@ -16,7 +19,9 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The item buttons in order, for callers that need to name or inspect one directly.</summary>
         public IReadOnlyList<Button> Items => items;
 
-        /// <param name="itemTooltips">One sentence per item, shown on that item's own button instead of only on the whole control. Omitted (the default for every existing caller) leaves each item's tooltip unset, relying on the control's own tooltip.</param>
+        /// <param name="itemTooltips">One sentence per item, shown on that item's own button instead of only on the
+        /// whole control. Omitted (the default for every existing caller) leaves each item's tooltip unset, relying on
+        /// the control's own tooltip.</param>
         public SegmentedChoice(IReadOnlyList<string> labels, int index = 0, IReadOnlyList<string> itemTooltips = null)
         {
             AddToClassList("ad-seg");
@@ -33,7 +38,10 @@ namespace DocMe.AvatarDoctor.Editor
             UpdateSelection();
         }
 
-        /// <summary>Chooses an item exactly as clicking it would, raising Changed unless it is already the chosen one. Public so a click, wired to it above, and a test built with no panel to click on drive the same path.</summary>
+        /// <summary>
+        /// Chooses an item exactly as clicking it would, raising Changed unless it is already the chosen one. Public so
+        /// a click, wired to it above, and a test built with no panel to click on drive the same path.
+        /// </summary>
         public void Pick(int newIndex)
         {
             if (newIndex == Index) return;

@@ -47,7 +47,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         internal static int OpenInspectors => inspectors.Count;
 
-        /// <summary>Where the picture of <paramref name="shot"/> on <paramref name="page"/> goes: the site's shot folder inside this package. Both names are kebab case.</summary>
+        /// <summary>
+        /// Where the picture of <paramref name="shot"/> on <paramref name="page"/> goes: the site's shot folder inside
+        /// this package. Both names are kebab case.
+        /// </summary>
         public static string ShotPath(string page, string shot)
         {
             CheckName(page, nameof(page));
@@ -75,11 +78,9 @@ namespace DocMe.AvatarDoctor.Editor
         };
 
         /// <summary>
-        /// The part of a window's picture to keep, from its top left corner: the rows from the frame's top down,
-        /// which leaves out the tab strip above it, to the bottom of the view's content when that ends before the
-        /// picture does. <paramref name="frameTop"/> is the frame's top in the window's panel, in points: the panel
-        /// and the read both start at the top of the window, tab strip included. <paramref name="contentBottom"/>
-        /// is in points from the frame's top.
+        /// The part of a window's picture to keep: from the frame's top, which leaves out the tab strip, to the end of
+        /// the view's content. <paramref name="frameTop"/> is in points from the top of the window, <paramref
+        /// name="contentBottom"/> in points from the frame's top.
         /// </summary>
         public static RectInt CropArea(float frameTop, float contentBottom, int imageWidth, int imageHeight, float pixelsPerPoint)
         {
@@ -90,7 +91,10 @@ namespace DocMe.AvatarDoctor.Editor
             return new RectInt(0, top, imageWidth, height);
         }
 
-        /// <summary>A warning for a scaled display, null at one pixel per point. The screen read takes one pixel per point whatever the display's scale, so a picture taken on a scaled display needs a closer look.</summary>
+        /// <summary>
+        /// A warning for a scaled display, null at one pixel per point. The screen read takes one pixel per point
+        /// whatever the display's scale, so a picture taken on a scaled display needs a closer look.
+        /// </summary>
         public static string ScaledDisplayProblem(float pixelsPerPoint)
         {
             if (Mathf.Approximately(pixelsPerPoint, 1f)) return null;
@@ -107,7 +111,10 @@ namespace DocMe.AvatarDoctor.Editor
             return new Marker { N = marker.N, X = left, Y = top, W = right - left, H = bottom - top };
         }
 
-        /// <summary>The element a marker points at: the one with that name, or, for an element that has no name, the first one carrying that USS class.</summary>
+        /// <summary>
+        /// The element a marker points at: the one with that name, or, for an element that has no name, the first one
+        /// carrying that USS class.
+        /// </summary>
         public static VisualElement FindMarked(VisualElement view, string elementName)
         {
             var element = view.Q(elementName) ?? view.Q(className: elementName);
@@ -190,16 +197,17 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The inspector width every docs picture is taken at: wider than the 300 to 400 px default, so rows sit on one line the way most creators see them with a docked inspector. Change it here only.</summary>
+        /// <summary>
+        /// The inspector width every docs picture is taken at: wider than the 300 to 400 px default, so rows sit on one
+        /// line the way most creators see them with a docked inspector. Change it here only.
+        /// </summary>
         public const float InspectorWidth = 480f;
 
         /// <summary>
-        /// Captures <paramref name="view"/> at <paramref name="width"/> points into the picture of
-        /// <paramref name="shot"/> on <paramref name="page"/>, writes its marker file and lists it in the manifest.
-        /// <paramref name="arrange"/> runs before every read, the way InspectorShots' beforeCapture does, and the
-        /// list rows are drawn after it. Each marker names an element by its name or, for an element without one,
-        /// by a USS class it carries. The run stops with a message, writing nothing, in the light theme, when the
-        /// window never came to the front, or when a marked element is missing.
+        /// Captures <paramref name="view"/> into the picture of <paramref name="shot"/> on <paramref name="page"/>,
+        /// with its marker file and its line in the manifest. <paramref name="arrange"/> runs before every read. A
+        /// marker names an element by its name or by a USS class. Writes nothing in the light theme, when the window
+        /// never came to the front or when a marked element is missing.
         /// </summary>
         public static void Take(string page, string shot, VisualElement view, float width = InspectorWidth, float height = 900f, Action<VisualElement> arrange = null, params (string elementName, int number)[] markers)
         {
@@ -279,7 +287,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The bottom of what the view shows, in world points: its children's lowest edge plus its own bottom padding, so a view stretched to fill the frame still crops to its content.</summary>
+        /// <summary>
+        /// The bottom of what the view shows, in world points: its children's lowest edge plus its own bottom padding,
+        /// so a view stretched to fill the frame still crops to its content.
+        /// </summary>
         static float ContentBottom(VisualElement view)
         {
             float bottom = float.NegativeInfinity;

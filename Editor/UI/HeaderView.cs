@@ -29,10 +29,16 @@ namespace DocMe.AvatarDoctor.Editor
         readonly Dictionary<string, VisualElement> lineElementsByMessageKey = new Dictionary<string, VisualElement>();
         readonly string problemsFoldKey;
         bool problemsOpen;
-        /// <summary>The error count RefreshReadyLine last saw, so a 0 to more than 0 transition can be told apart from a component that already had errors the moment it was opened. -1 means nothing has been observed yet.</summary>
+        /// <summary>
+        /// The error count RefreshReadyLine last saw, so a 0 to more than 0 transition can be told apart from a
+        /// component that already had errors the moment it was opened. -1 means nothing has been observed yet.
+        /// </summary>
         int lastErrorCount = -1;
         bool autoOpenedOnce;
-        /// <summary>Whether "Show N more" was clicked; expands the list past its 6 line cap for the rest of this view's own life, not remembered between sessions.</summary>
+        /// <summary>
+        /// Whether "Show N more" was clicked; expands the list past its 6 line cap for the rest of this view's own
+        /// life, not remembered between sessions.
+        /// </summary>
         bool showAllProblems;
         readonly MemoryBar bar = new MemoryBar();
         readonly Label legendAvatar = new Label { name = "ad-legend-avatar" };
@@ -53,7 +59,11 @@ namespace DocMe.AvatarDoctor.Editor
         readonly VisualElement settingsFoldDot = new VisualElement { name = "ad-settings-fold-dot" };
         readonly string settingsFoldKey;
         bool settingsFoldOpen;
-        /// <summary>Whether Simple has shown the Component settings fold since the mode last changed. Once shown it stays, even when its last changed setting is put back, so the fold the creator has open does not vanish under the pointer.</summary>
+        /// <summary>
+        /// Whether Simple has shown the Component settings fold since the mode last changed. Once shown it stays, even
+        /// when its last changed setting is put back, so the fold the creator has open does not vanish under the
+        /// pointer.
+        /// </summary>
         bool settingsFoldKept;
         readonly VisualElement headerTip = new VisualElement { name = "ad-header-tip" };
         readonly Button copyButton;
@@ -68,11 +78,8 @@ namespace DocMe.AvatarDoctor.Editor
             body.AddToClassList("ad-panel-body");
             Add(body);
 
-            // One status row instead of a title bar and a stack of warnings: a disclosure arrow shaped exactly
-            // like Unity's own Foldout arrow, the severity glyph, the same ready text the line always had, then
-            // Show and Summary at the row's own right end. Built from a plain Toggle carrying Unity's own foldout
-            // classes rather than a real Foldout, since a Foldout draws its own label and content indent and this
-            // row draws its own icon, text and trailing buttons in their place.
+            // One status row: a fold arrow, the severity icon, the text, then Show and Summary at the right. A plain
+            // Toggle with Unity's foldout classes, because a real Foldout draws its own label and indent.
             var statusRow = new VisualElement { name = "ad-status-row" };
             statusRow.AddToClassList("ad-row");
             problemsArrow.tooltip = L.Text("ad.ui.problems.arrow.tip");
@@ -250,14 +257,21 @@ namespace DocMe.AvatarDoctor.Editor
             RegisterCallback<DetachFromPanelEvent>(_ => previewWatch.Stop());
         }
 
-        /// <summary>NDMF's preview switch can flip while a problem line's Copy menu is open; the header refresh clears those lines, so it waits for the view's menu hold like every other refresh.</summary>
+        /// <summary>
+        /// NDMF's preview switch can flip while a problem line's Copy menu is open; the header refresh clears those
+        /// lines, so it waits for the view's menu hold like every other refresh.
+        /// </summary>
         void OnPreviewToggled(bool _)
         {
             if (owner.MenuOpen) owner.ScheduleRefresh();
             else Refresh(owner.Plan);
         }
 
-        /// <summary>Rebuilds the header's own first-use tip from the current tip store, so a store swapped in after construction (a real host handing a detached view a real one) is still picked up. Simple words it without the fold it hides.</summary>
+        /// <summary>
+        /// Rebuilds the header's own first-use tip from the current tip store, so a store swapped in after construction
+        /// (a real host handing a detached view a real one) is still picked up. Simple words it without the fold it
+        /// hides.
+        /// </summary>
         void RefreshHeaderTip()
         {
             headerTip.Clear();
@@ -273,7 +287,10 @@ namespace DocMe.AvatarDoctor.Editor
             ApplySettingsFoldState();
         }
 
-        /// <summary>"Tips" in the Component settings fold: forgets every dismissed first-use tip so they all show again. Public so its button and a test call the same thing.</summary>
+        /// <summary>
+        /// "Tips" in the Component settings fold: forgets every dismissed first-use tip so they all show again. Public
+        /// so its button and a test call the same thing.
+        /// </summary>
         public void TurnTipsBackOn()
         {
             owner.TipStore.ResetAll();
@@ -287,7 +304,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Highlights the Summary button while its panel is open.</summary>
         public void RefreshSummaryToggle(bool open) => summaryToggle.EnableInClassList("ad-primary", open);
 
-        /// <summary>The status text's own click manipulator, so a test can drive a real click on it the same way UiTestEvents drives a Button, rather than calling ToggleProblemsOpen directly.</summary>
+        /// <summary>
+        /// The status text's own click manipulator, so a test can drive a real click on it the same way UiTestEvents
+        /// drives a Button, rather than calling ToggleProblemsOpen directly.
+        /// </summary>
         public Clickable ReadyLabelClickable => readyLabelClickable;
 
         /// <summary>Clears every preview override; the button behind it in the header.</summary>
@@ -320,10 +340,16 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Whether the Component settings fold is open right now. Closed by default, remembered per component. Read by tests.</summary>
         public bool SettingsFoldOpen => settingsFoldOpen;
 
-        /// <summary>Whether the fold's own dot is showing, meaning it is closed while one of the values it hides is not at its default. Read by tests.</summary>
+        /// <summary>
+        /// Whether the fold's own dot is showing, meaning it is closed while one of the values it hides is not at its
+        /// default. Read by tests.
+        /// </summary>
         public bool SettingsFoldDotVisible => !settingsFoldDot.ClassListContains("ad-hidden");
 
-        /// <summary>Opens or closes the Component settings fold and remembers the choice for this component. The button the fold's own header calls, so a test can call the same thing.</summary>
+        /// <summary>
+        /// Opens or closes the Component settings fold and remembers the choice for this component. The button the
+        /// fold's own header calls, so a test can call the same thing.
+        /// </summary>
         public void ToggleSettingsFold()
         {
             settingsFoldOpen = !settingsFoldOpen;
@@ -343,13 +369,19 @@ namespace DocMe.AvatarDoctor.Editor
             RefreshSettingsFoldDot();
         }
 
-        /// <summary>Whether one of the values the fold holds (Install into, Install as, Parameter prefix, Platform, the objects to pick by hand) is not at its default. The prefix's default is the one a new component takes on its object.</summary>
+        /// <summary>
+        /// Whether one of the values the fold holds (Install into, Install as, Parameter prefix, Platform, the objects
+        /// to pick by hand) is not at its default. The prefix's default is the one a new component takes on its object.
+        /// </summary>
         bool SettingsNotAtDefault => owner.Menu != null
             && (owner.Menu.installPath.Length > 0 || owner.Menu.installMode != InstallMode.AppendItems
                 || !owner.Menu.HasStartingPrefix || owner.Menu.platform != PlatformChoice.Both
                 || (owner.Menu.pickByHand != null && owner.Menu.pickByHand.Count > 0));
 
-        /// <summary>"Copy" in the Component settings fold: opens Copy to another avatar for this component. Public so its button and a test call the same thing.</summary>
+        /// <summary>
+        /// "Copy" in the Component settings fold: opens Copy to another avatar for this component. Public so its button
+        /// and a test call the same thing.
+        /// </summary>
         public void OpenCopy()
         {
             if (MenuCopy.CanCopy(owner.Menu)) MenuCopy.Open(MenuCopy.For(owner.Menu));
@@ -401,7 +433,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.Refresh();
         }
 
-        /// <summary>The dot shows only while the fold is closed and one of the values it hides is not at its default, so nothing about this component's install settings is ever silently different without a hint.</summary>
+        /// <summary>
+        /// The dot shows only while the fold is closed and one of the values it hides is not at its default, so nothing
+        /// about this component's install settings is ever silently different without a hint.
+        /// </summary>
         void RefreshSettingsFoldDot()
         {
             settingsFoldDot.EnableInClassList("ad-hidden", settingsFoldOpen || !SettingsNotAtDefault);
@@ -410,7 +445,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Whether the problem list is open right now. Closed by default, remembered per component. Read by tests.</summary>
         public bool ProblemsOpen => problemsOpen;
 
-        /// <summary>Opens or closes the problem list and remembers the choice for this component. Public so a test can drive the same thing a click on the arrow does.</summary>
+        /// <summary>
+        /// Opens or closes the problem list and remembers the choice for this component. Public so a test can drive the
+        /// same thing a click on the arrow does.
+        /// </summary>
         public void ToggleProblemsOpen()
         {
             problemsOpen = !problemsOpen;
@@ -451,7 +489,10 @@ namespace DocMe.AvatarDoctor.Editor
             ApplySettingsFoldState();
         }
 
-        /// <summary>A synthetic warning for an orphaned menu edit, carrying its EditId the same way a real plan message would, so it sorts and cycles exactly like one.</summary>
+        /// <summary>
+        /// A synthetic warning for an orphaned menu edit, carrying its EditId the same way a real plan message would,
+        /// so it sorts and cycles exactly like one.
+        /// </summary>
         static ModelMessage OrphanEditMessage(PendingEdit pending)
             => ModelMessage.Warning("ad.warn.edit_source_missing", string.Join("/", pending.Edit.source ?? new List<string>())).ForEdit(pending.Edit.id);
 
@@ -542,7 +583,11 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The key of the plan note "Show" last pointed at. Read by tests; the real effect is the list's own open, scroll and flash.</summary>
         public string LastFlashedPlanNoteKey { get; private set; }
 
-        /// <summary>Opens the problem list (expanding it past its 6 line cap if that is where the line sits), scrolls to the named line and flashes it briefly, since a message with no row of its own has nothing else for "Show" to select.</summary>
+        /// <summary>
+        /// Opens the problem list (expanding it past its 6 line cap if that is where the line sits), scrolls to the
+        /// named line and flashes it briefly, since a message with no row of its own has nothing else for "Show" to
+        /// select.
+        /// </summary>
         void FlashPlanNote(string key)
         {
             LastFlashedPlanNoteKey = key;
@@ -570,7 +615,10 @@ namespace DocMe.AvatarDoctor.Editor
             previewReset.EnableInClassList("ad-hidden", PreviewState.Overrides.Value.IsEmpty);
         }
 
-        /// <summary>One compact line per problem in the plan, plus one per orphaned menu edit this component owns, at most 6 unless "Show N more" was clicked.</summary>
+        /// <summary>
+        /// One compact line per problem in the plan, plus one per orphaned menu edit this component owns, at most 6
+        /// unless "Show N more" was clicked.
+        /// </summary>
         sealed class ProblemLine
         {
             public MessageSeverity Severity;
@@ -661,14 +709,20 @@ namespace DocMe.AvatarDoctor.Editor
             return row;
         }
 
-        /// <summary>Selects and pings a component in the Hierarchy, for a button the creator presses. Replaceable by a test, which must leave the selection alone.</summary>
+        /// <summary>
+        /// Selects and pings a component in the Hierarchy, for a button the creator presses. Replaceable by a test,
+        /// which must leave the selection alone.
+        /// </summary>
         public static System.Action<UnityEngine.Object> SelectComponent = component =>
         {
             Selection.activeObject = component;
             EditorGUIUtility.PingObject(component);
         };
 
-        /// <summary>Gives this component a parameter prefix no other component of the avatar has, in one Undo step, and redraws. Public so the button and a test call the same thing.</summary>
+        /// <summary>
+        /// Gives this component a parameter prefix no other component of the avatar has, in one Undo step, and redraws.
+        /// Public so the button and a test call the same thing.
+        /// </summary>
         public void GiveOwnPrefix()
         {
             var tree = owner.Plan?.Tree;
@@ -678,7 +732,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.Refresh();
         }
 
-        /// <summary>Expands the problem list past its 6 line cap for the rest of this view's own life. The list's own "Show N more" link calls this; public so a test can call the same thing.</summary>
+        /// <summary>
+        /// Expands the problem list past its 6 line cap for the rest of this view's own life. The list's own "Show N
+        /// more" link calls this; public so a test can call the same thing.
+        /// </summary>
         public void ShowAllProblems()
         {
             showAllProblems = true;
@@ -740,10 +797,16 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Ids of the edits the list shows, in the order it shows them. Read by the tests.</summary>
         public List<string> OrphanEditIds => OrphanEdits(owner.Plan).Select(p => p.Edit.id).ToList();
 
-        /// <summary>Whether anything the preview draws can reach the scene: our own node, NDMF's global switch, and the transient depth counter NDMF raises while previews are suspended.</summary>
+        /// <summary>
+        /// Whether anything the preview draws can reach the scene: our own node, NDMF's global switch, and the
+        /// transient depth counter NDMF raises while previews are suspended.
+        /// </summary>
         static bool PreviewRuns => AvatarDoctorPreview.Toggle.IsEnabled.Value && NDMFPreviewPrefs.instance.EnablePreview && NDMFPreview.DisablePreviewDepth == 0;
 
-        /// <summary>Every submenu path of the merged menu that this component can install into: existing menus and other components' submenus, not its own.</summary>
+        /// <summary>
+        /// Every submenu path of the merged menu that this component can install into: existing menus and other
+        /// components' submenus, not its own.
+        /// </summary>
         public static List<string> PathChoices(AvatarPlan plan, AvatarDoc menu)
         {
             return plan.Tree.AllNodes()

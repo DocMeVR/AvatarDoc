@@ -19,7 +19,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// </summary>
     public static class MergeBuilder
     {
-        /// <summary>The AnimatorController behind a controller reference. An override controller is followed to the controller it overrides; its own clips come in through the clone.</summary>
+        /// <summary>
+        /// The AnimatorController behind a controller reference. An override controller is followed to the controller
+        /// it overrides; its own clips come in through the clone.
+        /// </summary>
         public static AnimatorController Resolve(RuntimeAnimatorController controller)
         {
             for (int depth = 0; controller is AnimatorOverrideController over && depth < 8; depth++)
@@ -46,7 +49,10 @@ namespace DocMe.AvatarDoctor.Editor
             return read;
         }
 
-        /// <summary>Forgets what was read from the controller assets. Called when one of them is imported, so a layer or a parameter added in the Animator window shows up at once.</summary>
+        /// <summary>
+        /// Forgets what was read from the controller assets. Called when one of them is imported, so a layer or a
+        /// parameter added in the Animator window shows up at once.
+        /// </summary>
         public static void DropCaches()
         {
             layerCache.Clear();

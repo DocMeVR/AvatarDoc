@@ -442,7 +442,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static Localizer localizer;
 
-        /// <summary>NDMF's view of AvatarDoc's texts, for the messages in NDMF's error report. It answers through the same lookup as Text, so it follows the current language and falls back to English the same way.</summary>
+        /// <summary>
+        /// NDMF's view of AvatarDoc's texts, for the messages in NDMF's error report. It answers through the same
+        /// lookup as Text, so it follows the current language and falls back to English the same way.
+        /// </summary>
         public static Localizer Localizer => localizer ?? (localizer = new Localizer(LanguageTables.English,
             () => new List<(string, Func<string, string>)> { (LanguageTables.English, Find) }));
 
@@ -462,10 +465,16 @@ namespace DocMe.AvatarDoctor.Editor
 
         static string testLanguage;
 
-        /// <summary>The language AvatarDoc shows, in lower case as NDMF keeps it: the one NDMF and Modular Avatar share, or a test's while one is in place.</summary>
+        /// <summary>
+        /// The language AvatarDoc shows, in lower case as NDMF keeps it: the one NDMF and Modular Avatar share, or a
+        /// test's while one is in place.
+        /// </summary>
         public static string Language => testLanguage ?? LanguagePrefs.Language;
 
-        /// <summary>Chooses the shared language, so NDMF and Modular Avatar follow. While a test's language is in place, only the test's changes and nothing is saved.</summary>
+        /// <summary>
+        /// Chooses the shared language, so NDMF and Modular Avatar follow. While a test's language is in place, only
+        /// the test's changes and nothing is saved.
+        /// </summary>
         public static void SetLanguage(string code)
         {
             if (string.IsNullOrWhiteSpace(code)) return;
@@ -480,7 +489,10 @@ namespace DocMe.AvatarDoctor.Editor
             RaiseLanguageChanged();
         }
 
-        /// <summary>Raised after the language AvatarDoc shows changed: chosen in AvatarDoc, in Modular Avatar or in NDMF, or a language file was saved.</summary>
+        /// <summary>
+        /// Raised after the language AvatarDoc shows changed: chosen in AvatarDoc, in Modular Avatar or in NDMF, or a
+        /// language file was saved.
+        /// </summary>
         public static event Action LanguageChanged;
 
         /// <summary>Moves on every change LanguageChanged reports, so something built in an earlier language can tell.</summary>
@@ -606,7 +618,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>A key's text in the current language. A key the language lacks shows its English text; one English lacks too shows as &lt;key&gt;.</summary>
+        /// <summary>
+        /// A key's text in the current language. A key the language lacks shows its English text; one English lacks too
+        /// shows as &lt;key&gt;.
+        /// </summary>
         public static string Text(string key) => Find(key) ?? "<" + key + ">";
 
         /// <summary>Items listed the way the current language lists them: "a, b" in English, "a、b" in Japanese and Chinese.</summary>

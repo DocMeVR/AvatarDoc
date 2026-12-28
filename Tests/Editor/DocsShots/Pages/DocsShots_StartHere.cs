@@ -147,7 +147,10 @@ namespace DocMe.AvatarDoctor.Editor
             };
         }
 
-        /// <summary>The menu of the mode pictures in Simple, with the Hat toggle selected: 1 the mode switch, 2 the header, 3 the toolbar, 4 the selected toggle's panel.</summary>
+        /// <summary>
+        /// The menu of the mode pictures in Simple, with the Hat toggle selected: 1 the mode switch, 2 the header, 3
+        /// the toolbar, 4 the selected toggle's panel.
+        /// </summary>
         internal static DocsShotSpec SimpleMode(DocsAvatar avatar) => ModeShot(avatar, ViewMode.Simple, "simple-mode");
 
         /// <summary>The same menu and selection as SimpleMode, in Advanced, with the same four markers.</summary>

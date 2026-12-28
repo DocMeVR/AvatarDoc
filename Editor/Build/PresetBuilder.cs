@@ -72,11 +72,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// What the presets say before anything is built: two members of one exclusive group turned on at once, an
-        /// error, and an Other parameter nothing knows, a warning. A parameter is known when the plan adds it, when
-        /// known names it (the avatar's FX controller, its expression parameters, its other tools), or when VRCFury
-        /// adds it later in the build under its global name. The build reports these, and the inspector shows the
-        /// same before an upload. A missing control is the model's to report, so it is not said again here.
+        /// What is wrong with the presets before anything is built: two members of one exclusive group switched on
+        /// together (an error) and an Other parameter that neither the plan, known nor VRCFury adds (a warning). The
+        /// inspector shows the same before an upload.
         /// </summary>
         public static List<ModelMessage> Check(MenuTree tree, ParameterPlan plan, ICollection<string> known)
         {
@@ -98,7 +96,11 @@ namespace DocMe.AvatarDoctor.Editor
             return messages;
         }
 
-        /// <summary>The Set operations a preset's driver writes: one per state it names, plus its named parameters as given. Pure: resolves entries and bindings from the tree and the plan only, so a caller can test it without an animator.</summary>
+        /// <summary>
+        /// The Set operations a preset's driver writes: one per state it names, plus its named parameters as given.
+        /// Pure: resolves entries and bindings from the tree and the plan only, so a caller can test it without an
+        /// animator.
+        /// </summary>
         public static List<(string parameter, float value)> Operations(MenuEntry preset, MenuTree tree, ParameterPlan plan, List<ModelMessage> messages)
         {
             var result = new List<(string parameter, float value)>();

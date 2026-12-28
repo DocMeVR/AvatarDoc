@@ -37,12 +37,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Modular Avatar gives every item that names one parameter a value of its own, so toggles on a shared name
-        /// are a radio set: one is on at a time. Converted one by one they would all write the same value to a Bool
-        /// and switch together. The set converts whole, as one exclusive group named after the parameter, when
-        /// every item in it is a toggle read on its own and their values can be told apart by a group. Otherwise
-        /// every item is refused, since a control left behind would still drive a parameter nothing else makes; an
-        /// item that could not be converted anyway keeps its own reason, so the creator can find the one that blocks the set.
+        /// Modular Avatar items that share one parameter are a radio set: each has its own value and one is on at a
+        /// time. The set converts whole, as an exclusive group named after the parameter, or not at all, since an item
+        /// left behind would still drive the parameter. An item that cannot be converted anyway keeps its own reason,
+        /// so the creator finds the one that blocks the set.
         /// </summary>
         static void ResolveSharedParameters(Transform avatarRoot, Dictionary<ModularAvatarMenuItem, List<ImportCandidate>> built)
         {
@@ -207,7 +205,10 @@ namespace DocMe.AvatarDoctor.Editor
             return merge == null ? null : string.Format(L.Text("ad.import.reason.ma_merge_animator"), merge.gameObject.name);
         }
 
-        /// <summary>Reactive components on the item's own object or below it, whose nearest Modular Avatar menu item ancestor is this one. Mirrors the rule Modular Avatar's own build uses.</summary>
+        /// <summary>
+        /// Reactive components on the item's own object or below it, whose nearest Modular Avatar menu item ancestor is
+        /// this one. Mirrors the rule Modular Avatar's own build uses.
+        /// </summary>
         static IEnumerable<T> ReactiveComponentsOf<T>(ModularAvatarMenuItem item) where T : Component
         {
             foreach (var component in item.GetComponentsInChildren<T>(true))

@@ -19,12 +19,9 @@ namespace DocMe.AvatarDoctor.Editor
         const string Missing = "-";
 
         /// <summary>
-        /// Each avatar's own list is kept until its own plan version moves, so editing one avatar never forces its
-        /// twin's untouched entry to rebuild: AvatarPlanCache.VersionFor bumps for that avatar alone on a menu
-        /// edit or a wider component change, and for every avatar at once (through the shared epoch it adds in)
-        /// on a coarse invalidation. A reorder bumps it too, since generated parameters are appended in menu
-        /// order and so a reorder can move where one lands; the removal plan and the avatar-wide parameter walk
-        /// it is built from are both cheap to redo once cached, so recomputing on every reorder still stays fast.
+        /// Each avatar's list, kept until that avatar's plan version moves (AvatarPlanCache.VersionFor), so editing one
+        /// avatar never rebuilds its twin's. A reorder counts as a change too, because parameters are added in menu
+        /// order.
         /// </summary>
         static readonly Dictionary<Transform, (int version, List<string> list)> lists = new Dictionary<Transform, (int, List<string>)>();
         static List<VRC.Core.PipelineManager> pipelines;
@@ -53,7 +50,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>The pipeline list only needs redoing when an avatar could have appeared or disappeared from the open scenes, which a coarse invalidation is the closest signal for.</summary>
+        /// <summary>
+        /// The pipeline list only needs redoing when an avatar could have appeared or disappeared from the open scenes,
+        /// which a coarse invalidation is the closest signal for.
+        /// </summary>
         static void RefreshPipelines()
         {
             if (cachedPipelineVersion == AvatarPlanCache.StructureVersion) return;
@@ -67,7 +67,10 @@ namespace DocMe.AvatarDoctor.Editor
             return pipeline != null ? pipeline.blueprintId : null;
         }
 
-        /// <summary>Another avatar in the open scenes that carries the same blueprint id. The first one found: a third copy would only repeat what the second already says.</summary>
+        /// <summary>
+        /// Another avatar in the open scenes that carries the same blueprint id. The first one found: a third copy
+        /// would only repeat what the second already says.
+        /// </summary>
         static Transform Twin(Transform avatarRoot, string blueprint)
         {
             if (pipelines == null)

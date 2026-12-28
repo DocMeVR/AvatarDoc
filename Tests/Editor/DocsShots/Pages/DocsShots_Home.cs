@@ -14,7 +14,10 @@ namespace DocMe.AvatarDoctor.Editor
             using (var avatar = DocsAvatar.Create()) HeroShot(avatar).Take();
         }
 
-        /// <summary>A menu of toggles, a radial and an Outfits submenu, with the Smile toggle selected. Every entry has an effect, so the picture shows an avatar that is ready to upload: Glow brightens the glasses' emission colour.</summary>
+        /// <summary>
+        /// A menu of toggles, a radial and an Outfits submenu, with the Smile toggle selected. Every entry has an
+        /// effect, so the picture shows an avatar that is ready to upload: Glow brightens the glasses' emission colour.
+        /// </summary>
         internal static DocsShotSpec HeroShot(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -44,7 +47,10 @@ namespace DocMe.AvatarDoctor.Editor
             };
         }
 
-        /// <summary>The whole Inspector with its parts numbered: 1 the header, 2 the memory bar, 3 the toolbar, 4 the search, 5 the menu tree, 6 the detail panel.</summary>
+        /// <summary>
+        /// The whole Inspector with its parts numbered: 1 the header, 2 the memory bar, 3 the toolbar, 4 the search, 5
+        /// the menu tree, 6 the detail panel.
+        /// </summary>
         [Test]
         public void InspectorOverview()
         {

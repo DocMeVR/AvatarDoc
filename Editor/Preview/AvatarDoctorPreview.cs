@@ -111,7 +111,10 @@ namespace DocMe.AvatarDoctor.Editor
             readonly RendererState state;
             Material[] clones;
             Material[] clonedFrom;
-            /// <summary>What each frame writes into the copies: the copy, the name it draws the property with, and the value. Read once per set of copies.</summary>
+            /// <summary>
+            /// What each frame writes into the copies: the copy, the name it draws the property with, and the value.
+            /// Read once per set of copies.
+            /// </summary>
             readonly List<(Material clone, string name, PropertyValueEntry value)> writes = new List<(Material, string, PropertyValueEntry)>();
 
             public Node(RendererState state) { this.state = state; }
@@ -144,7 +147,10 @@ namespace DocMe.AvatarDoctor.Editor
                 proxy.sharedMaterials = clones;
             }
 
-            /// <summary>Clones the proxy's current shared materials once, and again whenever a material slot swap changes what is at a slot, so a property target and a material target on the same renderer keep working together.</summary>
+            /// <summary>
+            /// Clones the proxy's current shared materials once, and again whenever a material slot swap changes what
+            /// is at a slot, so a property target and a material target on the same renderer keep working together.
+            /// </summary>
             void EnsureClones(Material[] currentMaterials)
             {
                 if (clones != null && SameSource(currentMaterials)) return;

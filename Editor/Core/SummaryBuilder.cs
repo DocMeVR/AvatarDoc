@@ -198,7 +198,10 @@ namespace DocMe.AvatarDoctor.Editor
             return lines;
         }
 
-        /// <summary>The build target the slot count is counted for: the reader has to know which platform "2/8" describes, since a PC only or Quest only entry counts on one but not the other.</summary>
+        /// <summary>
+        /// The build target the slot count is counted for: the reader has to know which platform "2/8" describes, since
+        /// a PC only or Quest only entry counts on one but not the other.
+        /// </summary>
         static string CurrentPlatformName() => L.Text(Platform.IsMobileTarget ? "ad.ui.platform.name.quest" : "ad.ui.platform.name.pc");
 
         static string PlatformNote(AvatarDoc component, MenuEntry entry) => PlatformNote(Platform.Effective(component, entry));
@@ -216,7 +219,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Toggles and radials hidden from the menu, under their own heading: they have no control and no slot, but they still hold a parameter, a layer and a default.</summary>
+        /// <summary>
+        /// Toggles and radials hidden from the menu, under their own heading: they have no control and no slot, but
+        /// they still hold a parameter, a layer and a default.
+        /// </summary>
         static void AppendHiddenToggles(StringBuilder sb, AvatarPlan plan, AvatarDoc component, bool markdown)
         {
             var hidden = plan.Tree.Controls.Where(c => c.Component == component
@@ -397,7 +403,10 @@ namespace DocMe.AvatarDoctor.Editor
             sb.Append('\n');
         }
 
-        /// <summary>The outfit pieces of this avatar that carry blend shape rules of their own, with how many rows each one has. They belong to no component, so every summary of the avatar names them.</summary>
+        /// <summary>
+        /// The outfit pieces of this avatar that carry blend shape rules of their own, with how many rows each one has.
+        /// They belong to no component, so every summary of the avatar names them.
+        /// </summary>
         static void AppendShapes(StringBuilder sb, AvatarPlan plan, bool markdown)
         {
             var root = plan.Tree != null ? plan.Tree.AvatarRoot : null;
@@ -421,7 +430,10 @@ namespace DocMe.AvatarDoctor.Editor
             sb.Append('\n');
         }
 
-        /// <summary>Modular Avatar or VRCFury, only when this component reads a parameter one of them provides: a trigger's parameter source, or a preset's named parameter.</summary>
+        /// <summary>
+        /// Modular Avatar or VRCFury, only when this component reads a parameter one of them provides: a trigger's
+        /// parameter source, or a preset's named parameter.
+        /// </summary>
         static IEnumerable<string> ExternalNeeds(AvatarPlan plan, AvatarDoc component)
         {
             var names = new List<string>();
@@ -460,7 +472,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (needsFury) yield return L.Text("ad.summary.needs.vrcfury");
         }
 
-        /// <summary>Recognises a Modular Avatar component by its runtime type name, the same way VrcFuryReader recognises VRCFury: no compile-time reference to either plugin.</summary>
+        /// <summary>
+        /// Recognises a Modular Avatar component by its runtime type name, the same way VrcFuryReader recognises
+        /// VRCFury: no compile-time reference to either plugin.
+        /// </summary>
         static bool IsModularAvatarSource(Component source)
         {
             var fullName = source != null ? source.GetType().FullName : null;

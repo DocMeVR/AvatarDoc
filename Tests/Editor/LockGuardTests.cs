@@ -10,7 +10,10 @@ using VRC.SDK3.Dynamics.PhysBone.Components;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Every helper that writes an AvatarDoc's entry data refuses to while the component is locked, not just the buttons that usually call them.</summary>
+    /// <summary>
+    /// Every helper that writes an AvatarDoc's entry data refuses to while the component is locked, not just the
+    /// buttons that usually call them.
+    /// </summary>
     public class LockGuardTests
     {
         TestAvatar avatar;

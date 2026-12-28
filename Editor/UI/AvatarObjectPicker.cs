@@ -128,7 +128,10 @@ namespace DocMe.AvatarDoctor.Editor
             return string.Join("/", segments);
         }
 
-        /// <summary>The avatar's own humanoid bones (from its Animator, when it has one), or null when it has none: the caller then offers no bones group at all rather than an empty one.</summary>
+        /// <summary>
+        /// The avatar's own humanoid bones (from its Animator, when it has one), or null when it has none: the caller
+        /// then offers no bones group at all rather than an empty one.
+        /// </summary>
         static HashSet<Transform> HumanoidBonesOf(Transform avatarRoot)
         {
             var animator = avatarRoot.GetComponentInChildren<Animator>(true);
@@ -142,7 +145,10 @@ namespace DocMe.AvatarDoctor.Editor
             return bones;
         }
 
-        /// <summary>The roots of every avatar below this one: a VRCAvatarDescriptor other than this avatar's own is a nested avatar, and its objects are left out entirely.</summary>
+        /// <summary>
+        /// The roots of every avatar below this one: a VRCAvatarDescriptor other than this avatar's own is a nested
+        /// avatar, and its objects are left out entirely.
+        /// </summary>
         static List<Transform> NestedAvatarRoots(Transform avatarRoot)
         {
             var result = new List<Transform>();
@@ -159,7 +165,10 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>Whether a candidate (from a drop, most often) is a valid target of this kind, on this avatar and not inside a nested one. True for null, since clearing a field is always allowed.</summary>
+        /// <summary>
+        /// Whether a candidate (from a drop, most often) is a valid target of this kind, on this avatar and not inside
+        /// a nested one. True for null, since clearing a field is always allowed.
+        /// </summary>
         public static bool Accepts(Transform avatarRoot, UnityEngine.Object candidate, PickKind kind)
         {
             if (candidate == null) return true;
@@ -187,7 +196,11 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Opens the picker, an AdMenu with a search field, under a button's world rect, scoped to this avatar. For callers outside AvatarDoc, which hand over only the rectangle: the button is looked for with AdMenu.FindTarget.</summary>
+        /// <summary>
+        /// Opens the picker, an AdMenu with a search field, under a button's world rect, scoped to this avatar. For
+        /// callers outside AvatarDoc, which hand over only the rectangle: the button is looked for with
+        /// AdMenu.FindTarget.
+        /// </summary>
         public static void Show(Rect buttonRect, Transform avatarRoot, PickKind kind, Action<UnityEngine.Object> onPick)
         {
             if (ShowOverride != null) { ShowOverride(buttonRect, avatarRoot, kind, onPick); return; }
@@ -286,7 +299,10 @@ namespace DocMe.AvatarDoctor.Editor
             }, TrickleDown.TrickleDown);
         }
 
-        /// <summary>When one selector last opened its list, and whether a press on it waits for its release. One of these per selector, held by that selector's own callbacks.</summary>
+        /// <summary>
+        /// When one selector last opened its list, and whether a press on it waits for its release. One of these per
+        /// selector, held by that selector's own callbacks.
+        /// </summary>
         sealed class OpenStamp
         {
             public double At = -1d;

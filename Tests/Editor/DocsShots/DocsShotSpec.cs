@@ -20,7 +20,10 @@ namespace DocMe.AvatarDoctor.Editor
         public Action<VisualElement> Arrange;
         public (string elementName, int number)[] Markers = new (string, int)[0];
 
-        /// <summary>Destroys what the setup made besides the avatar and the inspector, such as a window instance. Runs once the shot is done, taken or not.</summary>
+        /// <summary>
+        /// Destroys what the setup made besides the avatar and the inspector, such as a window instance. Runs once the
+        /// shot is done, taken or not.
+        /// </summary>
         public Action Release;
 
         public void Take()

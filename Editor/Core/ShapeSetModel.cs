@@ -7,7 +7,10 @@ using VRC.SDKBase;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Pure reads of an entry's shape set rules: what they hold and at what, and what a mesh's scene weights capture into rows. No scene write, no asset write.</summary>
+    /// <summary>
+    /// Pure reads of an entry's shape set rules: what they hold and at what, and what a mesh's scene weights capture
+    /// into rows. No scene write, no asset write.
+    /// </summary>
     public static class ShapeSetModel
     {
         /// <summary>
@@ -126,12 +129,9 @@ namespace DocMe.AvatarDoctor.Editor
             => mesh != null && context != null && context.Mouth.Any(k => k.renderer == mesh);
 
         /// <summary>
-        /// The shapes a rule holds on this entry while the entry is on, in mesh order: every shape of the mesh except
-        /// those the entry names itself (its rows, and on a toggle the shapes its own animation clips move), a blend
-        /// shape trigger's own shape, the shapes an AvatarDoc Shapes piece drives, the shapes the descriptor blinks with
-        /// unless the rule's holdBlink is on, and the ones it speaks with unless its holdVisemes is on. Empty when the
-        /// rule is off or its mesh is gone. The preview writes all of them; the build writes them all too and then, after
-        /// every other tool, keeps only the ones something else moves (HeldShapePruner).
+        /// The shapes a rule holds while the entry is on, in mesh order: every shape of the mesh except those the entry
+        /// moves itself, a blend shape trigger's own shape, those an AvatarDoc Shapes piece drives, and the blink and
+        /// speech shapes unless holdBlink or holdVisemes is on. Empty when the rule is off or its mesh is gone.
         /// </summary>
         public static List<string> HeldShapes(MenuEntry entry, ShapeSetRule rule, HeldContext context)
         {
@@ -175,7 +175,11 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The weight a rule holds one of its shapes at: that shape's default (its weight in the scene at upload) or 0.</summary>
         public static float HeldWeight(ShapeSetRule rule, float defaultWeight) => rule != null && rule.value == ShapeSetValue.Default ? defaultWeight : 0f;
 
-        /// <summary>Whether this entry's rules, as they are switched now, hold a shape the descriptor blinks with (eyes, only through Hold blink) or speaks with (mouth, only through Hold visemes), so the entry needs the matching tracking pause while it is on.</summary>
+        /// <summary>
+        /// Whether this entry's rules, as they are switched now, hold a shape the descriptor blinks with (eyes, only
+        /// through Hold blink) or speaks with (mouth, only through Hold visemes), so the entry needs the matching
+        /// tracking pause while it is on.
+        /// </summary>
         public static void HeldTracking(MenuEntry entry, HeldContext context, out bool eyes, out bool mouth)
         {
             eyes = false;
@@ -210,7 +214,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>One shape Capture found above 0: Existing is the row of the entry it matches (null for a shape the entry has no row for yet), so the caller can update that row in place instead of adding a duplicate.</summary>
+        /// <summary>
+        /// One shape Capture found above 0: Existing is the row of the entry it matches (null for a shape the entry has
+        /// no row for yet), so the caller can update that row in place instead of adding a duplicate.
+        /// </summary>
         public readonly struct CapturedShape
         {
             public readonly BlendShapeTarget Existing;

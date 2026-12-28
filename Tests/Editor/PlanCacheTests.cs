@@ -358,8 +358,7 @@ namespace DocMe.AvatarDoctor.Editor
             trigger.sourceParameter = "FaceTracking";
             trigger.condition = ParameterCondition.Greater;
             trigger.conditionValue = 0.5f;
-            // The brief's trigger carries no target; HasEffects requires at least one, so a target is added here
-            // to keep the trigger from being skipped before it reaches the parameter type check under test.
+            // A trigger without a target is skipped before its parameter's type is checked, so it gets one.
             trigger.objects.Add(new ObjectTarget { target = avatar.Hat });
             menu.entries.Add(trigger);
             AvatarPlanCache.Invalidate();

@@ -56,7 +56,10 @@ namespace DocMe.AvatarDoctor.Editor
             return built;
         }
 
-        /// <summary>The choices of one material's shader, filtered and sorted the same way. A locked Poiyomi material lists the names its locked shader has.</summary>
+        /// <summary>
+        /// The choices of one material's shader, filtered and sorted the same way. A locked Poiyomi material lists the
+        /// names its locked shader has.
+        /// </summary>
         public static List<Choice> Choices(Material material) => material == null ? new List<Choice>() : Walk(new[] { material });
 
         /// <summary>

@@ -54,7 +54,10 @@ namespace DocMe.AvatarDoctor.Editor
         static AnimationCurve CurveOf(Motion motion, string path, string property)
             => AnimationUtility.GetEditorCurve((AnimationClip)motion, EditorCurveBinding.FloatCurve(path, typeof(SkinnedMeshRenderer), property));
 
-        /// <summary>The curve the layer's Reset state writes for the property, or null when the layer has no Reset state left or it writes nothing for the property.</summary>
+        /// <summary>
+        /// The curve the layer's Reset state writes for the property, or null when the layer has no Reset state left or
+        /// it writes nothing for the property.
+        /// </summary>
         static AnimationCurve ResetCurveOf(AnimatorControllerLayer layer, string path, string property)
         {
             var reset = layer.stateMachine.states.Select(s => s.state).SingleOrDefault(s => s.name == "Reset");
@@ -125,7 +128,7 @@ namespace DocMe.AvatarDoctor.Editor
         [Test]
         public void ATriggerPinNobodyElseAnimatesReturnsToRestWhenOff()
         {
-            // The user's exact shape: a condition-driven trigger, not a toggle, pinning a shape nothing else
+            // A trigger with a condition, not a toggle, pinning a shape nothing else
             // animates and nothing else pins.
             var source = menu.AddEntry(EntryKind.Toggle, "PetSource");
             var headpat = menu.AddEntry(EntryKind.Trigger, "Headpat");
@@ -288,7 +291,7 @@ namespace DocMe.AvatarDoctor.Editor
         [Test]
         public void TwoPinsOnOneShapeDoNotMaskEachOther()
         {
-            // The user's exact shape: a toggle pinned with Capture (Sleepy), and a trigger pinned the same way
+            // A toggle pinned with Capture (Sleepy), and a trigger pinned the same way
             // (Headpat), both on Blush. AnimatorBuilder.Build makes every toggle's pin layer before
             // TriggerBuilder.Build makes any trigger's, so Sleepy's pin is the lower one and Headpat's is the higher.
             // ResetOnceTests.PlayedBackTwoPinsOnOneShapeComeBackToRestWhicheverIsLeftLast plays the same pair back.
@@ -379,7 +382,7 @@ namespace DocMe.AvatarDoctor.Editor
             var asc = context.ActivateExtensionContextRecursive<AnimatorServicesContext>();
             L.Report(AnimatorBuilder.Build(asc, tree, plan, baseState, pins.Names, pinState: pins));
             // A gesture layer whose Fist state writes Blush and whose Idle state does not: after the hand leaves
-            // Fist, Blush would keep whatever the pin last wrote, the user's bug again on a different avatar.
+            // Fist, Blush would keep whatever the pin last wrote.
             asc.ControllerContext.Controllers.TryGetValue(VRCAvatarDescriptor.AnimLayerType.FX, out var fx);
             var gesture = fx.AddLayer(LayerPriority.Default, "Left Hand");
             var idle = gesture.StateMachine.AddState("Idle", VirtualClip.Create("Idle"));
@@ -540,7 +543,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(curve.Evaluate(0f), Is.EqualTo(22f));
         }
 
-        /// <summary>Face tracking's usual layer: one Direct tree state, Write Defaults on, with a child moving Blush, beside a disabled state with Write Defaults off and no motion.</summary>
+        /// <summary>
+        /// Face tracking's usual layer: one Direct tree state, Write Defaults on, with a child moving Blush, beside a
+        /// disabled state with Write Defaults off and no motion.
+        /// </summary>
         static VirtualLayer AddDirectFaceTracking(VirtualAnimatorController fx)
         {
             var faceTracking = fx.AddLayer(LayerPriority.Default, "Face Tracking");
@@ -656,7 +662,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Takes the Undo records Unity's animator calls left for these objects off the shared Undo stack, before the objects are destroyed. A destroyed one is skipped.</summary>
+        /// <summary>
+        /// Takes the Undo records Unity's animator calls left for these objects off the shared Undo stack, before the
+        /// objects are destroyed. A destroyed one is skipped.
+        /// </summary>
         static void ClearUndoOf(params Object[] made)
         {
             foreach (var obj in made)

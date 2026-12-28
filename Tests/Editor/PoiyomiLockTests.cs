@@ -132,8 +132,6 @@ namespace DocMe.AvatarDoctor.Editor
             return text;
         }
 
-        // ---- the renaming rule ------------------------------------------------------------------------------------
-
         [Test]
         public void TheSuffixIsTheMaterialNameCleaned()
         {
@@ -341,8 +339,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Model(menu).Messages.Where(m => m.Key.Contains("poiyomi")), Is.Empty, "and only one is warned about");
         }
 
-        // ---- the warnings ---------------------------------------------------------------------------------------
-
         [Test]
         public void AnUnmarkedPropertyWarns()
         {
@@ -528,8 +524,6 @@ namespace DocMe.AvatarDoctor.Editor
                 }
             }
         }
-
-        // ---- what the review of task 0 found -------------------------------------------------------------------
 
         /// <summary>The whole build the way NDMF runs it, AvatarDoc's own pass and then its final pass.</summary>
         AnimatorController BuildAll()
@@ -857,8 +851,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(message.EntryIds, Is.EquivalentTo(new[] { a.id, b.id }), "both move the property Poiyomi animates as _EmissionStrength_BodyMat");
         }
 
-        // ---- what the second review found ---------------------------------------------------------------------
-
         const string LockedClothSource = @"Shader ""Hidden/Locked/.poiyomi/AvatarDocTests/Poiyomi Toon/4e5f6a7b""
 {
     Properties
@@ -1007,8 +999,6 @@ namespace DocMe.AvatarDoctor.Editor
                 GeneratedAssets.CleanUp();
             }
         }
-
-        // ---- the preview ----------------------------------------------------------------------------------------
 
         [Test]
         public void ThePreviewWritesTheNameTheMaterialHas()

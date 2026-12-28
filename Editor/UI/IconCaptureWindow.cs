@@ -49,7 +49,11 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The texture the preview shows, exactly what "Save icon" would write. Read by tests.</summary>
         public Texture2D Current => current;
 
-        /// <summary>Whether a fitted or hand framed shot is zoomed onto what is actually drawn. On by default, remembered in EditorPrefs with the window's other preferences. A detached window (a test) never reads or writes that shared key: it keeps its own choice in a field instead.</summary>
+        /// <summary>
+        /// Whether a fitted or hand framed shot is zoomed onto what is actually drawn. On by default, remembered in
+        /// EditorPrefs with the window's other preferences. A detached window (a test) never reads or writes that
+        /// shared key: it keeps its own choice in a field instead.
+        /// </summary>
         public bool Fill
         {
             get => rootVisualElement.panel == null ? detachedFill : EditorPrefs.GetBool(FillPrefKey, true);
@@ -75,7 +79,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (window.rootVisualElement.childCount > 0) window.Rebuild();
         }
 
-        /// <summary>Points a window at an entry and builds its panel right away, for a test built with ScriptableObject.CreateInstance that never shows the window, so CreateGUI never runs on its own.</summary>
+        /// <summary>
+        /// Points a window at an entry and builds its panel right away, for a test built with
+        /// ScriptableObject.CreateInstance that never shows the window, so CreateGUI never runs on its own.
+        /// </summary>
         public void Init(AvatarDoc component, string entryId)
         {
             this.component = component;
@@ -300,7 +307,8 @@ namespace DocMe.AvatarDoctor.Editor
                 status.text = L.Text("ad.ui.locked.refused");
                 return;
             }
-            // The preview renders at a smaller working size while the Scene view moves; the saved icon is rendered once more at full quality from the same frame.
+            // The preview renders at a smaller working size while the Scene view moves; the saved icon is rendered once
+            // more at full quality from the same frame.
             RenderNow(IconCapture.WorkingSize);
             if (current == null) return;
             var plan = AvatarPlanCache.GetFor(component);

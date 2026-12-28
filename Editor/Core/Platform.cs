@@ -41,7 +41,10 @@ namespace DocMe.AvatarDoctor.Editor
             return fallback;
         }
 
-        /// <summary>The platform choice that decides this merged animator: its own, else the component's. A merge hangs under no submenu, so there is nothing between the two.</summary>
+        /// <summary>
+        /// The platform choice that decides this merged animator: its own, else the component's. A merge hangs under no
+        /// submenu, so there is nothing between the two.
+        /// </summary>
         public static PlatformChoice Effective(AvatarDoc component, AnimatorMerge merge)
         {
             var fallback = component != null ? component.platform : PlatformChoice.Both;
@@ -49,7 +52,10 @@ namespace DocMe.AvatarDoctor.Editor
             return FromEntry(merge.platform);
         }
 
-        /// <summary>The platform choice that decides this menu asset install: its own, else the component's. An install hangs under no submenu entry, so there is nothing between the two.</summary>
+        /// <summary>
+        /// The platform choice that decides this menu asset install: its own, else the component's. An install hangs
+        /// under no submenu entry, so there is nothing between the two.
+        /// </summary>
         public static PlatformChoice Effective(AvatarDoc component, MenuAssetInstall install)
         {
             var fallback = component != null ? component.platform : PlatformChoice.Both;
@@ -66,7 +72,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Whether this merged animator is built on the platform the editor is currently targeting.</summary>
         public static bool Included(AvatarDoc component, AnimatorMerge merge) => Included(Effective(component, merge));
 
-        /// <summary>Whether a component that carries its own platform choice builds on the platform the editor targets. Inherit means both: nothing encloses such a component.</summary>
+        /// <summary>
+        /// Whether a component that carries its own platform choice builds on the platform the editor targets. Inherit
+        /// means both: nothing encloses such a component.
+        /// </summary>
         public static bool Included(EntryPlatform platform) => Included(FromEntry(platform));
 
         static bool Included(PlatformChoice choice)

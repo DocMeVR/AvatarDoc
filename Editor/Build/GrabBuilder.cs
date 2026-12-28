@@ -17,13 +17,19 @@ namespace DocMe.AvatarDoctor.Editor
     /// </summary>
     public static class GrabBuilder
     {
-        /// <summary>The floor of the receiver radius, in world space, so a small ring is not unreachable. The bounds of the object decide the rest, so a long sword does not answer across the room.</summary>
+        /// <summary>
+        /// The floor of the receiver radius, in world space, so a small ring is not unreachable. The bounds of the
+        /// object decide the rest, so a long sword does not answer across the room.
+        /// </summary>
         const float MinRadius = 0.03f;
         const float MaxRadius = 0.5f;
         /// <summary>The floor of the endpoint length a childless object's chain is given, so PhysBone always has one real bone to report a grab on.</summary>
         const float MinBoneLength = 0.05f;
 
-        /// <summary>touch is what TouchBuilder.Describe planned: a trigger on the grabbable's own parameterless PhysBone already chose the name that PhysBone will carry.</summary>
+        /// <summary>
+        /// touch is what TouchBuilder.Describe planned: a trigger on the grabbable's own parameterless PhysBone already
+        /// chose the name that PhysBone will carry.
+        /// </summary>
         public static void Build(BuildContext context, MenuTree tree, FollowPlan follows, TouchBuilder.TouchParameters touch = null)
         {
             // Shared across every grabbable this build makes, so two entries of the same name never end up
@@ -144,12 +150,9 @@ namespace DocMe.AvatarDoctor.Editor
                 pb.allowGrabbing = VRCPhysBoneBase.AdvancedBool.Other;
                 pb.grabFilter = new VRCPhysBoneBase.PermissionFilter(true, false, DynamicsUsageFlags.Everything);
             }
-            // A single transform with no child has no bone below its root; an endpoint gives the chain one, along
-            // the object's own bounds so it is not an arbitrary length, with a floor so a tiny object still gets
-            // a usable bone. endpointPosition is a LOCAL Y offset that VRChat multiplies by the bone's own lossy Y
-            // scale alone, while BoundsLength and the floor are both world-space measurements, so the world length
-            // has to be divided by that one axis, not the largest of the three the receiver radius uses for its
-            // uniform sphere.
+            // A transform without children has no bone below its root, so an endpoint gives the chain one as long as
+            // the object. VRChat multiplies endpointPosition by the bone's Y scale, so the world length is divided by
+            // that axis.
             if (pb.transform.childCount == 0)
             {
                 float worldLength = Mathf.Max(BoundsLength(entry.grabObject), MinBoneLength);
@@ -160,7 +163,12 @@ namespace DocMe.AvatarDoctor.Editor
             return pb;
         }
 
-        /// <summary>One hand's contact receiver and its follow claim on the shared constraint. Refuses, and reports, once the constraint is already at VRChat's own source ceiling, instead of leaving a receiver behind for a hand that would never work. The receiver's transform is appended to receivers, for the caller to keep out of the grab object's own PhysBone chain.</summary>
+        /// <summary>
+        /// One hand's contact receiver and its follow claim on the shared constraint. Refuses, and reports, once the
+        /// constraint is already at VRChat's own source ceiling, instead of leaving a receiver behind for a hand that
+        /// would never work. The receiver's transform is appended to receivers, for the caller to keep out of the grab
+        /// object's own PhysBone chain.
+        /// </summary>
         static void AddHandClaim(MenuTree tree, FollowPlan follows, MenuEntry entry, string handParameter, string tag, Transform hand, string grabbedParameter, GrabHands whichHand, List<Transform> receivers)
         {
             var info = FollowBuilder.GetOrCreate(follows, entry.grabObject);
@@ -191,7 +199,10 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        /// <summary>Creates one hand's contact receiver as a child of the grab object and returns its transform, for the caller to keep out of that object's own PhysBone chain.</summary>
+        /// <summary>
+        /// Creates one hand's contact receiver as a child of the grab object and returns its transform, for the caller
+        /// to keep out of that object's own PhysBone chain.
+        /// </summary>
         static Transform CreateContact(MenuEntry entry, string tag, string parameter)
         {
             var go = new GameObject("AD Grab " + tag + " " + entry.PlainName);
@@ -293,11 +304,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The receiver's reach: the half diagonal of the object's own combined bounds, clamped to a floor (so a
-        /// small ring is not unreachable) and a ceiling (so a very large mesh does not answer from across the
-        /// room), scaled by the entry's own Reach multiplier, then converted from the world space measurement
-        /// bounds give into the local value VRChat itself multiplies by the receiver transform's lossy scale.
-        /// Skipping that conversion is exactly why a scaled prop used to answer at the wrong distance.
+        /// The receiver's reach: half the diagonal of the object's bounds, with a floor for small rings and a ceiling
+        /// for large meshes, times the entry's Reach. The bounds are in world space and VRChat multiplies the radius by
+        /// the transform's scale, so it is divided by that scale.
         /// </summary>
         static float ReceiverRadius(MenuEntry entry)
         {
@@ -309,7 +318,12 @@ namespace DocMe.AvatarDoctor.Editor
             return WorldToLocalLength(worldRadius, MaxLossyScaleComponent(entry.grabObject.transform));
         }
 
-        /// <summary>Converts a world-space length into the local value a field would need so VRChat's own multiplication by the given scale reproduces that world length. Shared by the receiver radius (the largest lossy scale component, since a sphere is uniform) and the endpoint length (the Y component alone, since endpointPosition is a local Y offset).</summary>
+        /// <summary>
+        /// Converts a world-space length into the local value a field would need so VRChat's own multiplication by the
+        /// given scale reproduces that world length. Shared by the receiver radius (the largest lossy scale component,
+        /// since a sphere is uniform) and the endpoint length (the Y component alone, since endpointPosition is a local
+        /// Y offset).
+        /// </summary>
         static float WorldToLocalLength(float worldLength, float scale)
         {
             return scale > 0.0001f ? worldLength / scale : worldLength;

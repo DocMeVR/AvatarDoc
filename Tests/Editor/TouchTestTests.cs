@@ -86,8 +86,6 @@ namespace DocMe.AvatarDoctor.Editor
 
         static bool TestHandSubscribed() => SceneHandlers().Any(h => h.Method.DeclaringType == typeof(TouchTest));
 
-        // ---- the sphere and the maths ------------------------------------------------------------------------
-
         [Test]
         public void TheTestMeasuresTheSphereTheBuildMakes()
         {
@@ -135,8 +133,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(TouchProbe.Proximity(centre, 0.1f, centre + Vector3.up * 0.05f), Is.EqualTo(0.5f).Within(0.0001f), "halfway in");
             Assert.That(TouchProbe.Proximity(centre, 0.1f, centre + Vector3.forward * 0.3f), Is.EqualTo(0f), "outside stays at zero");
         }
-
-        // ---- the three modes --------------------------------------------------------------------------------
 
         [Test]
         public void HoldIsOnOnlyWhileTheHandIsInside()
@@ -238,8 +234,6 @@ namespace DocMe.AvatarDoctor.Editor
                 .ContainsKey(avatar.Body), Is.False, "a Hold trigger still reads a value under half as off");
         }
 
-        // ---- tags and who ------------------------------------------------------------------------------------
-
         [Test]
         public void TheHandCountsAsHandAndFingerUntilSwitched()
         {
@@ -290,8 +284,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Preview(mine), Is.EqualTo(1f), "your own hand");
             Assert.That(Preview(theirs), Is.Null);
         }
-
-        // ---- requirements and the gate -------------------------------------------------------------------------
 
         [Test]
         public void ARequirementToggleAndTheGateFollowThePreview()
@@ -369,8 +361,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Preview(pull), Is.Null);
             Assert.That(Preview(link), Is.Null);
         }
-
-        // ---- every way the test ends -----------------------------------------------------------------------------
 
         [Test]
         public void StopRemovesEveryValueItSetAndKeepsTheRest()
@@ -472,7 +462,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Starts the hand from the header of a real Inspector of the menu, then closes that Inspector, the way selecting something else closes it.</summary>
+        /// <summary>
+        /// Starts the hand from the header of a real Inspector of the menu, then closes that Inspector, the way
+        /// selecting something else closes it.
+        /// </summary>
         void StartInAnInspectorAndCloseIt()
         {
             var inspector = DocsShot.Inspector(menu);
@@ -535,8 +528,6 @@ namespace DocMe.AvatarDoctor.Editor
             TouchTest.CheckViews();
             Assert.That(TouchTest.Running, Is.True, "a click on the avatar's own mesh keeps it too");
         }
-
-        // ---- nothing is written -----------------------------------------------------------------------------------
 
         static List<string> UndoRecords()
         {
@@ -860,8 +851,6 @@ namespace DocMe.AvatarDoctor.Editor
                 body.sharedMaterials = rest;
             }
         }
-
-        // ---- the buttons ------------------------------------------------------------------------------------------
 
         [Test]
         public void ThePanelSaysWhenTheHandPassesATriggerBy()

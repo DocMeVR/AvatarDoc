@@ -53,12 +53,22 @@ namespace DocMe.AvatarDoctor.Editor
         Label syncedCost;
         Label buildsLine;
         AdvancedFold advancedFold;
-        /// <summary>The target sections this panel built: each one's "+ Add effect" name and description keys, its view, and whether it always shows regardless of its row count (the panel's common starting place).</summary>
+        /// <summary>
+        /// The target sections this panel built: each one's "+ Add effect" name and description keys, its view, and
+        /// whether it always shows regardless of its row count (the panel's common starting place).
+        /// </summary>
         readonly List<(string NameKey, string DescKey, TargetListView View, bool AlwaysVisible)> effectSections = new List<(string, string, TargetListView, bool)>();
-        /// <summary>The sections among effectSections that "+ Add effect" offers. All of them, except on a toggle or radial in Simple, which offers Objects, Blend shapes and Properties only; the others stay built, so one that already has rows still shows.</summary>
+        /// <summary>
+        /// The sections among effectSections that "+ Add effect" offers. All of them, except on a toggle or radial in
+        /// Simple, which offers Objects, Blend shapes and Properties only; the others stay built, so one that already
+        /// has rows still shows.
+        /// </summary>
         readonly List<(string NameKey, string DescKey, TargetListView View, bool AlwaysVisible)> offeredSections = new List<(string, string, TargetListView, bool)>();
 
-        /// <summary>What the currently built panel's "+ Add effect" button offers, in order. Public so a test can check the list and add through a section without opening a real menu, the same way MenuTreeView.MoreItems works.</summary>
+        /// <summary>
+        /// What the currently built panel's "+ Add effect" button offers, in order. Public so a test can check the list
+        /// and add through a section without opening a real menu, the same way MenuTreeView.MoreItems works.
+        /// </summary>
         public IReadOnlyList<(string NameKey, string DescKey, TargetListView View)> EffectSections
             => offeredSections.Select(s => (s.NameKey, s.DescKey, s.View)).ToList();
         readonly ContactSceneHandle sceneHandle;
@@ -68,15 +78,24 @@ namespace DocMe.AvatarDoctor.Editor
 
         public TreeRow Row { get; private set; }
         public string BoundPropertyPath { get; private set; }
-        /// <summary>The id of the entry BoundPropertyPath was taken for. Paths this panel handed out while it was built name the entry by the place it had then.</summary>
+        /// <summary>
+        /// The id of the entry BoundPropertyPath was taken for. Paths this panel handed out while it was built name the
+        /// entry by the place it had then.
+        /// </summary>
         string boundEntryId;
         /// <summary>How often the panel was built from scratch. A refresh that only touches derived parts does not count.</summary>
         public int RebuildCount { get; private set; }
         /// <summary>The direct-bound fields of this panel, shared with TouchPanel so its rows commit through the same path as everything else here.</summary>
         internal DirectFields Fields => fields;
-        /// <summary>Whether the Contact panel's "More tags" section is open. Kept here, not on TouchPanel, because a tag check box changes the panel's Shape and rebuilds it, which would otherwise close the section on every click.</summary>
+        /// <summary>
+        /// Whether the Contact panel's "More tags" section is open. Kept here, not on TouchPanel, because a tag check
+        /// box changes the panel's Shape and rebuilds it, which would otherwise close the section on every click.
+        /// </summary>
         internal bool TouchMoreTagsOpen { get; set; }
-        /// <summary>The Scene view handle backing a selected contact trigger row. Public so tests, which live in a separate assembly, can drive its registry directly instead of dispatching real panel or Scene view events.</summary>
+        /// <summary>
+        /// The Scene view handle backing a selected contact trigger row. Public so tests, which live in a separate
+        /// assembly, can drive its registry directly instead of dispatching real panel or Scene view events.
+        /// </summary>
         public ContactSceneHandle SceneHandle => sceneHandle;
         /// <summary>Which condition of the selected trigger the contact and PhysBone settings and the Scene view handle work on.</summary>
         public string SelectedConditionKey => selectedGroup + "." + selectedIndex;
@@ -93,10 +112,16 @@ namespace DocMe.AvatarDoctor.Editor
             Refresh(owner.Plan);
         }
 
-        /// <summary>The condition stored in the entry that the touch settings write to, or null while the trigger still works from its flat source fields and the entry itself is the condition.</summary>
+        /// <summary>
+        /// The condition stored in the entry that the touch settings write to, or null while the trigger still works
+        /// from its flat source fields and the entry itself is the condition.
+        /// </summary>
         public WhenCondition StoredTouchCondition => ConditionAt(Row != null ? Row.Entry : null, selectedGroup, selectedIndex);
 
-        /// <summary>The condition a row's touch settings read: the selected one of a trigger with groups, or a reading of the entry's own flat fields.</summary>
+        /// <summary>
+        /// The condition a row's touch settings read: the selected one of a trigger with groups, or a reading of the
+        /// entry's own flat fields.
+        /// </summary>
         public WhenCondition TouchConditionOf(TreeRow row)
         {
             if (row == null || !row.Mine || row.Entry == null || row.Entry.kind != EntryKind.Trigger) return null;
@@ -113,7 +138,10 @@ namespace DocMe.AvatarDoctor.Editor
             return group.all[index];
         }
 
-        /// <summary>The property the contact and PhysBone fields write through: the selected condition, or the entry itself while the trigger has a single source. Their field names match, so the same relative paths work on both.</summary>
+        /// <summary>
+        /// The property the contact and PhysBone fields write through: the selected condition, or the entry itself
+        /// while the trigger has a single source. Their field names match, so the same relative paths work on both.
+        /// </summary>
         internal SerializedProperty ConditionProperty()
         {
             if (Row == null || Row.Entry == null) return null;
@@ -165,7 +193,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>Rebuilds the panel from scratch even though its shape has not changed, for a change Shape does not track: turning first-use tips back on. Public for HeaderView's "Tips" button.</summary>
+        /// <summary>
+        /// Rebuilds the panel from scratch even though its shape has not changed, for a change Shape does not track:
+        /// turning first-use tips back on. Public for HeaderView's "Tips" button.
+        /// </summary>
         public void ForceRebuild()
         {
             lastKey = null;
@@ -191,10 +222,16 @@ namespace DocMe.AvatarDoctor.Editor
             sceneHandle.Sync(Row);
         }
 
-        /// <summary>Follows the owning view's mode. The mode is part of the panel's shape, so the panel is built again through the path every refresh takes: a rebuild held back by a focused field or an open menu still waits for it.</summary>
+        /// <summary>
+        /// Follows the owning view's mode. The mode is part of the panel's shape, so the panel is built again through
+        /// the path every refresh takes: a rebuild held back by a focused field or an open menu still waits for it.
+        /// </summary>
         internal void ApplyMode() => Refresh(owner.Plan);
 
-        /// <summary>Rewrites the contact anchor's offset and radius fields from the entry, without a rebuild. Used after a Scene view handle drag writes them directly on the component.</summary>
+        /// <summary>
+        /// Rewrites the contact anchor's offset and radius fields from the entry, without a rebuild. Used after a Scene
+        /// view handle drag writes them directly on the component.
+        /// </summary>
         public void RefreshTouchFields() => fields.Reload();
 
         /// <summary>True when the panel already stands for this row and only its derived parts can have moved.</summary>
@@ -203,7 +240,11 @@ namespace DocMe.AvatarDoctor.Editor
             return row != null && row.Key != null && row.Key == lastKey && Shape(row) == lastShape;
         }
 
-        /// <summary>What the panel's layout is made of: the row, the bound entry, merged animator or installed menu asset (by the place it has in its list, which an Undo or a delete in front of it moves) and the choices that decide which fields exist.</summary>
+        /// <summary>
+        /// What the panel's layout is made of: the row, the bound entry, merged animator or installed menu asset (by
+        /// the place it has in its list, which an Undo or a delete in front of it moves) and the choices that decide
+        /// which fields exist.
+        /// </summary>
         string Shape(TreeRow row)
         {
             if (row == null) return null;
@@ -246,7 +287,10 @@ namespace DocMe.AvatarDoctor.Editor
                 + "|" + owner.Simple;
         }
 
-        /// <summary>What the cards of a trigger's "when" are made of: the kind of every condition and the choices inside it that decide which fields its row shows.</summary>
+        /// <summary>
+        /// What the cards of a trigger's "when" are made of: the kind of every condition and the choices inside it that
+        /// decide which fields its row shows.
+        /// </summary>
         static string WhenShape(MenuEntry entry)
         {
             if (!entry.UsesWhenGroups) return "";
@@ -263,7 +307,11 @@ namespace DocMe.AvatarDoctor.Editor
                 + ":" + TouchPanel.IsFloatEvent(condition.physBoneEvent);
         }
 
-        /// <summary>Each preset state's resolved control (its id, kind and current menu path) or "missing", so a rename, a delete, or a kind change made from another AvatarDoc's inspector forces this panel to rebuild instead of showing a stale row.</summary>
+        /// <summary>
+        /// Each preset state's resolved control (its id, kind and current menu path) or "missing", so a rename, a
+        /// delete, or a kind change made from another AvatarDoc's inspector forces this panel to rebuild instead of
+        /// showing a stale row.
+        /// </summary>
         string PresetStatesShape(MenuEntry entry)
         {
             if (entry == null || entry.kind != EntryKind.Preset) return "";
@@ -274,7 +322,11 @@ namespace DocMe.AvatarDoctor.Editor
             }));
         }
 
-        /// <summary>The parts of an existing or foreign row's edit that change what the panel shows: whether it has one, is hidden, is moved and where to, its name and its icon. Keeps the panel's Move to field and Name field current across a second move or rename that does not otherwise change the row's Kind.</summary>
+        /// <summary>
+        /// The parts of an existing or foreign row's edit that change what the panel shows: whether it has one, is
+        /// hidden, is moved and where to, its name and its icon. Keeps the panel's Move to field and Name field current
+        /// across a second move or rename that does not otherwise change the row's Kind.
+        /// </summary>
         static string EditShape(MenuItem item)
         {
             if (item == null) return "";
@@ -289,7 +341,11 @@ namespace DocMe.AvatarDoctor.Editor
         List<AnimationClip> ShapeUsage(MenuEntry entry)
             => entry.blendShapes.SelectMany(t => owner.Plan.Usage.ClipsFor(t.renderer, t.shape)).Distinct().ToList();
 
-        /// <summary>What a property target's row is built from: its name and type (a rename swaps which value control shows), whether its renderer is set, and whether it is a range and, if so, its limits, so switching between two properties of the same type still rebuilds the row when their ranges differ.</summary>
+        /// <summary>
+        /// What a property target's row is built from: its name and type (a rename swaps which value control shows),
+        /// whether its renderer is set, and whether it is a range and, if so, its limits, so switching between two
+        /// properties of the same type still rebuilds the row when their ranges differ.
+        /// </summary>
         static string PropertyShapeToken(MaterialPropertyTarget target)
         {
             var match = PropertyPicker.Choices(target.renderer).FirstOrDefault(c => c.PropertyName == target.property);
@@ -349,13 +405,20 @@ namespace DocMe.AvatarDoctor.Editor
             body.SetEnabled(!owner.Locked);
         }
 
-        /// <summary>The panel stays as it is until the focus leaves, so its target lists stay live and a dragged row would be moved at the place the list was bound to, which holds another entry once an Undo or a removal moved this one.</summary>
+        /// <summary>
+        /// The panel stays as it is until the focus leaves, so its target lists stay live and a dragged row would be
+        /// moved at the place the list was bound to, which holds another entry once an Undo or a removal moved this
+        /// one.
+        /// </summary>
         void HoldLists()
         {
             foreach (var targets in body.Query<TargetListView>().ToList()) targets.Hold();
         }
 
-        /// <summary>Whether a write to this component's entry data is refused. Every setter below writes the entry array directly, so each one asks here rather than leaning on the body's disabled state.</summary>
+        /// <summary>
+        /// Whether a write to this component's entry data is refused. Every setter below writes the entry array
+        /// directly, so each one asks here rather than leaning on the body's disabled state.
+        /// </summary>
         bool Refuses => EntryEditing.Refuses(owner.Menu);
 
         void RebuildContent()
@@ -630,7 +693,10 @@ namespace DocMe.AvatarDoctor.Editor
             RefreshDerived();
         }
 
-        /// <summary>Declares a parameter an installed menu asset drives but nobody provides, with the type its controls imply. Public so the panel's button and a test call the same thing.</summary>
+        /// <summary>
+        /// Declares a parameter an installed menu asset drives but nobody provides, with the type its controls imply.
+        /// Public so the panel's button and a test call the same thing.
+        /// </summary>
         public ParameterDeclaration AddDeclarationForParameter(string parameterName)
         {
             if (Refuses || Row == null || Row.Kind != RowKind.MenuAsset || Row.Asset == null || string.IsNullOrWhiteSpace(parameterName)) return null;
@@ -728,7 +794,10 @@ namespace DocMe.AvatarDoctor.Editor
             RefreshTouchTestNote(row);
         }
 
-        /// <summary>What the Synced switch costs right now, from the same parameter plan the row's binding already carries: never a second calculation of what a Bool or an Int/Float costs.</summary>
+        /// <summary>
+        /// What the Synced switch costs right now, from the same parameter plan the row's binding already carries:
+        /// never a second calculation of what a Bool or an Int/Float costs.
+        /// </summary>
         void RefreshSyncedCost(TreeRow row)
         {
             if (syncedCost == null) return;
@@ -738,14 +807,20 @@ namespace DocMe.AvatarDoctor.Editor
             syncedCost.text = bits == 0 ? L.Text("ad.ui.synced.cost.none") : bits == 1 ? L.Text("ad.ui.synced.cost.bit") : L.Text("ad.ui.synced.cost.bits");
         }
 
-        /// <summary>The "What this builds" line: menu controls, synced bits, FX layers and components, read from the plan the row's own control or trigger already has, not guessed.</summary>
+        /// <summary>
+        /// The "What this builds" line: menu controls, synced bits, FX layers and components, read from the plan the
+        /// row's own control or trigger already has, not guessed.
+        /// </summary>
         void RefreshBuildsLine(TreeRow row)
         {
             if (buildsLine == null) return;
             buildsLine.text = WhatThisBuildsModel.Describe(owner.Plan, row);
         }
 
-        /// <summary>Puts the focus on a field of the currently built panel by its element name, for "Show" to land on a message's known field. Does nothing when the panel does not currently show that field.</summary>
+        /// <summary>
+        /// Puts the focus on a field of the currently built panel by its element name, for "Show" to land on a
+        /// message's known field. Does nothing when the panel does not currently show that field.
+        /// </summary>
         public bool FocusField(string elementName)
         {
             var element = body.Q<VisualElement>(elementName);
@@ -1018,7 +1093,10 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>Shows the note under the test hand's row while the hand would pass this trigger by: the plan builds nothing for it, or the component is on no avatar.</summary>
+        /// <summary>
+        /// Shows the note under the test hand's row while the hand would pass this trigger by: the plan builds nothing
+        /// for it, or the component is on no avatar.
+        /// </summary>
         void RefreshTouchTestNote(TreeRow row)
         {
             if (touchTestNote == null) return;
@@ -1243,10 +1321,16 @@ namespace DocMe.AvatarDoctor.Editor
             owner.Refresh();
         }
 
-        /// <summary>Moves the selected existing or foreign row to path. Null (an empty field) leaves it where it is; an empty string moves it to the avatar root. Returns false, without changing anything, when the move is refused.</summary>
+        /// <summary>
+        /// Moves the selected existing or foreign row to path. Null (an empty field) leaves it where it is; an empty
+        /// string moves it to the avatar root. Returns false, without changing anything, when the move is refused.
+        /// </summary>
         public bool MoveExistingTo(string path) => MoveExistingTo(Row, path);
 
-        /// <summary>Moves one existing or foreign row, the one a Move to field was built for, the same way MoveExistingTo(path) moves the selected one.</summary>
+        /// <summary>
+        /// Moves one existing or foreign row, the one a Move to field was built for, the same way MoveExistingTo(path)
+        /// moves the selected one.
+        /// </summary>
         public bool MoveExistingTo(TreeRow row, string path)
         {
             if (row == null) return false;
@@ -1295,7 +1379,10 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>Saved and Synced, with the bit cost note: moved into the Advanced fold, since the creator sets these once and rarely revisits them. A group member's own row shows the note that its group owns them instead.</summary>
+        /// <summary>
+        /// Saved and Synced with their bit cost, in the Advanced fold because they are set once. A group member shows a
+        /// note that its group owns them.
+        /// </summary>
         VisualElement SavedSyncedRow(TreeRow entryRow, SerializedProperty property)
         {
             var container = new VisualElement();
@@ -1377,18 +1464,18 @@ namespace DocMe.AvatarDoctor.Editor
             body.Add(addRow);
         }
 
-        /// <summary>The effect kinds "+ Add effect" offers on a toggle or a radial in Simple, each only where the panel has that section: a radial has no Objects.</summary>
+        /// <summary>
+        /// The effect kinds "+ Add effect" offers on a toggle or a radial in Simple, each only where the panel has that
+        /// section: a radial has no Objects.
+        /// </summary>
         static readonly string[] SimpleOffers = { "ad.ui.objects", "ad.ui.blendshapes", "ad.ui.targets.properties" };
 
         /// <summary>Whether Simple trims this entry's panel: a toggle, a radial or a submenu. Every other kind shows its whole panel in both modes.</summary>
         bool Trimmed(MenuEntry entry) => owner.Simple && (entry.kind == EntryKind.Toggle || entry.kind == EntryKind.Radial || entry.kind == EntryKind.Submenu);
 
         /// <summary>
-        /// Whether a row is one of AvatarDoc's own items that only Advanced adds: a trigger, an override, a grabbable, a
-        /// merged animator, an installed menu asset, a declared parameter, or one of their group rows. Its panel opens
-        /// with a note that says so. A toggle, a radial, a submenu, a preset (+ Outfit set builds those) and a More page
-        /// are what Simple makes too, and an item of the avatar's own menu or of another tool is not AvatarDoc's to add,
-        /// so none of those gets the note.
+        /// Whether only Advanced can add this row, so its panel opens with a note that says so. What Simple makes too
+        /// (a toggle, a radial, a submenu, a preset, a More page) gets none, nor does an item that is not AvatarDoc's.
         /// </summary>
         static bool IsAdvancedItem(TreeRow row)
         {
@@ -1411,7 +1498,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The button's rectangle is read when the menu opens: choosing an item can first run a panel rebuild a typed edit asked for, which takes the button away before the picker opens.</summary>
+        /// <summary>
+        /// The button's rectangle is read when the menu opens: choosing an item can first run a panel rebuild a typed
+        /// edit asked for, which takes the button away before the picker opens.
+        /// </summary>
         static void OpenAddEffectMenu(List<(string NameKey, string DescKey, TargetListView View, bool AlwaysVisible)> sections, VisualElement anchor)
         {
             var bound = anchor.worldBound;
@@ -1424,7 +1514,10 @@ namespace DocMe.AvatarDoctor.Editor
             AdMenu.Open(bound, anchor, items);
         }
 
-        /// <summary>The same Default, On, Off preview widget, disabled, with a one line reason instead of a different note-only control: for a kind whose preview truly cannot switch between states.</summary>
+        /// <summary>
+        /// The same Default, On, Off preview widget, disabled, with a one line reason instead of a different note-only
+        /// control: for a kind whose preview truly cannot switch between states.
+        /// </summary>
         VisualElement DisabledPreviewRow(string reasonKey)
         {
             var container = new VisualElement();
@@ -1445,7 +1538,11 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>The Advanced fold's own dot: on while it is closed and something it hides is not at its default. Kind aware, since a submenu's fold hides only Platform while a toggle's also hides Parameter, Saved, Synced and Blend time.</summary>
+        /// <summary>
+        /// The Advanced fold's own dot: on while it is closed and something it hides is not at its default. Kind aware,
+        /// since a submenu's fold hides only Platform while a toggle's also hides Parameter, Saved, Synced and Blend
+        /// time.
+        /// </summary>
         void RefreshAdvancedFoldDot(TreeRow row)
         {
             if (advancedFold == null || row?.Entry == null) return;
@@ -1548,7 +1645,10 @@ namespace DocMe.AvatarDoctor.Editor
             return property.serializedObject.FindProperty(path.Substring(0, path.LastIndexOf('.') + 1) + name);
         }
 
-        /// <summary>Puts the entry a control was built for into a group, in one Undo step: the group's name, and the component the group belongs to, null for the entry's own.</summary>
+        /// <summary>
+        /// Puts the entry a control was built for into a group, in one Undo step: the group's name, and the component
+        /// the group belongs to, null for the entry's own.
+        /// </summary>
         void SetEntryGroup(string entryId, string name, AvatarDoc component)
         {
             if (Refuses) return;
@@ -1569,7 +1669,10 @@ namespace DocMe.AvatarDoctor.Editor
             groupOwnerNote.EnableInClassList("ad-hidden", !linked);
         }
 
-        /// <summary>One field of the entry with this id, where the component's list holds it now. Null when the entry is gone: a control built for it must not write to whichever entry took its place.</summary>
+        /// <summary>
+        /// One field of the entry with this id, where the component's list holds it now. Null when the entry is gone: a
+        /// control built for it must not write to whichever entry took its place.
+        /// </summary>
         SerializedProperty EntryField(string entryId, string relative)
         {
             owner.SerializedObject.Update();
@@ -1594,7 +1697,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.ApplyAndRefresh();
         }
 
-        /// <summary>Writes a new name to the entry a name field was built for. A name an automatic parameter is made from, or one a group reads, changes the plan; a plain label does not.</summary>
+        /// <summary>
+        /// Writes a new name to the entry a name field was built for. A name an automatic parameter is made from, or
+        /// one a group reads, changes the plan; a plain label does not.
+        /// </summary>
         void Rename(string entryId, string richName)
         {
             if (Refuses) return;
@@ -1909,7 +2015,10 @@ namespace DocMe.AvatarDoctor.Editor
             Note(L.Text("ad.ui.trigger.value_note"));
         }
 
-        /// <summary>Only while: visible outside the fold when a gate is actually set (it is then something the creator needs to see), tucked into the Advanced fold, like everything else there, while it is not used.</summary>
+        /// <summary>
+        /// Only while: visible outside the fold when a gate is actually set (it is then something the creator needs to
+        /// see), tucked into the Advanced fold, like everything else there, while it is not used.
+        /// </summary>
         void AddGateRow(TreeRow row, SerializedProperty property)
         {
             var gateRow = GateRow(row, property);
@@ -1942,7 +2051,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Adds a condition to one group of the selected trigger, moving its single source into the first group when that is what it still has.</summary>
+        /// <summary>
+        /// Adds a condition to one group of the selected trigger, moving its single source into the first group when
+        /// that is what it still has.
+        /// </summary>
         public void AddCondition(int groupIndex)
         {
             if (Refuses || Row == null || Row.Entry == null) return;
@@ -1994,7 +2106,10 @@ namespace DocMe.AvatarDoctor.Editor
             AfterStructureChange();
         }
 
-        /// <summary>Writes the toggle one condition reads. The property is the one the panel was built with, which names its entry by the place it had then.</summary>
+        /// <summary>
+        /// Writes the toggle one condition reads. The property is the one the panel was built with, which names its
+        /// entry by the place it had then.
+        /// </summary>
         public void SetConditionToggle(SerializedProperty conditionProperty, string toggleId)
         {
             if (Refuses || conditionProperty == null) return;
@@ -2030,7 +2145,10 @@ namespace DocMe.AvatarDoctor.Editor
                 if (ReferenceEquals(stored, condition)) { selectedGroup = groupIndex; selectedIndex = index; return; }
         }
 
-        /// <summary>Redraws everything after a condition was added, removed or changed kind: the entry list itself moved, so the plan and the tree follow.</summary>
+        /// <summary>
+        /// Redraws everything after a condition was added, removed or changed kind: the entry list itself moved, so the
+        /// plan and the tree follow.
+        /// </summary>
         void AfterStructureChange()
         {
             owner.SerializedObject.Update();
@@ -2039,7 +2157,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.Refresh();
         }
 
-        /// <summary>"Only while": the trigger's menu switch. First choice is always (no gate); the state follows only when a gate is picked. On a blend shape trigger or a Fade contact it is one more requirement.</summary>
+        /// <summary>
+        /// "Only while": the trigger's menu switch. First choice is always (no gate); the state follows only when a
+        /// gate is picked. On a blend shape trigger or a Fade contact it is one more requirement.
+        /// </summary>
         VisualElement GateRow(TreeRow row, SerializedProperty property)
         {
             var entry = row.Entry;
@@ -2115,7 +2236,10 @@ namespace DocMe.AvatarDoctor.Editor
             AfterStructureChange();
         }
 
-        /// <summary>An old trigger switched to Contact has contactRadius 0 (Unity skips field initialisers for data an undo or a prefab override deserialises): write the spec's defaults once, in the same Undo step as the source switch.</summary>
+        /// <summary>
+        /// An old trigger switched to Contact has contactRadius 0 (Unity skips field initialisers for data an undo or a
+        /// prefab override deserialises): write the spec's defaults once, in the same Undo step as the source switch.
+        /// </summary>
         static void ApplyContactDefaults(SerializedProperty entryProperty)
         {
             var radiusProperty = entryProperty.FindPropertyRelative(nameof(MenuEntry.contactRadius));
@@ -2133,7 +2257,10 @@ namespace DocMe.AvatarDoctor.Editor
             entryProperty.FindPropertyRelative(nameof(MenuEntry.contactAllowOthers)).boolValue = true;
         }
 
-        /// <summary>The same fix for a PhysBone trigger: a threshold left at 0 becomes 0.5 once a float event is in play, whether that happens on the source switch or on picking the event afterwards.</summary>
+        /// <summary>
+        /// The same fix for a PhysBone trigger: a threshold left at 0 becomes 0.5 once a float event is in play,
+        /// whether that happens on the source switch or on picking the event afterwards.
+        /// </summary>
         static void ApplyPhysBoneThresholdDefault(SerializedProperty entryProperty, PhysBoneEvent evt)
         {
             if (!TouchPanel.IsFloatEvent(evt)) return;
@@ -2170,7 +2297,11 @@ namespace DocMe.AvatarDoctor.Editor
             WriteContactTag(ConditionProperty()?.propertyPath, tag, on);
         }
 
-        /// <summary>The same for the condition at conditionPath: the one a tag control was built for, which need not belong to the row selected now, and which sits at another place in the component's list once an Undo or a removal moved its entry.</summary>
+        /// <summary>
+        /// The same for the condition at conditionPath: the one a tag control was built for, which need not belong to
+        /// the row selected now, and which sits at another place in the component's list once an Undo or a removal
+        /// moved its entry.
+        /// </summary>
         internal void ToggleContactTag(string conditionPath, string tag, bool on) => WriteContactTag(Rebased(conditionPath), tag, on);
 
         /// <summary>A path this panel handed out while it was built, moved to where its entry sits now. Null when the entry is gone.</summary>
@@ -2203,7 +2334,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.ApplyAndRefresh();
         }
 
-        /// <summary>Writes the contact's "closer than" fraction, 0 being an ordinary touch. live is for the slider, which writes once per pointer move and must not rebuild the panel under it.</summary>
+        /// <summary>
+        /// Writes the contact's "closer than" fraction, 0 being an ordinary touch. live is for the slider, which writes
+        /// once per pointer move and must not rebuild the panel under it.
+        /// </summary>
         public void SetContactProximity(float value, bool live)
         {
             if (Refuses || Row == null || Row.Entry == null) return;
@@ -2281,7 +2415,10 @@ namespace DocMe.AvatarDoctor.Editor
             owner.ApplyAndRefresh();
         }
 
-        /// <summary>Drops the focus a picker button or dropdown took on click, so the refresh that follows a pick is not held back by the focus guard. Internal so TouchPanel's own click handlers can call it too.</summary>
+        /// <summary>
+        /// Drops the focus a picker button or dropdown took on click, so the refresh that follows a pick is not held
+        /// back by the focus guard. Internal so TouchPanel's own click handlers can call it too.
+        /// </summary>
         internal void ReleaseFocus()
         {
             var focused = panel?.focusController?.focusedElement as VisualElement;

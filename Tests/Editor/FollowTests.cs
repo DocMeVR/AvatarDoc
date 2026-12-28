@@ -178,7 +178,10 @@ namespace DocMe.AvatarDoctor.Editor
             AssertVector3(snapSource.ParentRotationOffset, Vector3.zero);
         }
 
-        /// <summary>A Euler angle round trip can be off by a hair past the plain Vector3 float epsilon, so offset comparisons use a small tolerance instead of exact equality.</summary>
+        /// <summary>
+        /// A Euler angle round trip can be off by a hair past the plain Vector3 float epsilon, so offset comparisons
+        /// use a small tolerance instead of exact equality.
+        /// </summary>
         static void AssertVector3(Vector3 actual, Vector3 expected, string message = null)
         {
             Assert.That(actual.x, Is.EqualTo(expected.x).Within(0.001f), message);
@@ -292,12 +295,7 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Layer(fx, "AD: Follow Glasses").stateMachine.defaultState.name, Is.EqualTo("Rest"));
         }
 
-        /// <summary>
-        /// Repurposed from testing per-entry clip writes (finding 1 moved those into FollowLayerBuilder's own
-        /// layer, so that scenario belongs to TwoFollowsOfOneObjectNeverBlendTogether and LaterClaimWinsWhileBothAreMet
-        /// now): this still tests something real and distinct, the default-state side of "later wins", between two
-        /// toggles that are each on by default rather than two conditions met at once.
-        /// </summary>
+        /// <summary>Two toggles that are both on by default: the later one wins at the start too.</summary>
         [Test]
         public void LaterEntryWinsWhileBothAreOn()
         {
@@ -390,7 +388,11 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(followPlan.ClaimCount(avatar.Glasses), Is.GreaterThan(0).And.LessThanOrEqualTo(FollowPlan.MaxClaims));
         }
 
-        /// <summary>FollowBuilder adds one source per follow ROW, not per entry, so the count the model checks against the limit has to count rows too, or one entry with two rows on the same object slips the count past what the builder actually builds.</summary>
+        /// <summary>
+        /// FollowBuilder adds one source per follow ROW, not per entry, so the count the model checks against the limit
+        /// has to count rows too, or one entry with two rows on the same object slips the count past what the builder
+        /// actually builds.
+        /// </summary>
         [Test]
         public void TwoRowsOfOneEntryCountTowardTheLimit()
         {
@@ -454,7 +456,12 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(avatar.Glasses.GetComponents<VRCParentConstraint>().Length, Is.EqualTo(1));
         }
 
-        /// <summary>A blend shape linked trigger rewrites clips from a continuous source value; it has no on/off state a follow layer can ride on. ValidateFollows lets it through (it is a trigger, which does have an on/off state in general), so FollowBuilder gives it a source, and only FollowLayerBuilder discovers it cannot be driven. That has to be said, not silently dropped.</summary>
+        /// <summary>
+        /// A blend shape linked trigger rewrites clips from a continuous source value; it has no on/off state a follow
+        /// layer can ride on. ValidateFollows lets it through (it is a trigger, which does have an on/off state in
+        /// general), so FollowBuilder gives it a source, and only FollowLayerBuilder discovers it cannot be driven.
+        /// That has to be said, not silently dropped.
+        /// </summary>
         [Test]
         public void AFollowOnABlendShapeLinkedTriggerIsReported()
         {
@@ -602,7 +609,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(state.FollowRotation, Is.EqualTo(avatar.Hat.transform.rotation));
         }
 
-        /// <summary>The child renderer fix has to have a test with a renderer that is NOT the followed object itself, or a return to the old "only the object's own renderer moves" code regresses silently.</summary>
+        /// <summary>
+        /// The child renderer fix has to have a test with a renderer that is NOT the followed object itself, or a
+        /// return to the old "only the object's own renderer moves" code regresses silently.
+        /// </summary>
         [Test]
         public void PreviewMovesChildRenderersToo()
         {

@@ -24,7 +24,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         public static void Clear(string key) => stored.Remove(key);
 
-        /// <summary>Drops every component's remembered tags. Tests call this so one run's fixtures never leak into the next; production code never calls it.</summary>
+        /// <summary>
+        /// Drops every component's remembered tags. Tests call this so one run's fixtures never leak into the next;
+        /// production code never calls it.
+        /// </summary>
         public static void ClearAll() => stored.Clear();
     }
 }

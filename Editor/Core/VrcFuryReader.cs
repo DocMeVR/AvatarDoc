@@ -22,7 +22,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         public static bool IsVrcFury(Component c) => c != null && c.GetType().FullName == "VF.Model.VRCFury";
 
-        /// <summary>VRCFury components found per avatar root. Walking every component of an avatar is the expensive part of reading them, and three call sites want the same list.</summary>
+        /// <summary>
+        /// VRCFury components found per avatar root. Walking every component of an avatar is the expensive part of
+        /// reading them, and three call sites want the same list.
+        /// </summary>
         static readonly Dictionary<Transform, List<Component>> componentCache = new Dictionary<Transform, List<Component>>();
 
         public static IEnumerable<Component> Components(Transform avatarRoot)
@@ -34,7 +37,10 @@ namespace DocMe.AvatarDoctor.Editor
             return found;
         }
 
-        /// <summary>Forgets what was read for this avatar, or for every avatar when root is null. Called wherever the plan cache drops a plan, so the two never disagree.</summary>
+        /// <summary>
+        /// Forgets what was read for this avatar, or for every avatar when root is null. Called wherever the plan cache
+        /// drops a plan, so the two never disagree.
+        /// </summary>
         public static void ClearCache(Transform avatarRoot = null)
         {
             if (avatarRoot == null) componentCache.Clear();
@@ -44,7 +50,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The managed reference field that holds the one feature a VRCFury component carries, or null.</summary>
         public static SerializedProperty Content(SerializedObject so) => so.FindProperty("content");
 
-        /// <summary>True when the managed reference held by content is the given VRCFury feature type, matched by the suffix of its full type name (the format is "&lt;assembly&gt; &lt;full type name&gt;").</summary>
+        /// <summary>
+        /// True when the managed reference held by content is the given VRCFury feature type, matched by the suffix of
+        /// its full type name (the format is "&lt;assembly&gt; &lt;full type name&gt;").
+        /// </summary>
         public static bool IsFeature(SerializedProperty content, string typeName)
         {
             if (content == null || string.IsNullOrEmpty(content.managedReferenceFullTypename)) return false;
@@ -175,7 +184,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Whether a Full Controller's global list keeps a name, matched the way VRCFury matches it: the last plain match keeps it, any "!" match takes it back.</summary>
+        /// <summary>
+        /// Whether a Full Controller's global list keeps a name, matched the way VRCFury matches it: the last plain
+        /// match keeps it, any "!" match takes it back.
+        /// </summary>
         static bool KeptGlobal(string name, List<string> globals)
         {
             bool kept = false;

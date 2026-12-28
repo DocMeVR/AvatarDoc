@@ -7,10 +7,16 @@ namespace DocMe.AvatarDoctor
 {
     public enum InstallMode { AppendItems = 0, AsSubmenu = 1 }
 
-    /// <summary>Which platforms a component builds on. The parameters are planned on both either way; only the menu controls and the layers are left out.</summary>
+    /// <summary>
+    /// Which platforms a component builds on. The parameters are planned on both either way; only the menu controls and
+    /// the layers are left out.
+    /// </summary>
     public enum PlatformChoice { Both = 0, PCOnly = 1, MobileOnly = 2 }
 
-    /// <summary>One FX layer an import removed, and the id of the hiding menu edit it added for the layer's old control, so a restore can undo both together.</summary>
+    /// <summary>
+    /// One FX layer an import removed, and the id of the hiding menu edit it added for the layer's old control, so a
+    /// restore can undo both together.
+    /// </summary>
     [Serializable]
     public class RemovedLayer
     {
@@ -26,7 +32,10 @@ namespace DocMe.AvatarDoctor
         public bool trackingChosen;
         /// <summary>The Bool parameter that is on while face tracking is on. Empty: None.</summary>
         public string trackingParameter = "";
-        /// <summary>Where each shape of the faces rests while no gesture is held, as it was when the faces were made, so a scene left posed is never taken for it.</summary>
+        /// <summary>
+        /// Where each shape of the faces rests while no gesture is held, as it was when the faces were made, so a scene
+        /// left posed is never taken for it.
+        /// </summary>
         public List<GestureRestWeight> rest = new List<GestureRestWeight>();
     }
 
@@ -59,7 +68,10 @@ namespace DocMe.AvatarDoctor
         public string parameterPrefix = "AD";
         /// <summary>The platform default for every entry that does not set its own.</summary>
         public PlatformChoice platform = PlatformChoice.Both;
-        /// <summary>Set by a prefab's maker to keep buyers from editing the menu or the entries by accident. Install path, install mode, parameter prefix and platform stay editable.</summary>
+        /// <summary>
+        /// Set by a prefab's maker to keep buyers from editing the menu or the entries by accident. Install path,
+        /// install mode, parameter prefix and platform stay editable.
+        /// </summary>
         public bool locked;
         public string lockNote = "";
         public List<MenuEntry> entries = new List<MenuEntry>();
@@ -75,7 +87,10 @@ namespace DocMe.AvatarDoctor
 #endif
         /// <summary>Parameters this component declares itself, for merged animators and installed menu assets that no entry gives a parameter.</summary>
         public List<ParameterDeclaration> parameters = new List<ParameterDeclaration>();
-        /// <summary>Objects of this avatar a copy to another avatar never looks for by their place, such as one a world drop holds: the copy window has the creator pick the object to use on the other avatar.</summary>
+        /// <summary>
+        /// Objects of this avatar a copy to another avatar never looks for by their place, such as one a world drop
+        /// holds: the copy window has the creator pick the object to use on the other avatar.
+        /// </summary>
         public List<GameObject> pickByHand = new List<GameObject>();
         public GestureFaceSettings gestureFaces = new GestureFaceSettings();
 
@@ -114,7 +129,10 @@ namespace DocMe.AvatarDoctor
             return kept.Length > 0 ? kept : "AD_" + Guid.NewGuid().ToString("N").Substring(0, 4);
         }
 
-        /// <summary>An object's name with only its ASCII letters, digits and underscores kept, the first NamePrefixLength of them. Empty when none are.</summary>
+        /// <summary>
+        /// An object's name with only its ASCII letters, digits and underscores kept, the first NamePrefixLength of
+        /// them. Empty when none are.
+        /// </summary>
         public static string NamePrefix(string objectName)
         {
             var kept = new System.Text.StringBuilder();
@@ -126,7 +144,10 @@ namespace DocMe.AvatarDoctor
             return kept.ToString();
         }
 
-        /// <summary>Whether the component still has a prefix PrefixFor gives on its object: AD, its object's name as kept, or AD_ and four characters for a name nothing is kept of.</summary>
+        /// <summary>
+        /// Whether the component still has a prefix PrefixFor gives on its object: AD, its object's name as kept, or
+        /// AD_ and four characters for a name nothing is kept of.
+        /// </summary>
         public bool HasStartingPrefix
         {
             get

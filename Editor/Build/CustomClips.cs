@@ -8,7 +8,12 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Gathers an entry's custom animation clips into rewritten curve bindings, ready to merge with the generated values.</summary>
     public static class CustomClips
     {
-        /// <summary>Every binding of the entry's clips with its path rewritten for pathRoot. A float binding carries curve; an object reference binding carries keys. Proxy clips are refused (ad.warn.animation_proxy) and skipped; a target with no clip, or a pathRoot outside the avatar, is skipped without a message (the model already reports both as ad.warn.target_missing / ad.warn.target_outside_avatar).</summary>
+        /// <summary>
+        /// Every binding of the entry's clips with its path rewritten for pathRoot. A float binding carries curve; an
+        /// object reference binding carries keys. Proxy clips are refused (ad.warn.animation_proxy) and skipped; a
+        /// target with no clip, or a pathRoot outside the avatar, is skipped without a message (the model already
+        /// reports both as ad.warn.target_missing / ad.warn.target_outside_avatar).
+        /// </summary>
         public static List<(EditorCurveBinding binding, AnimationCurve curve, ObjectReferenceKeyframe[] keys)> Collect(MenuEntry entry, Transform avatarRoot, List<ModelMessage> messages)
         {
             var result = new List<(EditorCurveBinding, AnimationCurve, ObjectReferenceKeyframe[])>();
@@ -39,7 +44,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>The names of the blend shapes of mesh that the entry's clips animate, their paths rewritten for pathRoot exactly as Collect does. Reads the bindings only, never a curve.</summary>
+        /// <summary>
+        /// The names of the blend shapes of mesh that the entry's clips animate, their paths rewritten for pathRoot
+        /// exactly as Collect does. Reads the bindings only, never a curve.
+        /// </summary>
         public static HashSet<string> ShapesMovedOn(MenuEntry entry, Transform avatarRoot, SkinnedMeshRenderer mesh)
         {
             var result = new HashSet<string>();

@@ -14,7 +14,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>What a copy does with the AvatarDoc component the object it goes on already has.</summary>
     public enum CopyWhere { Replace = 0, AddAnother = 1 }
 
-    /// <summary>What an empty field would mean for an object the copy did not find: nothing worse than a row skipped with a message, a path root that silently becomes the avatar's root, or an error that stops the build.</summary>
+    /// <summary>
+    /// What an empty field would mean for an object the copy did not find: nothing worse than a row skipped with a
+    /// message, a path root that silently becomes the avatar's root, or an error that stops the build.
+    /// </summary>
     public enum CopyNeed { None = 0, PathRoot = 1, Required = 2 }
 
     /// <summary>The object of the other avatar the creator chose for one object of the source avatar. Null picked means the field is left empty.</summary>
@@ -39,14 +42,20 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The component Replace overwrites, when the object holds several.</summary>
         public AvatarDoc replace;
         public List<CopyPick> picks = new List<CopyPick>();
-        /// <summary>The component the last Copy wrote, which a second press overwrites, and the choice from before that Copy: an undo that takes an added copy away puts the choice back.</summary>
+        /// <summary>
+        /// The component the last Copy wrote, which a second press overwrites, and the choice from before that Copy: an
+        /// undo that takes an added copy away puts the choice back.
+        /// </summary>
         public AvatarDoc made;
         public bool hasMade;
         public CopyWhere whereBefore;
         public bool whereChosenBefore;
     }
 
-    /// <summary>One object of the source avatar the component refers to, with every part of it the component uses (the object itself, its components), and what the copy refers to in its place.</summary>
+    /// <summary>
+    /// One object of the source avatar the component refers to, with every part of it the component uses (the object
+    /// itself, its components), and what the copy refers to in its place.
+    /// </summary>
     public sealed class CopyReference
     {
         public GameObject Source;
@@ -58,14 +67,20 @@ namespace DocMe.AvatarDoctor.Editor
         public GameObject Found;
         /// <summary>Marked Pick by hand when copying: never matched by its place.</summary>
         public bool ByHand;
-        /// <summary>Listed in the window with a field to pick it: marked by hand, not at its place on the other avatar, or there without a component the copy needs.</summary>
+        /// <summary>
+        /// Listed in the window with a field to pick it: marked by hand, not at its place on the other avatar, or there
+        /// without a component the copy needs.
+        /// </summary>
         public bool Listed;
         /// <summary>What the field starts with: the object at the same place, else the one object of that name on the other avatar.</summary>
         public Object Suggestion;
         public bool SuggestedByPlace;
         public bool HasPick;
         public Object Picked;
-        /// <summary>Set when same-named objects side by side made the place ambiguous: the place of that step and how many of that name each avatar has there.</summary>
+        /// <summary>
+        /// Set when same-named objects side by side made the place ambiguous: the place of that step and how many of
+        /// that name each avatar has there.
+        /// </summary>
         public string AmbiguousAt;
         public int SourceCount;
         public int TargetCount;
@@ -85,7 +100,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The parts the object at the same place does not have: all of them when there is none.</summary>
         public IEnumerable<Object> MissingParts => Found == null ? Parts : Parts.Where(p => MenuCopy.Same(p, Found.transform) == null);
 
-        /// <summary>What the copy writes for one part: the part on the object found at its place, or, for a listed object, the part on the object in its field.</summary>
+        /// <summary>
+        /// What the copy writes for one part: the part on the object found at its place, or, for a listed object, the
+        /// part on the object in its field.
+        /// </summary>
         public Object ResultFor(Object part)
         {
             if (!Listed) return Found != null ? MenuCopy.Same(part, Found.transform) : null;
@@ -148,12 +166,10 @@ namespace DocMe.AvatarDoctor.Editor
     }
 
     /// <summary>
-    /// Copies one AvatarDoc component from one version of an avatar to another. Every reference to an object of the
-    /// source avatar, found by walking the component's serialized data, is found again on the other avatar by its place
-    /// under the root: the same names from the root down, among same-named objects side by side the same position, and
-    /// on that object the component of the same type at the same position. An object marked Pick by hand when copying,
-    /// and one not found there, is listed for the creator to pick instead. Assets and objects outside the source avatar
-    /// stay as they are, and the copy never refers to an object of the source avatar.
+    /// Copies an AvatarDoc component from one version of an avatar to another. Each reference to an object of the
+    /// source avatar is found again by its path under the root, its position among objects of the same name, and its
+    /// component type. What is marked Pick by hand or not found is listed for the creator to pick. Assets and objects
+    /// outside the source avatar stay as they are.
     /// </summary>
     public static class MenuCopy
     {
@@ -278,8 +294,6 @@ namespace DocMe.AvatarDoctor.Editor
             draft.hasMade = false;
         }
 
-        // ---- the plan --------------------------------------------------------------------------------------------
-
         /// <summary>Reads what the copy would do. Null when the component, its avatar or the other avatar is gone.</summary>
         public static CopyPlan Plan(CopyDraft draft)
         {
@@ -332,7 +346,10 @@ namespace DocMe.AvatarDoctor.Editor
             return plan;
         }
 
-        /// <summary>Whether a component of the other avatar other than except already holds one of the ids of the source's entries, menu edits, merged animators or menu assets.</summary>
+        /// <summary>
+        /// Whether a component of the other avatar other than except already holds one of the ids of the source's
+        /// entries, menu edits, merged animators or menu assets.
+        /// </summary>
         static bool IdsClash(AvatarDoc source, Transform targetRoot, AvatarDoc except)
         {
             var own = new HashSet<string>(OwnIds(source).Where(id => !string.IsNullOrEmpty(id)));
@@ -347,7 +364,10 @@ namespace DocMe.AvatarDoctor.Editor
                 .Concat(component.animators.Where(m => m != null).Select(m => m.id))
                 .Concat(component.menuAssets.Where(m => m != null).Select(m => m.id));
 
-        /// <summary>Every object reference of the component's own data to an object under the source avatar, with its property path. Unity's own fields and the Pick by hand list are left out.</summary>
+        /// <summary>
+        /// Every object reference of the component's own data to an object under the source avatar, with its property
+        /// path. Unity's own fields and the Pick by hand list are left out.
+        /// </summary>
         static IEnumerable<(Object value, string path)> SceneReferences(SerializedObject serialized, Transform sourceRoot)
         {
             foreach (var property in ObjectFields(serialized))
@@ -361,7 +381,11 @@ namespace DocMe.AvatarDoctor.Editor
         static bool Enters(SerializedProperty property)
             => property.propertyType == SerializedPropertyType.Generic || property.propertyType == SerializedPropertyType.ManagedReference;
 
-        /// <summary>Walks an object's own data, every class, list and managed reference of it, and hands out each object reference field. A field added to the data later is walked the same way. Unity's own m_ fields and the Pick by hand list are left out.</summary>
+        /// <summary>
+        /// Walks an object's own data, every class, list and managed reference of it, and hands out each object
+        /// reference field. A field added to the data later is walked the same way. Unity's own m_ fields and the Pick
+        /// by hand list are left out.
+        /// </summary>
         public static IEnumerable<SerializedProperty> ObjectFields(SerializedObject serialized)
         {
             var property = serialized.GetIterator();
@@ -394,7 +418,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static GameObject GameObjectOf(Object value) => value is GameObject go ? go : value is Component component ? component.gameObject : null;
 
-        /// <summary>Who uses the reference at a property path: the entry's name, a merged animator's or a menu asset's, or the object the component is on.</summary>
+        /// <summary>
+        /// Who uses the reference at a property path: the entry's name, a merged animator's or a menu asset's, or the
+        /// object the component is on.
+        /// </summary>
         static string UseOf(AvatarDoc component, string path)
         {
             var entry = EntryPath.Match(path);
@@ -483,7 +510,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The object on target that stands where value stands on its own: the GameObject, or on it the component of value's own type at the same position among that type's components.</summary>
+        /// <summary>
+        /// The object on target that stands where value stands on its own: the GameObject, or on it the component of
+        /// value's own type at the same position among that type's components.
+        /// </summary>
         internal static Object Same(Object value, Transform target)
         {
             if (target == null) return null;
@@ -550,14 +580,15 @@ namespace DocMe.AvatarDoctor.Editor
             return list;
         }
 
-        /// <summary>What the copy refers to in place of value: value itself for an asset or an object outside the source avatar; otherwise what its reference resolves the part to, which is never an object of the source avatar.</summary>
+        /// <summary>
+        /// What the copy refers to in place of value: value itself for an asset or an object outside the source avatar;
+        /// otherwise what its reference resolves the part to, which is never an object of the source avatar.
+        /// </summary>
         static Object Map(Object value, Transform sourceRoot, Dictionary<GameObject, CopyReference> byObject)
         {
             if (!UnderAvatar(value, sourceRoot)) return value;
             return byObject.TryGetValue(GameObjectOf(value), out var reference) ? reference.ResultFor(value) : null;
         }
-
-        // ---- the checks ------------------------------------------------------------------------------------------
 
         static void AddChecks(CopyPlan plan, Dictionary<GameObject, CopyReference> byObject)
         {
@@ -600,15 +631,11 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- the copy --------------------------------------------------------------------------------------------
-
         /// <summary>
-        /// Copies the component in one Undo step: Replace overwrites what the component there holds and keeps the
-        /// component itself; Add another adds a component. CopyPlan.RenewsIds says when the copy gets new ids, every
-        /// reference to them inside the copy rewritten. The copy's Pick by hand list holds the objects picked for the
-        /// marked ones. Refused while an object the copy cannot go without has nothing picked, and for Replace on a
-        /// locked component other than the copy this window just made. The source and the selection are left as they
-        /// are. Returns the component that holds the copy, or null with status saying why.
+        /// Copies the component in one Undo step: Replace overwrites what the one there holds, Add another adds one.
+        /// CopyPlan.RenewsIds says when the copy gets new ids. Refused while an object the copy needs has nothing
+        /// picked, and for Replace on a locked component this window did not make. Returns the component with the copy,
+        /// or null with the reason in status.
         /// </summary>
         public static AvatarDoc Apply(CopyDraft draft, out string status)
         {
@@ -727,9 +754,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- pick by hand when copying ---------------------------------------------------------------------------
-
-        /// <summary>Marks an object Pick by hand when copying, or takes the mark off, in one Undo step. Refused on a locked component. False when nothing was written.</summary>
+        /// <summary>
+        /// Marks an object Pick by hand when copying, or takes the mark off, in one Undo step. Refused on a locked
+        /// component. False when nothing was written.
+        /// </summary>
         public static bool SetByHand(AvatarDoc menu, GameObject target, bool mark)
         {
             if (EntryEditing.Refuses(menu) || target == null) return false;
@@ -741,7 +769,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>Takes the list's row at index off, whatever it holds, in one Undo step: a row whose object was deleted holds nothing. Refused on a locked component.</summary>
+        /// <summary>
+        /// Takes the list's row at index off, whatever it holds, in one Undo step: a row whose object was deleted holds
+        /// nothing. Refused on a locked component.
+        /// </summary>
         public static bool RemoveByHandAt(AvatarDoc menu, int index)
         {
             if (EntryEditing.Refuses(menu) || index < 0 || index >= menu.pickByHand.Count) return false;

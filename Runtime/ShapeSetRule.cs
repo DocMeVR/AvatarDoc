@@ -7,22 +7,29 @@ namespace DocMe.AvatarDoctor
     public enum ShapeSetValue { Zero = 0, Default = 1 }
 
     /// <summary>
-    /// A mesh a toggle or a trigger holds the rest of while it is on: every shape of the mesh the entry does not name
-    /// is held at 0 or at its default (its weight in the scene at upload), in the same layer the entry's pinned rows
-    /// use; while it is off, nothing of the rule touches the mesh. The shapes the avatar descriptor blinks with are left
-    /// free unless holdBlink is on, and the ones it speaks with unless holdVisemes is on. At upload only the held shapes
-    /// something else moves are written; the others already stay where the rule would hold them.
+    /// Holds the rest of a mesh while a toggle or trigger is on: every shape the entry does not name stays at 0 or at
+    /// its default. The shapes the avatar blinks and speaks with are left free unless holdBlink or holdVisemes is on.
+    /// At upload only the shapes something else moves are written.
     /// </summary>
     [Serializable]
     public sealed class ShapeSetRule : ISerializationCallbackReceiver
     {
         public SkinnedMeshRenderer mesh;
-        /// <summary>The rule's on and off switch. The name is from the first version of the rule, which could only hold at 0; read it through <see cref="On"/>.</summary>
+        /// <summary>
+        /// The rule's on and off switch. The name is from the first version of the rule, which could only hold at 0;
+        /// read it through <see cref="On"/>.
+        /// </summary>
         public bool zeroOthers = true;
         public ShapeSetValue value = ShapeSetValue.Zero;
-        /// <summary>Whether the descriptor's eyelid shapes on this mesh are held too, which pauses VRChat's blinking while the rule holds. Off by default.</summary>
+        /// <summary>
+        /// Whether the descriptor's eyelid shapes on this mesh are held too, which pauses VRChat's blinking while the
+        /// rule holds. Off by default.
+        /// </summary>
         public bool holdBlink;
-        /// <summary>Whether the descriptor's viseme and jaw flap shapes on this mesh are held too, which pauses lip sync while the rule holds. Off by default.</summary>
+        /// <summary>
+        /// Whether the descriptor's viseme and jaw flap shapes on this mesh are held too, which pauses lip sync while
+        /// the rule holds. Off by default.
+        /// </summary>
         public bool holdVisemes;
 
         /// <summary>

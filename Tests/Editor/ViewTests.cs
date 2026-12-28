@@ -928,25 +928,16 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// MeasureIndent's own math (self-healing, plausibility-gated) is exercised directly against synthetic
-        /// resolvedStyle-shaped inputs rather than a real bound row: a real Editor panel never actually lays out
-        /// inside this suite's synchronous test methods (confirmed empirically: even a plain probe element's own
-        /// resolvedStyle, and the panel's own root size, stay NaN with no frame ever pumped between test steps),
-        /// the same limitation other tests here already work around for the equivalent
-        /// pointer-tracking and layout-reading code. Plausible itself is private, so this drives it the same way
-        /// the earlier UsesProperty guard test did: a local copy of the same rule, over the same kind of inputs
-        /// MeasureIndent gates on.
+        /// MeasureIndent's arithmetic on made-up sizes, because a row is never laid out inside a synchronous test.
+        /// Plausible is private, so the rule is repeated here.
         /// </summary>
         [Test]
         public void ImplausibleMeasurementsDoNotReplaceAGoodCachedValue()
         {
             bool Plausible(float value) => value >= 0f && value < 300f;
 
-            // What MeasureIndent itself is guarded against: a pooled row's stale layout (far too large or negative,
-            // the shapes an unrelated previous binding or a mid-layout read could leave behind) must never replace
-            // a value that already looks like a real row's own indent or content-left; a value that does look
-            // real, from any row's layout, must always be accepted, so a wrong early sample or a skin change can
-            // still self-heal instead of sticking for the rest of the session.
+            // A row that is reused or not laid out yet gives sizes far too large, negative or NaN. Those must not replace
+            // a good value, and every size a real row can have must.
             Assert.That(Plausible(15f), Is.True, "a real indent step must be accepted");
             Assert.That(Plausible(18f), Is.True, "a real content-left must be accepted");
             Assert.That(Plausible(0f), Is.True, "a depth-0 row flush with the tree's own edge is a real reading, not implausible");
@@ -1152,13 +1143,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The single resolver behind both the drag label and the real drop (MenuTreeView.ResolveDropTarget) has to
-        /// agree with itself for every kind of row the tree can show as a drop target: an own submenu holds the
-        /// dropped row inside it, an own toggle or trigger lands it beside itself (its own parent, which for a
-        /// trigger and for a toggle physically nested under an existing avatar submenu is the root), and anything
-        /// this tree has no menu position to put a row beside at all (a synthetic group row, an existing submenu or a
-        /// foreign submenu) refuses the whole drop, exactly what the label already said it would do. A More page is
-        /// the rest of the menu it hangs under, so a drop on one lands in that menu.
+        /// The drag label and the drop ask the same resolver, for every kind of row: a submenu takes the row in, a
+        /// toggle or trigger lands it beside itself, a group row or another tool's submenu refuses it, and a More page
+        /// stands for the menu it continues.
         /// </summary>
         [Test]
         public void TheLabelAndTheDropAgreeForEveryRowKind()
@@ -1914,7 +1901,7 @@ namespace DocMe.AvatarDoctor.Editor
 
             Assert.That(view.Detail.Q<Slider>("ad-preview-slider"), Is.Not.Null);
             // Setting Slider.value on an unattached element does not dispatch RegisterValueChangedCallback in this
-            // Unity version, so the method the slider calls is driven directly, as the brief's fallback allows.
+            // Unity version, so the test calls the method behind the slider.
             view.Detail.PreviewValue(0.75f);
 
             Assert.That(PreviewState.TryGet(radial.id, out var value) && Mathf.Approximately(value, 0.75f), Is.True);
@@ -3015,7 +3002,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(view.Tree.ExpandedKeys, Does.Contain(inner.id), "adding under the selection keeps the path open");
         }
 
-        /// <summary>Modelled on FirstUseTipTests.TipsNeverTouchTheRealEditorPrefs. A view a test builds must read and write folds and tree expansion through its own in-memory store, never the real, machine-global EditorPrefs.</summary>
+        /// <summary>
+        /// Modelled on FirstUseTipTests.TipsNeverTouchTheRealEditorPrefs. A view a test builds must read and write
+        /// folds and tree expansion through its own in-memory store, never the real, machine-global EditorPrefs.
+        /// </summary>
         [Test]
         public void FoldsAndExpansionNeverTouchTheRealEditorPrefs()
         {
@@ -3887,7 +3877,12 @@ namespace DocMe.AvatarDoctor.Editor
             return window;
         }
 
-        /// <summary>The index of the first candidate matching a predicate. The default test avatar's own "RootToggle" and "OldToggle" share one parameter, so they always show up as a couple of unsupported animator layer candidates alongside whatever a test adds; tests find their own candidate by a predicate rather than assuming a position or a total count.</summary>
+        /// <summary>
+        /// The index of the first candidate matching a predicate. The default test avatar's own "RootToggle" and
+        /// "OldToggle" share one parameter, so they always show up as a couple of unsupported animator layer candidates
+        /// alongside whatever a test adds; tests find their own candidate by a predicate rather than assuming a
+        /// position or a total count.
+        /// </summary>
         static int IndexOf(ImportWindow window, System.Func<ImportCandidate, bool> predicate)
         {
             for (int i = 0; i < window.Candidates.Count; i++)
@@ -5208,15 +5203,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Guards AvatarDoctor.uss against a Unity upgrade silently renaming one of the Unity Editor's own USS
-        /// classes the stylesheet relies on. Checked once against Unity 2022.3's own
-        /// UIElements types, both by instantiating each control and reading its actual class list, and by
-        /// reflecting over the *UssClassName constants Unity's own C# uses to add those classes. TreeView and
-        /// ListView share their row and selection classes on BaseVerticalCollectionView (an internal-ish base
-        /// type not directly nameable here); an unattached view never lays out or virtualises a row to query
-        /// against a live instance either way, so those two are checked by walking the constant fields instead.
-        /// The move to the Unity theme left sliders and toggles fully native, so their
-        /// classes are no longer asserted here; only the classes the stylesheet still targets are checked.
+        /// Fails when a Unity update renames one of the editor's USS classes the stylesheet uses. TreeView and ListView
+        /// take theirs from a shared base type and make no rows in a test, so those are read from Unity's constants.
         /// </summary>
         [Test]
         public void StylesheetTargetsRealUnityClasses()
@@ -5246,9 +5234,7 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Guards the move to the Unity theme: the user rejected the Console restyle's opaque
-        /// near-black fills, grey primary text and purple "other tools" colour. Reads the real stylesheet text so a
-        /// later edit cannot silently bring either back.
+        /// The panel follows Unity's own theme: no dark ground of its own, and no purple for other tools' rows.
         /// </summary>
         [Test]
         public void StylesheetHasNoOpaqueGroundOrPurple()
@@ -5272,25 +5258,16 @@ namespace DocMe.AvatarDoctor.Editor
                 Assert.That(rule, Does.Not.Contain("background-color"), "the root never paints its own ground: " + rule.Substring(0, System.Math.Min(40, rule.Length)));
         }
 
-        /// <summary>
-        /// Guards against a USS property this Unity version's UIElements does not recognise: the editor accepts the
-        /// file at edit time but logs "Unknown style property" (and "Unexpected property id Unknown") the moment a
-        /// pane using it draws, which is how -unity-image-tint-color on the tree row's foldout arrow went unnoticed
-        /// until the user saw it in the console. The real property is -unity-background-image-tint-color, the
-        /// spelling com.unity.shadergraph's own SGBlackboard.uss uses in this same Unity install. The other two
-        /// entries are the same mistake shape, a property name reached for by analogy with a real one that this
-        /// version does not have, not an attempt at exhaustive USS linting.
-        /// </summary>
-        /// <summary>
-        /// Matches a property name followed by its colon, not a bare substring: -unity-text-outline is itself a
-        /// prefix of the two real properties -unity-text-outline-width and -unity-text-outline-color, so a bare
-        /// Contains would fail the day either one is used correctly.
-        /// </summary>
+        /// <summary>Matches the name with its colon: -unity-text-outline is also how two real properties begin.</summary>
         static bool UsesProperty(string text, string property)
         {
             return System.Text.RegularExpressions.Regex.IsMatch(text, System.Text.RegularExpressions.Regex.Escape(property) + @"\s*:");
         }
 
+        /// <summary>
+        /// Unity accepts an unknown USS property in the file and complains only when a pane that uses it draws. These
+        /// three look right and do not exist.
+        /// </summary>
         [Test]
         public void StylesheetHasNoUnsupportedProperties()
         {
@@ -5302,9 +5279,9 @@ namespace DocMe.AvatarDoctor.Editor
 
             var unsupported = new[]
             {
-                "-unity-image-tint-color", // the actual bug; the real property is -unity-background-image-tint-color
-                "-unity-image-scale-mode", // same wrong-prefix mistake; the real property is -unity-background-scale-mode
-                "-unity-text-outline", // no such shorthand exists; the real properties are -unity-text-outline-width and -unity-text-outline-color
+                "-unity-image-tint-color", // the real one is -unity-background-image-tint-color
+                "-unity-image-scale-mode", // the real one is -unity-background-scale-mode
+                "-unity-text-outline", // only -unity-text-outline-width and -unity-text-outline-color exist
             };
             foreach (var property in unsupported)
                 Assert.That(UsesProperty(text, property), Is.False, property + " is not a real USS property in this Unity version");
@@ -5319,12 +5296,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// One spacing scale everywhere, 0, 2, 4, 6 or 8 px, so nothing in the panels reads as
-        /// randomly nudged. Parses every margin and padding declaration in the real stylesheet and fails on a
-        /// pixel value outside that scale, "auto" and a percentage are always allowed (neither is a fixed nudge),
-        /// and one declaration is explicitly exempt: .ad-note-indent's "margin-left: 112px" is not spacing at all,
-        /// it lines a note up under the 112 px label column every row already uses, using margin only because
-        /// indenting plain text has no other property to reach for.
+        /// One spacing scale everywhere: 0, 2, 4, 6 or 8 px. auto and percentages are fine. .ad-note-indent is exempt,
+        /// because its 112 px line a note up with the label column.
         /// </summary>
         [Test]
         public void SpacingUsesTheScale()
@@ -5559,7 +5532,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The value of a `public/private static readonly string ...UssClassName` field, found by walking up the type's own base classes (Unity keeps most of these on a shared base type, not the leaf control).</summary>
+        /// <summary>
+        /// The value of a `public/private static readonly string ...UssClassName` field, found by walking up the type's
+        /// own base classes (Unity keeps most of these on a shared base type, not the leaf control).
+        /// </summary>
         static string ClassConstant(System.Type type, string fieldName)
         {
             for (var t = type; t != null && t != typeof(object); t = t.BaseType)

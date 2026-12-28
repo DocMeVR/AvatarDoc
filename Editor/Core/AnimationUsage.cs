@@ -9,14 +9,20 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Which clips in the descriptor's controllers animate which blend shape. Read from assets only, so it cannot see animators other tools merge at build time.</summary>
+    /// <summary>
+    /// Which clips in the descriptor's controllers animate which blend shape. Read from assets only, so it cannot see
+    /// animators other tools merge at build time.
+    /// </summary>
     public sealed class AnimationUsage
     {
         static readonly Dictionary<int, AnimationUsage> memo = new Dictionary<int, AnimationUsage>();
         static readonly IReadOnlyList<AnimationClip> none = new AnimationClip[0];
 
         readonly Dictionary<(string path, string shape), List<AnimationClip>> clips = new Dictionary<(string, string), List<AnimationClip>>();
-        /// <summary>The same index for the clips that play only in a controller other than FX: an animated animator parameter in them never reaches an FX layer.</summary>
+        /// <summary>
+        /// The same index for the clips that play only in a controller other than FX: an animated animator parameter in
+        /// them never reaches an FX layer.
+        /// </summary>
         readonly Dictionary<(string path, string shape), List<AnimationClip>> outsideFx = new Dictionary<(string, string), List<AnimationClip>>();
         readonly Transform avatarRoot;
         readonly string controllerKey;
@@ -43,7 +49,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Every clip of the avatar's own FX controller that turns an object on or off with a constant curve, the way the build finds the clips that switch an outfit piece.</summary>
+        /// <summary>
+        /// Every clip of the avatar's own FX controller that turns an object on or off with a constant curve, the way
+        /// the build finds the clips that switch an outfit piece.
+        /// </summary>
         public IReadOnlyList<FxSwitch> FxSwitches => fxSwitches;
 
         /// <summary>How many layers the avatar's own FX controller has. The build adds AvatarDoc's layers after them.</summary>
@@ -105,7 +114,10 @@ namespace DocMe.AvatarDoctor.Editor
             return usage;
         }
 
-        /// <summary>Every clip of a controller that turns an object on or off with a constant curve, with the clip's layer by its place in that controller.</summary>
+        /// <summary>
+        /// Every clip of a controller that turns an object on or off with a constant curve, with the clip's layer by
+        /// its place in that controller.
+        /// </summary>
         public static List<FxSwitch> SwitchesIn(AnimatorController controller)
         {
             var found = new List<FxSwitch>();
@@ -143,7 +155,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         public IReadOnlyList<AnimationClip> ClipsFor(SkinnedMeshRenderer renderer, string shape) => Lookup(clips, renderer, shape);
 
-        /// <summary>The clips that move this shape and play only in a controller other than FX (Base, Additive, Gesture, Action, or a special layer), where a blend shape trigger cannot follow it.</summary>
+        /// <summary>
+        /// The clips that move this shape and play only in a controller other than FX (Base, Additive, Gesture, Action,
+        /// or a special layer), where a blend shape trigger cannot follow it.
+        /// </summary>
         public IReadOnlyList<AnimationClip> ClipsOutsideFx(SkinnedMeshRenderer renderer, string shape) => Lookup(outsideFx, renderer, shape);
 
         IReadOnlyList<AnimationClip> Lookup(Dictionary<(string path, string shape), List<AnimationClip>> index, SkinnedMeshRenderer renderer, string shape)
@@ -153,7 +168,10 @@ namespace DocMe.AvatarDoctor.Editor
             return index.TryGetValue((path, shape), out var list) ? list : none;
         }
 
-        /// <summary>The descriptor's own playable layer controllers. None while the layers are not customized: VRChat animates the avatar with its defaults then.</summary>
+        /// <summary>
+        /// The descriptor's own playable layer controllers. None while the layers are not customized: VRChat animates
+        /// the avatar with its defaults then.
+        /// </summary>
         static IEnumerable<RuntimeAnimatorController> Controllers(VRCAvatarDescriptor descriptor) => Layers(descriptor).Select(l => l.controller);
 
         static IEnumerable<(RuntimeAnimatorController controller, VRCAvatarDescriptor.AnimLayerType type)> Layers(VRCAvatarDescriptor descriptor)

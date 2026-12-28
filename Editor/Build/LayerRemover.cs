@@ -8,7 +8,10 @@ using VRC.SDKBase;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Removes FX layers an import marked for removal, and the ones a removal plan leaves out, from the virtual FX controller. The FX controller asset is never touched.</summary>
+    /// <summary>
+    /// Removes FX layers an import marked for removal, and the ones a removal plan leaves out, from the virtual FX
+    /// controller. The FX controller asset is never touched.
+    /// </summary>
     public static class LayerRemover
     {
         public static void Run(AnimatorServicesContext asc, IReadOnlyList<AvatarDoc> components, List<ModelMessage> messages, RemovalPlan removal = null)
@@ -123,7 +126,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static bool HasFxLayerControl(VirtualAnimatorController controller) => FxLayerControls(controller).Any();
 
-        /// <summary>Every VRCAnimatorLayerControl in this controller that fades an FX layer: on its state machines, its states, and a synced layer's own state behaviours.</summary>
+        /// <summary>
+        /// Every VRCAnimatorLayerControl in this controller that fades an FX layer: on its state machines, its states,
+        /// and a synced layer's own state behaviours.
+        /// </summary>
         internal static IEnumerable<VRCAnimatorLayerControl> FxLayerControls(VirtualAnimatorController controller)
         {
             foreach (var layer in controller.Layers)

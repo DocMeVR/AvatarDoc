@@ -6,13 +6,10 @@ using System.Text;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// A gettext .po language file. msgid is a stable key, msgstr the text in the file's language, "#. en:" the English
-    /// a translation was made from, "#. was:" the English before it changed, "#, fuzzy" an outdated translation and
-    /// "#~" an entry English no longer has. A copy of the DocMe Shader UI's PoFile; keep it in step with the Shader UI's
-    /// copy. This copy differs: it keeps the line of every entry and the comments above the header, says its problems in
-    /// full sentences, keeps a key written twice in Entries so a check can name both lines (Find and Text answer with
-    /// the first), and refuses a text with a double quote or a backslash that is not part of an escape, as gettext does,
-    /// or with any escape but \\, \", \n, \t and \r.
+    /// A gettext .po language file. msgid is a stable key and msgstr the text. "#. en:" holds the English a translation
+    /// was made from, "#. was:" the English before it changed, "#, fuzzy" marks an outdated translation and "#~" an
+    /// entry English no longer has. Keeps line numbers and doubled keys for the checks, and refuses a text with an
+    /// escape gettext does not know. Other DocMe tools have a copy of this file, so carry a fix over to them.
     /// </summary>
     public sealed class PoFile
     {

@@ -151,7 +151,11 @@ namespace DocMe.AvatarDoctor.Editor
             return entry;
         }
 
-        /// <summary>Adds one blend shape row on face for the first primary name it carries, checked without case, else the first fallback name once primary has none. The row is added with no shape (the panel's own "pick a shape" state) when neither list matches.</summary>
+        /// <summary>
+        /// Adds one blend shape row on face for the first primary name it carries, checked without case, else the first
+        /// fallback name once primary has none. The row is added with no shape (the panel's own "pick a shape" state)
+        /// when neither list matches.
+        /// </summary>
         static void AddGuessedShape(MenuEntry entry, SkinnedMeshRenderer face, string[] primary, string[] fallback = null)
         {
             if (face == null) return;
@@ -159,7 +163,10 @@ namespace DocMe.AvatarDoctor.Editor
             entry.blendShapes.Add(new BlendShapeTarget { renderer = face, shape = shape ?? "" });
         }
 
-        /// <summary>The first candidate that names a shape on mesh, compared without case, in the candidates' own order. Null when none of them exist there.</summary>
+        /// <summary>
+        /// The first candidate that names a shape on mesh, compared without case, in the candidates' own order. Null
+        /// when none of them exist there.
+        /// </summary>
         static string FindShape(SkinnedMeshRenderer mesh, IEnumerable<string> candidates)
         {
             if (mesh == null || mesh.sharedMesh == null) return null;
@@ -173,7 +180,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>The mesh a start's guessed shape lands on: the descriptor's own viseme mesh, else its eyelid mesh, else the skinned mesh with the most blend shapes under the avatar. Null when the avatar has no skinned mesh at all.</summary>
+        /// <summary>
+        /// The mesh a start's guessed shape lands on: the descriptor's own viseme mesh, else its eyelid mesh, else the
+        /// skinned mesh with the most blend shapes under the avatar. Null when the avatar has no skinned mesh at all.
+        /// </summary>
         static SkinnedMeshRenderer FaceMesh(VRCAvatarDescriptor descriptor, Transform root)
         {
             if (descriptor != null && descriptor.VisemeSkinnedMesh != null) return descriptor.VisemeSkinnedMesh;
@@ -199,7 +209,10 @@ namespace DocMe.AvatarDoctor.Editor
             return candidate;
         }
 
-        /// <summary>The avatar's own humanoid Animator, or null when it has none or is not set to Humanoid. The one place every bone lookup here asks, so a rig without one always reads as having no Head bone either.</summary>
+        /// <summary>
+        /// The avatar's own humanoid Animator, or null when it has none or is not set to Humanoid. The one place every
+        /// bone lookup here asks, so a rig without one always reads as having no Head bone either.
+        /// </summary>
         static Animator HumanAnimator(Transform root)
         {
             if (root == null) return null;

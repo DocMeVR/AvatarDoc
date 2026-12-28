@@ -17,10 +17,16 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>True when the avatar declares this in VRCExpressionParameters. False means the name only exists in an animator.</summary>
         public bool IsExpressionParameter;
         public bool Saved;
-        /// <summary>Other players see it: through the avatar's declaration, or, for a name that is not declared, because another tool reports it to NDMF as synced.</summary>
+        /// <summary>
+        /// Other players see it: through the avatar's declaration, or, for a name that is not declared, because another
+        /// tool reports it to NDMF as synced.
+        /// </summary>
         public bool Synced;
         public float Default;
-        /// <summary>Another tool's component on the avatar reports this name to NDMF, so something besides AvatarDoc uses it. VRChat's own components do not count (ParametersWriter.ReportedByAnotherTool).</summary>
+        /// <summary>
+        /// Another tool's component on the avatar reports this name to NDMF, so something besides AvatarDoc uses it.
+        /// VRChat's own components do not count (ParametersWriter.ReportedByAnotherTool).
+        /// </summary>
         public bool UsedByAnotherTool;
     }
 
@@ -37,9 +43,15 @@ namespace DocMe.AvatarDoctor.Editor
         public bool IsAnimatorOnly;
         /// <summary>A component declared this name itself, so no entry of ours reads it and nothing generated writes it.</summary>
         public bool Declared;
-        /// <summary>The component this parameter belongs to when its controls do not say: the one whose declaration planned it, or the one an exclusive group belongs to.</summary>
+        /// <summary>
+        /// The component this parameter belongs to when its controls do not say: the one whose declaration planned it,
+        /// or the one an exclusive group belongs to.
+        /// </summary>
         public AvatarDoc Component;
-        /// <summary>A declaration of a name the avatar already has as an animator parameter, in its own FX controller or from another tool, so something of the avatar's own reads it at that type.</summary>
+        /// <summary>
+        /// A declaration of a name the avatar already has as an animator parameter, in its own FX controller or from
+        /// another tool, so something of the avatar's own reads it at that type.
+        /// </summary>
         public bool InAvatarsFx;
         /// <summary>The exclusive group's name, for the texts that show it. Null on every parameter that is not a group's.</summary>
         public string GroupName;
@@ -182,12 +194,9 @@ namespace DocMe.AvatarDoctor.Editor
                         }
                         else if (declared.Synced)
                         {
-                            // Another tool syncs it, but may declare it only after Modular Avatar has cleared every
-                            // menu parameter nothing declares yet (Skin Touch declares in Optimizing). So AvatarDoc
-                            // declares it with the entry's settings, in the tool's type; a tool that declares it
-                            // later finds it declared, and Modular Avatar merges its own declaration into it. It
-                            // stays synced whatever the entry says: the tool needs it synced (Skin Touch leaves its
-                            // toggle out when the declaration it finds is local only).
+                            // Another tool syncs this parameter but may declare it too late: Modular Avatar clears menu
+                            // parameters nothing has declared yet, and Skin Touch declares in Optimizing. So AvatarDoc
+                            // declares it, in the tool's type, and always synced, because the tool needs it synced.
                             sharedWithAnotherTool.Add(name);
                             parameter.Synced = true;
                         }
@@ -313,11 +322,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Automatic names two components would both make: two copies of one prefab, an older prefab on AD beside
-        /// the avatar's own AD, two groups of one name and prefix. The build still tells them apart, with a number
-        /// in build order, but then adding, removing or moving a component can hand a saved value to another
-        /// toggle, so each pair of components hears of it once, before upload. Args: the component a fix changes
-        /// (MenuModel.TheOneToChange), the other one, the names.
+        /// Automatic names two components would both make. The build tells them apart with a number in build order, but
+        /// adding or moving a component can then hand a saved value to another toggle, so each pair is reported once.
+        /// Args: the component a fix changes (MenuModel.TheOneToChange), the other one, the names.
         /// </summary>
         static void ReportClashingNames(MenuTree tree, ParameterPlan plan, List<(string name, AvatarDoc component)> automatic)
         {

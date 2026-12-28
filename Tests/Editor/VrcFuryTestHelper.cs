@@ -82,7 +82,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>Builds a VRCFury state action by reflection (its type is looked up by name so this project never references it) and appends it to the toggle's state.actions.</summary>
+        /// <summary>
+        /// Builds a VRCFury state action by reflection (its type is looked up by name so this project never references
+        /// it) and appends it to the toggle's state.actions.
+        /// </summary>
         public static void AddAction(Component c, string actionTypeName, Action<object> configure)
         {
             var actionType = Type.GetType(actionTypeName + ", VRCFury");

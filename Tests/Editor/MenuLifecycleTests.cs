@@ -11,9 +11,8 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The menu that went away by itself, the way the creator meets it: the view in a shown window, a field focused
-    /// for real, a real right click on a row the tree itself made, and the focus moving the way Unity moves it. Also
-    /// the Summary panel a refresh used to close.
+    /// An open menu and the Summary panel stay open through a refresh. The view is in a shown window, with real focus
+    /// and a real right click on a row the tree made, because that is where a menu closes by itself.
     /// </summary>
     public class MenuLifecycleTests
     {
@@ -135,7 +134,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         string Closes() => logged.Count == 0 ? "no close was logged" : "closes logged: " + string.Join(" | ", logged);
 
-        /// <summary>The row element the tree's own virtualization made and bound for an entry. A MakeRow element never leaves the panel, so only one of these can show a menu losing its row.</summary>
+        /// <summary>
+        /// The row element the tree's own virtualization made and bound for an entry. A MakeRow element never leaves
+        /// the panel, so only one of these can show a menu losing its row.
+        /// </summary>
         static VisualElement RealisedRow(AvatarDoctorView view, string entryId)
         {
             LayoutProbe.Validate(view);

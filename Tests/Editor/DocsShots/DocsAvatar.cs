@@ -125,7 +125,10 @@ namespace DocMe.AvatarDoctor.Editor
             Descriptor.VisemeBlendShapes = visemes;
         }
 
-        /// <summary>The TestAvatar's own expressions menu with the names an avatar would have: an Emotes submenu with a Wave toggle, and a Sit toggle.</summary>
+        /// <summary>
+        /// The TestAvatar's own expressions menu with the names an avatar would have: an Emotes submenu with a Wave
+        /// toggle, and a Sit toggle.
+        /// </summary>
         void RenameExistingMenu()
         {
             Test.ExpressionParameters.parameters = new[]

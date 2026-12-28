@@ -10,19 +10,10 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Builds one FX layer per followed object, the sole writer of that object's constraint source weights. An
-    /// entry's own layer (a toggle's, a group's or a trigger's) never touches them: each of those only knows its
-    /// own claim, so two of them writing the same constraint from two layers would leave the object hanging
-    /// between two places whenever both are met. This layer owns every weight instead: a Rest state (the rest
-    /// source at 1, every claim at 0) and one state per claiming entry (its own source at 1, every other source,
-    /// rest included, at 0), its blend seconds as the transition duration both ways.
-    /// "The later entry wins while several are met" cannot rest on AnyState list order alone: once a claim state
-    /// is entered, its own transition there is a self transition and is dropped, so an earlier claim elsewhere in
-    /// the list would still be takeable and the layer would slide back to it, then back to the later one, forever
-    /// (with zero blend time, every single frame). Instead there is no AnyState here at all: Rest transitions to
-    /// every claim, later claim checked first; each claim state transitions only to LATER claims (their own Enter,
-    /// checked in order) and only after those, back to Rest on its own Leave. A transition to an earlier claim
-    /// never exists, so the layer can never slide backward into one that is still met.
+    /// Builds one FX layer per followed object, the only one that writes its constraint's source weights: a Rest state
+    /// and one state per entry that claims the object. The later entry wins while several are met. Any State
+    /// transitions cannot promise that, because the layer would slide back to an earlier claim and forth again, so a
+    /// claim only ever goes to later claims or back to Rest.
     /// </summary>
     public static class FollowLayerBuilder
     {
@@ -47,7 +38,11 @@ namespace DocMe.AvatarDoctor.Editor
             public IReadOnlyList<ImmutableList<AnimatorCondition>> Leave;
             public float Blend;
             public bool OnByDefault;
-            /// <summary>Set for a grabbable's own claim. Two grab claims of the SAME entry never hand the object to each other while it is held (see the transition loop below); every other pair still follows the general "later entry wins" rule.</summary>
+            /// <summary>
+            /// Set for a grabbable's own claim. Two grab claims of the SAME entry never hand the object to each other
+            /// while it is held (see the transition loop below); every other pair still follows the general "later
+            /// entry wins" rule.
+            /// </summary>
             public bool IsGrabClaim;
         }
 
@@ -87,14 +82,9 @@ namespace DocMe.AvatarDoctor.Editor
                     restTransitions.Add(AnimatorBuilder.Transition(claims[i].State, enter, claims[i].Blend));
             rest.Transitions = ImmutableList.CreateRange(restTransitions);
 
-            // Each claim: a transition to every claim after it in the list (their own Enter, earliest of the
-            // later ones checked first) so a later claim being met always wins even mid-hold, then its own Leave
-            // transitions back to Rest. Nothing here ever transitions to an EARLIER claim.
-            // The one exception: two grab claims of the SAME grabbable never hand the object to each other this
-            // way. The hand that grabbed it keeps it until release, or bringing a free hand near an already held
-            // prop would steal it into that hand the instant its own contact condition is met. Both hands
-            // starting to meet their conditions at once from Rest still resolves deterministically: the later
-            // claim is still checked first there.
+            // Each claim leads to every later claim, the nearest one checked first, and on its Leave back to Rest. Two
+            // hands on one grabbable are the exception: the hand that holds it keeps it, or a free hand coming near
+            // would steal it.
             for (int i = 0; i < claims.Count; i++)
             {
                 var transitions = new List<VirtualStateTransition>();
@@ -118,7 +108,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The AvatarDoc component that owns this entry, for a message naming it; null if the entry is not found among either list, which does not happen in practice.</summary>
+        /// <summary>
+        /// The AvatarDoc component that owns this entry, for a message naming it; null if the entry is not found among
+        /// either list, which does not happen in practice.
+        /// </summary>
         static AvatarDoc ComponentOf(MenuTree tree, MenuEntry entry)
         {
             var control = tree.Controls.FirstOrDefault(c => c.Entry == entry);
@@ -127,12 +120,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The enter/leave conditions, blend seconds, default-on flag and state name of one claim: a grabbable's
-        /// own claim (its PhysBone held AND its hand's contact near, ANDed the same way a trigger's condition
-        /// group is), a toggle (its own binding), or a condition trigger (its own plan). False when none of these
-        /// resolve: a toggle excluded after the follow plan ran, a trigger this platform never built, or a blend
-        /// shape linked trigger, which rewrites clips from a continuous source value and has no on/off state to
-        /// follow with.
+        /// The conditions, blend seconds, default and state name of one claim: a grabbable's, a toggle's or a condition
+        /// trigger's. False when there is no on and off state to follow with, such as a blend shape trigger or an entry
+        /// this build left out.
         /// </summary>
         static bool Resolve(VirtualAnimatorController fx, MenuTree tree, ParameterPlan plan, Dictionary<MenuEntry, TriggerPlan> triggerByEntry, FollowClaim claim,
             out IReadOnlyList<ImmutableList<AnimatorCondition>> enter, out IReadOnlyList<ImmutableList<AnimatorCondition>> leave, out float blend, out bool onByDefault, out string stateName)
@@ -154,12 +144,9 @@ namespace DocMe.AvatarDoctor.Editor
                     TriggerPlanner.BuildCondition(claim.Grab.GrabbedParameter, PlannedType.Bool, ParameterCondition.IsTrue, 0f),
                     TriggerPlanner.BuildCondition(claim.Grab.HandParameter, PlannedType.Bool, ParameterCondition.IsTrue, 0f),
                 };
-                // With its own menu toggle, the entry's own parameter is ANDed in too: a disabled PhysBone simply
-                // stops updating its own "held" parameter, it does not force it false, so without this a claim
-                // already held would stay held (the contact rides along in the hand) until the wearer grabbed
-                // and released once more. ANDing the toggle here means Leave's own De Morgan expansion always
-                // carries one transition on the toggle alone, so turning it off drops the claim whatever the
-                // disabled bone still reports.
+                // With a menu toggle of its own, the entry's parameter is asked for too. A disabled PhysBone stops
+                // updating its held parameter without clearing it, so a held object would otherwise stay in the hand
+                // after the toggle went off.
                 var control = tree.Controls.FirstOrDefault(c => c.Entry == entry);
                 if (control != null && plan.Bindings.TryGetValue(control, out var toggleBinding))
                     group.Add(TriggerPlanner.BuildCondition(toggleBinding.Parameter.Name, toggleBinding.Parameter.Type, ParameterCondition.Equals, toggleBinding.Value));
@@ -199,7 +186,10 @@ namespace DocMe.AvatarDoctor.Editor
             return content.ToClip(asc, layerName + " " + stateName);
         }
 
-        /// <summary>Writes the same default straight onto the clone's real constraint, so a Write-Defaults-off avatar (and the Unity editor, before any animator plays a frame) already shows a claim that starts on.</summary>
+        /// <summary>
+        /// Writes the same default straight onto the clone's real constraint, so a Write-Defaults-off avatar (and the
+        /// Unity editor, before any animator plays a frame) already shows a claim that starts on.
+        /// </summary>
         static void BakeDefault(FollowConstraint info, int winningIndex)
         {
             var content = new ClipContent();

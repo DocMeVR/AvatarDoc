@@ -19,7 +19,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// </summary>
     public static class MergeAnimatorImport
     {
-        /// <summary>True when this menu item's effects come from a Merge Animator, so this importer owns it rather than the reactive component importer.</summary>
+        /// <summary>
+        /// True when this menu item's effects come from a Merge Animator, so this importer owns it rather than the
+        /// reactive component importer.
+        /// </summary>
         public static bool Claims(ModularAvatarMenuItem item) => MergeFor(item) != null;
 
         /// <summary>
@@ -45,7 +48,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>The submenu items this Merge Animator installs: they hold no parameter of their own, so they are found by the hierarchy rather than by what they drive.</summary>
+        /// <summary>
+        /// The submenu items this Merge Animator installs: they hold no parameter of their own, so they are found by
+        /// the hierarchy rather than by what they drive.
+        /// </summary>
         static IEnumerable<ModularAvatarMenuItem> SubmenuItemsOf(ModularAvatarMergeAnimator merge)
         {
             foreach (var item in merge.GetComponentsInChildren<ModularAvatarMenuItem>(true))
@@ -122,7 +128,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Every Modular Avatar menu item of the avatar that names each parameter, which is the set its build reads saved, synced and the default from when nothing declares it.</summary>
+        /// <summary>
+        /// Every Modular Avatar menu item of the avatar that names each parameter, which is the set its build reads
+        /// saved, synced and the default from when nothing declares it.
+        /// </summary>
         static Dictionary<string, List<ModularAvatarMenuItem>> ItemsByParameter(Transform avatarRoot)
         {
             var result = new Dictionary<string, List<ModularAvatarMenuItem>>();
@@ -270,7 +279,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static bool IsRadial(VRCExpressionsMenu.Control control) => control.type == VRCExpressionsMenu.Control.ControlType.RadialPuppet;
 
-        /// <summary>The two shapes PrefabTakeover.Scan takes a finished menu over from: an installer with no Menu Item that appends one, or a Menu Item whose submenu comes from one.</summary>
+        /// <summary>
+        /// The two shapes PrefabTakeover.Scan takes a finished menu over from: an installer with no Menu Item that
+        /// appends one, or a Menu Item whose submenu comes from one.
+        /// </summary>
         static bool ClaimedByTakeover(ModularAvatarMenuInstaller installer)
         {
             var item = installer.GetComponent<ModularAvatarMenuItem>();
@@ -479,7 +491,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Reads the parameter declarations that govern this Merge Animator: the component beside it first, then the ones above it up to the avatar root. The nearest declaration wins, as it does in Modular Avatar's own build.</summary>
+        /// <summary>
+        /// Reads the parameter declarations that govern this Merge Animator: the component beside it first, then the
+        /// ones above it up to the avatar root. The nearest declaration wins, as it does in Modular Avatar's own build.
+        /// </summary>
         static void ReadParameters(Transform avatarRoot, ModularAvatarMergeAnimator merge,
             Dictionary<string, ParameterConfig> configs, List<ParameterConfig> prefixes)
         {
@@ -540,7 +555,10 @@ namespace DocMe.AvatarDoctor.Editor
             return target != null ? target.transform : merge.transform;
         }
 
-        /// <summary>Turns a clip path of the merged controller into a path from the avatar root, the way the Merge Animator's path mode would at build time.</summary>
+        /// <summary>
+        /// Turns a clip path of the merged controller into a path from the avatar root, the way the Merge Animator's
+        /// path mode would at build time.
+        /// </summary>
         static Func<string, string> PathResolver(Transform avatarRoot, ModularAvatarMergeAnimator merge)
         {
             if (merge.pathMode != MergeAnimatorPathMode.Relative) return p => p;

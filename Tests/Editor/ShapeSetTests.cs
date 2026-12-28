@@ -480,9 +480,9 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(ShapeSetModel.HeldShapes(face, effective[0], null).Count, Is.EqualTo(2));
         }
 
-        /// <summary>A rule now costs only the shapes something else moves, so even a large one no longer warns.</summary>
+        /// <summary>A rule costs only the shapes something else moves, so a large one is fine.</summary>
         [Test]
-        public void LargeRuleWarns()
+        public void ALargeRuleDoesNotWarn()
         {
             var shapeNames = Enumerable.Range(0, 151).Select(i => "S" + i).ToArray();
             var big = new GameObject("Big");

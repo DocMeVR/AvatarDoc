@@ -8,12 +8,9 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The pictures of the first thirteen Reference pages: the inspector, toggles, radials, submenus, exclusive groups,
-    /// objects, blend shape rows, material properties, material slots, triggers, touch triggers, blend shape
-    /// triggers and grabbables. One overview per page, plus the header with its folds open and a toggle's Advanced fold, which a
-    /// closed fold hides. The inspector's own overview is DocsShots_Home.InspectorOverview. Each picture shows a
-    /// healthy avatar except the header one, which needs a warning to show the problem list.
-    /// DocsShotSetupTests runs every setup without the screen read.
+    /// The pictures of the first thirteen Reference pages. They show a healthy avatar, except the header's, which needs
+    /// a warning for its problem list. The inspector's own overview is DocsShots_Home.InspectorOverview.
+    /// DocsShotSetupTests runs every setup without taking a picture.
     /// </summary>
     [Explicit, Category("DocsShots")]
     public class DocsShots_Reference1
@@ -78,7 +75,10 @@ namespace DocMe.AvatarDoctor.Editor
             };
         }
 
-        /// <summary>A Hat toggle that shows the hat: 1 Name, 2 the Builds line, 3 Icon, 4 Exclusive group, 5 Default on and In menu, 6 Objects, 7 + Add effect, 8 Scene preview.</summary>
+        /// <summary>
+        /// A Hat toggle that shows the hat: 1 Name, 2 the Builds line, 3 Icon, 4 Exclusive group, 5 Default on and In
+        /// menu, 6 Objects, 7 + Add effect, 8 Scene preview.
+        /// </summary>
         internal static DocsShotSpec ToggleOverview(DocsAvatar avatar)
         {
             var (menu, hat) = HatToggle(avatar);
@@ -109,7 +109,11 @@ namespace DocMe.AvatarDoctor.Editor
             return spec;
         }
 
-        /// <summary>A Smile radial on the face's Smile shape from 0 to 100 that starts a quarter of the way: 1 Icon, 2 Default, 3 In menu, 4 Blendshapes, 5 the row's Min and Max, 6 + Add effect, 7 the Scene preview slider, 8 the Advanced fold.</summary>
+        /// <summary>
+        /// A Smile radial on the face's Smile shape from 0 to 100 that starts a quarter of the way: 1 Icon, 2 Default,
+        /// 3 In menu, 4 Blendshapes, 5 the row's Min and Max, 6 + Add effect, 7 the Scene preview slider, 8 the
+        /// Advanced fold.
+        /// </summary>
         internal static DocsShotSpec RadialOverview(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -215,7 +219,10 @@ namespace DocMe.AvatarDoctor.Editor
             return spec;
         }
 
-        /// <summary>The prefab's Kimono after it joined the avatar's own Outfits group, in its own component's inspector: 1 Exclusive group, 2 the note that names whose group it is.</summary>
+        /// <summary>
+        /// The prefab's Kimono after it joined the avatar's own Outfits group, in its own component's inspector: 1
+        /// Exclusive group, 2 the note that names whose group it is.
+        /// </summary>
         internal static DocsShotSpec ExclusiveGroupsLinked(DocsAvatar avatar)
         {
             var (menu, _, prefab, kimono) = TwoOutfitGroups(avatar);
@@ -253,7 +260,10 @@ namespace DocMe.AvatarDoctor.Editor
             };
         }
 
-        /// <summary>The avatar's own menu with Jacket and Hoodie in Outfits, and a prefab's component on Mayo menu, on Mayo, with a Kimono in an Outfits group of its own.</summary>
+        /// <summary>
+        /// The avatar's own menu with Jacket and Hoodie in Outfits, and a prefab's component on Mayo menu, on Mayo,
+        /// with a Kimono in an Outfits group of its own.
+        /// </summary>
         static (AvatarDoc menu, MenuEntry jacket, AvatarDoc prefab, MenuEntry kimono) TwoOutfitGroups(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -272,7 +282,10 @@ namespace DocMe.AvatarDoctor.Editor
             return (menu, jacket, prefab, kimono);
         }
 
-        /// <summary>Names the message box of the panel whose text carries the text of labelKey, unless it is named already: the arrange step runs again before every read.</summary>
+        /// <summary>
+        /// Names the message box of the panel whose text carries the text of labelKey, unless it is named already: the
+        /// arrange step runs again before every read.
+        /// </summary>
         static void NameWarning(VisualElement panel, string labelKey, string name)
         {
             if (panel.Q(name) != null) return;
@@ -282,7 +295,10 @@ namespace DocMe.AvatarDoctor.Editor
             box.name = name;
         }
 
-        /// <summary>A Jacket toggle that shows the jacket and hides the hoodie: 1 Objects, 2 the first row's object, 3 its Shown or Hidden choice, 4 its remove button, 5 the drop area.</summary>
+        /// <summary>
+        /// A Jacket toggle that shows the jacket and hides the hoodie: 1 Objects, 2 the first row's object, 3 its Shown
+        /// or Hidden choice, 4 its remove button, 5 the drop area.
+        /// </summary>
         internal static DocsShotSpec ObjectsOverview(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -342,7 +358,10 @@ namespace DocMe.AvatarDoctor.Editor
                 ("renderer", 1), ("property", 2), ("value", 3), ("explicit-off", 4), ("off-value", 5));
         }
 
-        /// <summary>A Metal look toggle that puts the Metal material in slot 0 of the jacket and of the shoes: 1 Materials, 2 the first row's renderer, 3 Slot, 4 the material.</summary>
+        /// <summary>
+        /// A Metal look toggle that puts the Metal material in slot 0 of the jacket and of the shoes: 1 Materials, 2
+        /// the first row's renderer, 3 Slot, 4 the material.
+        /// </summary>
         internal static DocsShotSpec MaterialSlotsOverview(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();

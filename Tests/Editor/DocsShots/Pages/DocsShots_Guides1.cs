@@ -7,12 +7,9 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The pictures of the first eleven guides, one per page and a second for contacts, each at the step where a reader
-    /// needs to see the panel: toggles, sliders, colours, material swaps, exclusive groups, names, Hold the rest,
-    /// contacts and their test hand, PhysBones, blend shape triggers and parameter triggers. Each setup builds the same
-    /// state the guide's steps leave. Every picture but the menu one and the test hand's shows only the selected
-    /// entry's panel, so it stays readable at the site's width.
-    /// DocsShotSetupTests runs every setup without the screen read.
+    /// The pictures of the first eleven guides, each at the step where a reader needs to see the panel. Each setup
+    /// builds what the guide's steps leave. Most show only the selected entry's panel, so they stay readable at the
+    /// site's width. DocsShotSetupTests runs every setup without taking a picture.
     /// </summary>
     [Explicit, Category("DocsShots")]
     public class DocsShots_Guides1
@@ -32,7 +29,10 @@ namespace DocMe.AvatarDoctor.Editor
         [Test] public void FollowABlendShapeSmooth() { using (var avatar = DocsAvatar.Create()) FollowABlendShapeSmooth(avatar).Take(); }
         [Test] public void LinkParameterPicker() { using (var avatar = DocsAvatar.Create()) LinkParameterPicker(avatar).Take(); }
 
-        /// <summary>A Jacket toggle that shows the jacket and hides the hoodie: 1 its Objects section, 2 the first row's Shown or Hidden choice, 3 the Scene preview buttons.</summary>
+        /// <summary>
+        /// A Jacket toggle that shows the jacket and hides the hoodie: 1 its Objects section, 2 the first row's Shown
+        /// or Hidden choice, 3 the Scene preview buttons.
+        /// </summary>
         internal static DocsShotSpec ToggleClothingObjects(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -42,7 +42,10 @@ namespace DocMe.AvatarDoctor.Editor
             return PanelShot(menu, jacket, "toggle-clothing-objects", ("ad-objects", 1), ("mode", 2), ("ad-preview-choice", 3));
         }
 
-        /// <summary>A Smile radial on the face's Smile shape from 0 to 100: 1 its Default slider, 2 the row's Min and Max, 3 the Scene preview slider.</summary>
+        /// <summary>
+        /// A Smile radial on the face's Smile shape from 0 to 100: 1 its Default slider, 2 the row's Min and Max, 3 the
+        /// Scene preview slider.
+        /// </summary>
         internal static DocsShotSpec SlidersRadial(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -51,7 +54,10 @@ namespace DocMe.AvatarDoctor.Editor
             return PanelShot(menu, smile, "sliders-radial", ("ad-default-value", 1), ("range", 2), ("ad-preview-slider", 3));
         }
 
-        /// <summary>A Glow toggle that sets the glasses' emission colour, as picking _EmissionColor and a colour leaves it: 1 the renderer, 2 the property button, 3 the On value.</summary>
+        /// <summary>
+        /// A Glow toggle that sets the glasses' emission colour, as picking _EmissionColor and a colour leaves it: 1
+        /// the renderer, 2 the property button, 3 the On value.
+        /// </summary>
         internal static DocsShotSpec ColourAndGlowProperty(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -186,7 +192,10 @@ namespace DocMe.AvatarDoctor.Editor
             };
         }
 
-        /// <summary>A Hair pull trigger on the hair PhysBone, firing once it is stretched past 0.5 and widening the eyes: 1 When, 2 Mode, 3 the PhysBone, 4 the Event, 5 the Amount.</summary>
+        /// <summary>
+        /// A Hair pull trigger on the hair PhysBone, firing once it is stretched past 0.5 and widening the eyes: 1
+        /// When, 2 Mode, 3 the PhysBone, 4 the Event, 5 the Amount.
+        /// </summary>
         internal static DocsShotSpec ReactToPhysbonesEvent(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -200,7 +209,10 @@ namespace DocMe.AvatarDoctor.Editor
                 ("ad-trigger-source", 1), ("ad-touch-mode", 2), ("ad-touch-physbone", 3), ("ad-touch-physbone-event", 4), ("ad-touch-threshold", 5));
         }
 
-        /// <summary>A Smile blush trigger that follows the face's Smile shape in Smooth style and fades Blush in: 1 the followed shape, 2 Style, 3 Starts at, 4 Fully on at, 5 Mode.</summary>
+        /// <summary>
+        /// A Smile blush trigger that follows the face's Smile shape in Smooth style and fades Blush in: 1 the followed
+        /// shape, 2 Style, 3 Starts at, 4 Fully on at, 5 Mode.
+        /// </summary>
         internal static DocsShotSpec FollowABlendShapeSmooth(DocsAvatar avatar)
         {
             var menu = avatar.AddMenu();
@@ -240,7 +252,10 @@ namespace DocMe.AvatarDoctor.Editor
             return spec;
         }
 
-        /// <summary>Opens the parameter list under the arrow button of the selected trigger's Parameter field and types into its search field. Returns the menu.</summary>
+        /// <summary>
+        /// Opens the parameter list under the arrow button of the selected trigger's Parameter field and types into its
+        /// search field. Returns the menu.
+        /// </summary>
         internal static AdMenu OpenParameterPicker(VisualElement root, string search)
         {
             var view = root.Q<AvatarDoctorView>();

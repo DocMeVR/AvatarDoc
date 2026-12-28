@@ -11,13 +11,9 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The test hand: a sphere the creator drags near the avatar in the Scene view, while the scene preview shows what
-    /// the avatar's contact touch triggers do with it (TouchProbe). One hand at a time, on one avatar. It writes nothing
-    /// but preview values: a Hold or Fade trigger's own while it runs, and the toggle a Flip trigger flips, all of one
-    /// evaluation in one change. Every value it wrote goes back to what it was when the test ends, however it ends:
-    /// Stop, Play mode, a script reload, another avatar selected, or the last AvatarDoc view of the avatar closed while
-    /// something outside the avatar is selected. A value the creator changed after the hand last wrote it is the
-    /// creator's and stays.
+    /// The test hand: a sphere the creator drags near the avatar in the Scene view while the preview shows what the
+    /// touch triggers do. One hand at a time. It writes preview values only, and puts each one back when the test ends,
+    /// however it ends, unless the creator changed it meanwhile.
     /// </summary>
     public static class TouchTest
     {
@@ -45,7 +41,10 @@ namespace DocMe.AvatarDoctor.Editor
         static bool listening;
         static bool ticking;
 
-        /// <summary>The shortest time between two changes a drag sends while only a Fade's amount moves. Every change rebuilds the scene preview of every avatar in the scene.</summary>
+        /// <summary>
+        /// The shortest time between two changes a drag sends while only a Fade's amount moves. Every change rebuilds
+        /// the scene preview of every avatar in the scene.
+        /// </summary>
         const double PublishGap = 0.05;
 
         public static bool Running => session != null;
@@ -99,7 +98,10 @@ namespace DocMe.AvatarDoctor.Editor
             SceneView.RepaintAll();
         }
 
-        /// <summary>Ends the hand and puts back every preview value it wrote that nobody changed since. A change a drag was still holding back is dropped.</summary>
+        /// <summary>
+        /// Ends the hand and puts back every preview value it wrote that nobody changed since. A change a drag was
+        /// still holding back is dropped.
+        /// </summary>
         public static void Stop()
         {
             var ended = session;
@@ -326,8 +328,6 @@ namespace DocMe.AvatarDoctor.Editor
             return eyes + root.forward * (0.25f * scale);
         }
 
-        // ---- what ends the hand -----------------------------------------------------------------------------
-
         static void Listen(bool on)
         {
             SceneView.duringSceneGui -= OnSceneGui;
@@ -409,8 +409,6 @@ namespace DocMe.AvatarDoctor.Editor
             Stop();
         }
 
-        // ---- the Scene view ------------------------------------------------------------------------------------
-
         static GUIStyle labelStyle;
 
         static Color Accent => EditorGUIUtility.isProSkin ? new Color(0.247f, 0.788f, 0.659f) : new Color(0.071f, 0.541f, 0.431f);
@@ -454,7 +452,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static GUIStyle LabelStyle => labelStyle ?? (labelStyle = new GUIStyle(EditorStyles.helpBox) { fontSize = 11, richText = false, wordWrap = false });
 
-        /// <summary>The hand's label above it, and a Stop button under the label, so the hand can be ended from the Scene view whatever the inspector shows.</summary>
+        /// <summary>
+        /// The hand's label above it, and a Stop button under the label, so the hand can be ended from the Scene view
+        /// whatever the inspector shows.
+        /// </summary>
         static void DrawHandPanel(Session running, float radius)
         {
             var text = new GUIContent(HandLabel(running));
@@ -487,7 +488,10 @@ namespace DocMe.AvatarDoctor.Editor
             Handles.color = color;
         }
 
-        /// <summary>The hand's own label: its name, then each trigger it is at, a Fade's with how far it is on and one held back by a requirement saying so.</summary>
+        /// <summary>
+        /// The hand's own label: its name, then each trigger it is at, a Fade's with how far it is on and one held back
+        /// by a requirement saying so.
+        /// </summary>
         static string HandLabel(Session running)
         {
             var lines = new List<string> { L.Text("ad.ui.touch_test.hand") };

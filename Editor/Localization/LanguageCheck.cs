@@ -133,7 +133,10 @@ namespace DocMe.AvatarDoctor.Editor
                 .ToList();
         }
 
-        /// <summary>The first key out of the English order, if any. Only keys both files have count, so a missing key never makes the rest look out of order.</summary>
+        /// <summary>
+        /// The first key out of the English order, if any. Only keys both files have count, so a missing key never
+        /// makes the rest look out of order.
+        /// </summary>
         public static List<string> Order(LanguageFile english, LanguageFile file)
         {
             var position = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -153,7 +156,10 @@ namespace DocMe.AvatarDoctor.Editor
             return new List<string>();
         }
 
-        /// <summary>The English keys a file lacks. Only a shipped language must have them all; a file of your own may leave some out, and English shows for those.</summary>
+        /// <summary>
+        /// The English keys a file lacks. Only a shipped language must have them all; a file of your own may leave some
+        /// out, and English shows for those.
+        /// </summary>
         public static List<string> MissingKeys(LanguageFile english, LanguageFile file)
         {
             var have = new HashSet<string>(file.Entries.Select(e => e.Key), StringComparer.Ordinal);

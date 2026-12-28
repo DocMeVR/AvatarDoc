@@ -14,11 +14,8 @@ using Object = UnityEngine.Object;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The pictures of the last seventeen Reference pages: overrides, merged animators, menu assets and declared
-    /// parameters, presets, outfit sets, AvatarDoc Shapes, the Convert window, the rows Convert reads, the icon
-    /// capture window, the Add to AvatarDoc window, the Copy to another avatar window, the Gesture faces window, the
-    /// AvatarDoc window and the wheel, the scene preview, the summary and the lock, the language list and the limits. A window is shot at its own width; the inspector at DocsShot.InspectorWidth.
-    /// DocsShotSetupTests runs every setup without the screen read.
+    /// The pictures of the last seventeen Reference pages. A window is shot at its own width, the inspector at
+    /// DocsShot.InspectorWidth. DocsShotSetupTests runs every setup without taking a picture.
     /// </summary>
     [Explicit, Category("DocsShots")]
     public class DocsShots_Reference2
@@ -319,10 +316,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The tree beside a Hat toggle of its own with the rows other tools add, the VRCFury Glasses row selected: 1 a
-        /// VRCFury chip, 2 a Modular Avatar chip, then the note that the item is applied at build and In menu. Without
-        /// DOCME_MA the Modular Avatar chip is dropped and the later numbers shift down by one, so capture with it defined
-        /// to match the page. The chips and the note have no names, so the arrange step names them.
+        /// The tree with the rows other tools add, the VRCFury Glasses row selected: 1 a VRCFury chip, 2 a Modular
+        /// Avatar chip, then the note that the item is applied at build, and In menu. Take it with DOCME_MA defined, or
+        /// the second chip is missing and the numbers shift. The chips and the note have no names, so the arrange step
+        /// gives them some.
         /// </summary>
         internal static DocsShotSpec ImportRows(DocsAvatar avatar)
         {
@@ -389,10 +386,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The Gesture faces window at the width it opens at, for an avatar with lip tracking: a smile on Fist for
-        /// both hands, paused by face tracking, and a wide grin on Victory for the right hand, which wins while held:
-        /// 1 Face mesh, 2 Face tracking, 3 Both hands, 4 Fist strength, 5 Menu switch, 6 the Fist row's hand choice,
-        /// 7 its Capture, 8 its While tracked choice. Nothing is made: the picture shows the faces before Make.
+        /// The Gesture faces window before Make, with a smile on Fist for both hands and a wide grin on Victory for the
+        /// right: 1 Face mesh, 2 Face tracking, 3 Both hands, 4 Fist strength, 5 Menu switch, 6 the Fist row's hand
+        /// choice, 7 its Capture, 8 its While tracked choice.
         /// </summary>
         internal static DocsShotSpec GestureFacesWindowOverview(DocsAvatar avatar)
         {
@@ -436,10 +432,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The Copy to another avatar window at the width it opens at, copying the menu of Avatar (3) to its next version,
-        /// Avatar (4), which has an AvatarDoc of its own, no Glasses and a face without Tongue_Out: 1 To avatar, 2 Goes
-        /// on, 3 Replace it or Add another, 4 the object it did not find, 5 Use instead, 6 the shape that avatar lacks,
-        /// 7 Copy. The window lists only these two avatars, never the ones of the open scene.
+        /// The Copy to another avatar window, copying from Avatar (3) to Avatar (4), which has no Glasses and a face
+        /// without Tongue_Out: 1 To avatar, 2 Goes on, 3 Replace it or Add another, 4 the object it did not find, 5 Use
+        /// instead, 6 the shape that avatar lacks, 7 Copy. It lists only these two avatars, never those of the open
+        /// scene.
         /// </summary>
         internal static DocsShotSpec CopyWindowOverview(DocsAvatar avatar)
         {
@@ -490,10 +486,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The Capture icon window at its smallest width, framed on the Hat of a Hat toggle with a transparent background. The
-        /// Hat wears a green sphere for the shot, because the test avatar's own hat is a flat quad that draws as grey:
-        /// 1 the preview, 2 Background, 3 Fit, 4 Fill, 5 Save icon. The window gets a frame of its own, because the Scene
-        /// view of the machine that takes the picture is not part of it.
+        /// The Capture icon window at its smallest width, on a Hat toggle with a transparent background: 1 the preview,
+        /// 2 Background, 3 Fit, 4 Fill, 5 Save icon. The Hat wears a green sphere, because the test avatar's own hat is
+        /// a flat grey quad. The window gets its own frame, so it does not depend on the Scene view.
         /// </summary>
         internal static DocsShotSpec IconCaptureOverview(DocsAvatar avatar)
         {

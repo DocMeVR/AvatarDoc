@@ -183,8 +183,6 @@ namespace DocMe.AvatarDoctor.Editor
             return window;
         }
 
-        // ---- the three ways in -------------------------------------------------------------------------------------
-
         [Test]
         public void TheShapeHookAddsTheItemForAWeightsProperty()
         {
@@ -366,8 +364,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(reported[0], Is.InstanceOf<FormatException>());
         }
 
-        // ---- what the window starts with -------------------------------------------------------------------------
-
         [Test]
         public void AShapeStartsAtItsWeightAndZero()
         {
@@ -447,8 +443,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(AddToAvatarDoc.Components(draft), Is.EqualTo(new[] { first, second }));
             Assert.That(draft.component, Is.SameAs(second));
         }
-
-        // ---- New toggle, New radial and Add to -------------------------------------------------------------------
 
         [Test]
         public void NewToggleMakesAToggleWithTheShapeInOneUndoStep()
@@ -652,8 +646,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(entry.name, Is.EqualTo("Cheeks"));
         }
 
-        // ---- Poiyomi ----------------------------------------------------------------------------------------------
-
         [Test]
         public void APoiyomiPropertyWithoutAMarkGetsItWithTheEntryInOneUndoStep()
         {
@@ -790,8 +782,6 @@ namespace DocMe.AvatarDoctor.Editor
                 Object.DestroyImmediate(window);
             }
         }
-
-        // ---- the window --------------------------------------------------------------------------------------------
 
         [Test]
         public void TheWindowShowsWhatItAddsAndStartsAtTheValue()

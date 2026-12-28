@@ -13,12 +13,9 @@ namespace DocMe.AvatarDoctor.Editor
     [ParameterProviderFor(typeof(AvatarDoc))]
     internal class AvatarDoctorParameterProvider : IParameterProvider
     {
-        // NDMF asks every component of the avatar in turn and each answer needs the whole avatar planned, so the
-        // last plan is kept and handed out again while the editor has not changed. AvatarPlanCache itself is not
-        // used here: its plan reads ParameterInfo.ForUI, which is what asks this provider in the first place.
-        // The existing map is read straight from the FX controller asset for the same reason: the virtual
-        // controller and ParameterInfo both go through NDMF's parameter machinery, which would re-enter this
-        // provider.
+        // NDMF asks every component in turn and each answer needs the whole avatar planned, so the last plan is kept
+        // while nothing changed. AvatarPlanCache and ParameterInfo cannot be used here: both would ask this provider
+        // again.
         static Transform memoRoot;
         static int memoVersion = -1;
         static MenuTree memoTree;
@@ -83,13 +80,19 @@ namespace DocMe.AvatarDoctor.Editor
         [InitializeOnLoadMethod]
         static void ListenForDestroyedRoots() => EditorApplication.hierarchyChanged += DropDestroyedRoot;
 
-        /// <summary>The memo holds its avatar's whole menu tree, transforms and components included; once that avatar is destroyed (a build clone thrown away, a Play mode avatar left behind) nothing will ask for it again.</summary>
+        /// <summary>
+        /// The memo holds its avatar's whole menu tree, transforms and components included; once that avatar is
+        /// destroyed (a build clone thrown away, a Play mode avatar left behind) nothing will ask for it again.
+        /// </summary>
         static void DropDestroyedRoot()
         {
             if (memoTree != null && memoRoot == null) Clear();
         }
 
-        /// <summary>Drops the memo when it was planned for this root. The build calls this once the root's components are gone, so a build clone's tree is not kept alive after the build.</summary>
+        /// <summary>
+        /// Drops the memo when it was planned for this root. The build calls this once the root's components are gone,
+        /// so a build clone's tree is not kept alive after the build.
+        /// </summary>
         internal static void Forget(Transform avatarRoot)
         {
             if (memoTree != null && (memoRoot == avatarRoot || memoRoot == null)) Clear();

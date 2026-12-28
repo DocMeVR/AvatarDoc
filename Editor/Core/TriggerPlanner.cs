@@ -8,7 +8,11 @@ using VRC.SDK3.Avatars.Components;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Condition: an Off and On layer. Link: a blend shape trigger, its own layer driven by the hidden copy of its shape. Fade: a Follow distance contact or a parameter Fade, whose layer TouchBuilder builds; the plan carries its requirements, and a parameter Fade's driver.</summary>
+    /// <summary>
+    /// Condition: an Off and On layer. Link: a blend shape trigger, its own layer driven by the hidden copy of its
+    /// shape. Fade: a Follow distance contact or a parameter Fade, whose layer TouchBuilder builds; the plan carries
+    /// its requirements, and a parameter Fade's driver.
+    /// </summary>
     public enum TriggerKind { Condition = 0, Link = 1, Fade = 2 }
 
     /// <summary>An animator condition for a trigger: which parameter, its type, and the transitions that switch the trigger on and off.</summary>
@@ -26,11 +30,17 @@ namespace DocMe.AvatarDoctor.Editor
     {
         public TriggerNode Node;
         public TriggerKind Kind;
-        /// <summary>Every condition of the trigger's "when", resolved in the order the groups hold them. A trigger with no groups of its own has exactly one, made from its flat source fields.</summary>
+        /// <summary>
+        /// Every condition of the trigger's "when", resolved in the order the groups hold them. A trigger with no
+        /// groups of its own has exactly one, made from its flat source fields.
+        /// </summary>
         public List<TriggerCondition> Conditions = new List<TriggerCondition>();
         /// <summary>The first resolved condition. A single source trigger has only this one.</summary>
         public TriggerCondition Condition => Conditions.Count > 0 ? Conditions[0] : null;
-        /// <summary>The conditions that must also hold for this trigger to work, built the same way a toggle sourced trigger's own condition is. Empty when the trigger has no gate.</summary>
+        /// <summary>
+        /// The conditions that must also hold for this trigger to work, built the same way a toggle sourced trigger's
+        /// own condition is. Empty when the trigger has no gate.
+        /// </summary>
         public List<TriggerCondition> Gate = new List<TriggerCondition>();
         /// <summary>The transitions into the On state, gate included: one inner list per transition.</summary>
         public List<List<AnimatorCondition>> Enter = new List<List<AnimatorCondition>>();
@@ -41,12 +51,21 @@ namespace DocMe.AvatarDoctor.Editor
         public float Threshold;
         public bool Replace;
         public BlendShapeLinkStyle Style;
-        /// <summary>Smooth only: where the effects start and where they are fully on, in shape weight, as MenuEntry.EffectiveSmoothStart and EffectiveSmoothFull give them.</summary>
+        /// <summary>
+        /// Smooth only: where the effects start and where they are fully on, in shape weight, as
+        /// MenuEntry.EffectiveSmoothStart and EffectiveSmoothFull give them.
+        /// </summary>
         public float SmoothStart;
         public float SmoothFull = 100f;
-        /// <summary>The hidden Float parameter that copies the source shape's weight, in the same 0 to 100 units, from every FX clip that moves it. Never an expression parameter.</summary>
+        /// <summary>
+        /// The hidden Float parameter that copies the source shape's weight, in the same 0 to 100 units, from every FX
+        /// clip that moves it. Never an expression parameter.
+        /// </summary>
         public string MirrorParameter = "";
-        /// <summary>The trigger's pause flag: a blend shape trigger's or a Fade trigger's when its effects or a rule move a shape VRChat blinks or speaks with, a Hold trigger's when a rule holds one. Null otherwise.</summary>
+        /// <summary>
+        /// The trigger's pause flag: a blend shape trigger's or a Fade trigger's when its effects or a rule move a
+        /// shape VRChat blinks or speaks with, a Hold trigger's when a rule holds one. Null otherwise.
+        /// </summary>
         public TouchBuilder.PauseFlag PauseFlag;
         /// <summary>A parameter Fade's driver: the Float parameter its effects blend with. Null on every other trigger.</summary>
         public TriggerCondition Driver;
@@ -193,7 +212,10 @@ namespace DocMe.AvatarDoctor.Editor
             return any;
         }
 
-        /// <summary>One condition of any kind, resolved the way that kind's single source trigger has always been resolved. Null when it names something that is not there; the message says which condition it was.</summary>
+        /// <summary>
+        /// One condition of any kind, resolved the way that kind's single source trigger has always been resolved. Null
+        /// when it names something that is not there; the message says which condition it was.
+        /// </summary>
         static TriggerCondition ResolveOne(MenuTree tree, ParameterPlan plan, TriggerNode node, WhenCondition condition, IReadOnlyDictionary<string, ExistingParameter> existing, TouchBuilder.TouchParameters touch, int groupIndex, int index, List<ModelMessage> messages)
         {
             var entry = node.Entry;
@@ -217,7 +239,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A ready TriggerCondition for one parameter, type and comparison. Shared by the planner and TouchBuilder's flip layer, which needs the same touch condition a hold trigger would use.</summary>
+        /// <summary>
+        /// A ready TriggerCondition for one parameter, type and comparison. Shared by the planner and TouchBuilder's
+        /// flip layer, which needs the same touch condition a hold trigger would use.
+        /// </summary>
         internal static TriggerCondition BuildCondition(string parameter, PlannedType type, ParameterCondition mode, float value)
         {
             var condition = new TriggerCondition { Parameter = parameter, Type = type };
@@ -225,7 +250,11 @@ namespace DocMe.AvatarDoctor.Editor
             return condition;
         }
 
-        /// <summary>A ready TriggerCondition for a toggle in the chosen state (Bool, a valued Int or an exclusive group member), or null when the toggle does not resolve. Shared by a toggle sourced trigger's own condition and a trigger's gate, which reads a toggle the same way.</summary>
+        /// <summary>
+        /// A ready TriggerCondition for a toggle in the chosen state (Bool, a valued Int or an exclusive group member),
+        /// or null when the toggle does not resolve. Shared by a toggle sourced trigger's own condition and a trigger's
+        /// gate, which reads a toggle the same way.
+        /// </summary>
         static TriggerCondition ToggleCondition(MenuTree tree, ParameterPlan plan, string toggleId, bool wantOn)
         {
             var control = tree.FindControl(toggleId);
@@ -236,7 +265,10 @@ namespace DocMe.AvatarDoctor.Editor
             return condition;
         }
 
-        /// <summary>A condition on a parameter the avatar already has, an animator only one or a VRChat built-in. An unknown name still builds, as a Float, with the warning it has always had.</summary>
+        /// <summary>
+        /// A condition on a parameter the avatar already has, an animator only one or a VRChat built-in. An unknown
+        /// name still builds, as a Float, with the warning it has always had.
+        /// </summary>
         static TriggerCondition ParameterConditionFor(WhenCondition source, string name, TriggerNode node, IReadOnlyDictionary<string, ExistingParameter> existing, List<ModelMessage> messages)
         {
             var parameter = (source.sourceParameter ?? "").Trim();
@@ -280,7 +312,11 @@ namespace DocMe.AvatarDoctor.Editor
             return parameter => parameter != null && map.TryGetValue(parameter, out var isInt) && isInt;
         }
 
-        /// <summary>The gate condition of a trigger, if it has one that resolves: a toggle sourced condition for gateToggleId in the gateToggleOn state. Empty (not null) when there is no gate or it does not resolve, so a caller can AND it onto its own conditions without a null check; validation reports the broken reference separately.</summary>
+        /// <summary>
+        /// The gate condition of a trigger, if it has one that resolves: a toggle sourced condition for gateToggleId in
+        /// the gateToggleOn state. Empty (not null) when there is no gate or it does not resolve, so a caller can AND
+        /// it onto its own conditions without a null check; validation reports the broken reference separately.
+        /// </summary>
         internal static List<TriggerCondition> BuildGate(MenuTree tree, ParameterPlan plan, MenuEntry entry)
         {
             var result = new List<TriggerCondition>();
@@ -290,7 +326,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Every combination of the given fixed conditions ANDed with one on-transition from each gate condition. With no gate, the single base combination unchanged.</summary>
+        /// <summary>
+        /// Every combination of the given fixed conditions ANDed with one on-transition from each gate condition. With
+        /// no gate, the single base combination unchanged.
+        /// </summary>
         internal static List<List<AnimatorCondition>> AndGate(IEnumerable<AnimatorCondition> baseConditions, List<TriggerCondition> gate)
         {
             var combos = new List<List<AnimatorCondition>> { new List<AnimatorCondition>(baseConditions) };
@@ -341,7 +380,11 @@ namespace DocMe.AvatarDoctor.Editor
             return PlanRequirements(tree, plan, node, existing, touch, messages, result) ? result : null;
         }
 
-        /// <summary>A Fade trigger's requirements, for the Far and Near layer TouchBuilder builds from its receiver or, on a parameter Fade, from its Float parameter. Null when a requirement or a parameter driver does not resolve, so the layer is never built on the rest of its rule.</summary>
+        /// <summary>
+        /// A Fade trigger's requirements, for the Far and Near layer TouchBuilder builds from its receiver or, on a
+        /// parameter Fade, from its Float parameter. Null when a requirement or a parameter driver does not resolve, so
+        /// the layer is never built on the rest of its rule.
+        /// </summary>
         static TriggerPlan PlanFade(MenuTree tree, ParameterPlan plan, TriggerNode node, IReadOnlyDictionary<string, ExistingParameter> existing, TouchBuilder.TouchParameters touch, List<ModelMessage> messages)
         {
             var result = new TriggerPlan { Node = node, Kind = TriggerKind.Fade };

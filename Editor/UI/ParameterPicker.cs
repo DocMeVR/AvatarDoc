@@ -10,7 +10,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Every parameter name a trigger can watch, in an AdMenu with a search field.</summary>
     public static class ParameterPicker
     {
-        /// <summary>For callers outside AvatarDoc, which hand over only the button's world rectangle: the button is looked for with AdMenu.FindTarget.</summary>
+        /// <summary>
+        /// For callers outside AvatarDoc, which hand over only the button's world rectangle: the button is looked for
+        /// with AdMenu.FindTarget.
+        /// </summary>
         public static void Show(Rect anchor, AvatarPlan plan, Action<string> onPick) => Open(anchor, AdMenu.FindTarget(anchor), plan, onPick);
 
         /// <summary>Opens the picker on the control that asked for it.</summary>

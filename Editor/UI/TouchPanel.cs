@@ -25,8 +25,10 @@ namespace DocMe.AvatarDoctor.Editor
         readonly AvatarDoctorView owner;
         readonly TreeRow row;
 
-        /// <param name="condition">The condition whose settings are shown. Its fields carry the same names as the entry's own, so conditionProperty may be the entry itself.</param>
-        /// <param name="withMode">Whether the trigger's Hold, Flip or Follow distance row belongs under it. It sits on the trigger, not on the condition, so a panel shown inside a condition card leaves it out.</param>
+        /// <param name="condition">The condition whose settings are shown. Its fields carry the same names as the
+        /// entry's own, so conditionProperty may be the entry itself.</param>
+        /// <param name="withMode">Whether the trigger's Hold, Flip or Follow distance row belongs under it. It sits on
+        /// the trigger, not on the condition, so a panel shown inside a condition card leaves it out.</param>
         public TouchPanel(EntryDetailView detail, AvatarDoctorView owner, TreeRow row, SerializedProperty conditionProperty, WhenCondition condition = null, bool withMode = true)
         {
             this.detail = detail;
@@ -49,7 +51,11 @@ namespace DocMe.AvatarDoctor.Editor
             else BuildPhysBone(condition, conditionProperty);
         }
 
-        /// <summary>Whether this contact drives a Fade trigger, rather than being one of its requirements: the flat source of a trigger with no groups, or the first condition of its card. Only the driver fades, so only it gets Fully on at and loses the Touch or Closer than choice.</summary>
+        /// <summary>
+        /// Whether this contact drives a Fade trigger, rather than being one of its requirements: the flat source of a
+        /// trigger with no groups, or the first condition of its card. Only the driver fades, so only it gets Fully on
+        /// at and loses the Touch or Closer than choice.
+        /// </summary>
         static bool IsFadeDriver(MenuEntry entry, WhenCondition condition)
         {
             if (!entry.IsFollowDistanceTrigger) return false;
@@ -57,7 +63,10 @@ namespace DocMe.AvatarDoctor.Editor
             return ReferenceEquals(TouchBuilder.FollowDistancePrimary(entry).condition, condition);
         }
 
-        /// <summary>Only the Hold, Flip or Follow distance row and the flip target picker, for a trigger whose conditions are shown as cards instead of as one source.</summary>
+        /// <summary>
+        /// Only the Hold, Flip or Follow distance row and the flip target picker, for a trigger whose conditions are
+        /// shown as cards instead of as one source.
+        /// </summary>
         public static VisualElement ModeOnly(EntryDetailView detail, AvatarDoctorView owner, TreeRow row)
         {
             return new TouchPanel(detail, owner, row);
@@ -71,7 +80,10 @@ namespace DocMe.AvatarDoctor.Editor
             BuildMode(row.Entry);
         }
 
-        /// <summary>Whether a PhysBone event reads a float parameter (and so needs a threshold), rather than a bool one. Shared with EntryDetailView's default-on-switch fix and its layout shape token.</summary>
+        /// <summary>
+        /// Whether a PhysBone event reads a float parameter (and so needs a threshold), rather than a bool one. Shared
+        /// with EntryDetailView's default-on-switch fix and its layout shape token.
+        /// </summary>
         public static bool IsFloatEvent(PhysBoneEvent evt)
             => evt == PhysBoneEvent.AngleAbove || evt == PhysBoneEvent.StretchAbove || evt == PhysBoneEvent.SquishAbove;
 
@@ -124,7 +136,10 @@ namespace DocMe.AvatarDoctor.Editor
             Add(hint);
         }
 
-        /// <summary>Follow distance's own row in place of the Touch or Closer than choice: how close the hand must get for the effects to be fully on.</summary>
+        /// <summary>
+        /// Follow distance's own row in place of the Touch or Closer than choice: how close the hand must get for the
+        /// effects to be fully on.
+        /// </summary>
         VisualElement BuildFullAtRow()
         {
             var container = new VisualElement();
@@ -139,7 +154,10 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>The tag checkboxes, the custom tags and the Custom tag field. Each writes to the condition it was built for: the Custom tag field saves when the focus leaves it, which can be the click that selects another row.</summary>
+        /// <summary>
+        /// The tag checkboxes, the custom tags and the Custom tag field. Each writes to the condition it was built for:
+        /// the Custom tag field saves when the focus leaves it, which can be the click that selects another row.
+        /// </summary>
         VisualElement BuildTagsSection(WhenCondition entry, SerializedProperty property)
         {
             var container = new VisualElement();

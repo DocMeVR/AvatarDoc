@@ -31,7 +31,10 @@ namespace DocMe.AvatarDoctor.Editor
             return keys;
         }
 
-        /// <summary>Brings a translation in step with the wanted keys and their English, and gives it a header with its language and encoding when it has none.</summary>
+        /// <summary>
+        /// Brings a translation in step with the wanted keys and their English, and gives it a header with its language
+        /// and encoding when it has none.
+        /// </summary>
         public static void UpdateTranslation(PoFile file, string code, IReadOnlyList<(string key, string english)> wanted)
         {
             if (file.HeaderValue(PoFile.LanguageField) == null) file.SetHeader(PoFile.LanguageField, code);

@@ -230,8 +230,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(box.ClassListContains("ad-flash"), Is.True, "the line flashes so \"Show\" is visibly doing something");
         }
 
-        // ---- upload style checks mirrored from the VRChat SDK's own build validation --------------------------
-
         [Test]
         public void MirrorsExpressionParameterBudgetCheckInTheEditor()
         {
@@ -331,8 +329,6 @@ namespace DocMe.AvatarDoctor.Editor
 
             Assert.That(view.Plan.Messages.Any(m => m.Key == "ad.error.menu_icon_too_large"), Is.False, "the build never sees this component, so its icon cannot fail an upload");
         }
-
-        // ---- One status line instead of a stack of warnings -----------------------------------
 
         [Test]
         public void AnOrphanEditAloneStillShowsTheStatusAndItsRemove()

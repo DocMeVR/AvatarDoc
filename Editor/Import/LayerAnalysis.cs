@@ -23,7 +23,10 @@ namespace DocMe.AvatarDoctor.Editor
         public List<string> Notes = new List<string>();
         /// <summary>The layer rested in its on state, so the entry made from it starts on.</summary>
         public bool Inverted;
-        /// <summary>Another layer of the same controller writes this parameter. Harmless where the entry keeps the old name, fatal where it gets one of its own.</summary>
+        /// <summary>
+        /// Another layer of the same controller writes this parameter. Harmless where the entry keeps the old name,
+        /// fatal where it gets one of its own.
+        /// </summary>
         public bool DrivenElsewhere;
     }
 
@@ -38,24 +41,26 @@ namespace DocMe.AvatarDoctor.Editor
         static readonly Regex MaterialSlot = new Regex(@"^m_Materials\.Array\.data\[(\d+)\]$");
         const float Tolerance = 0.0001f;
 
-        /// <summary>One layer's shape problem, if any, and every parameter name its transitions, states and motions read. Read-only: nothing here changes what the layer does.</summary>
+        /// <summary>
+        /// One layer's shape problem, if any, and every parameter name its transitions, states and motions read.
+        /// Read-only: nothing here changes what the layer does.
+        /// </summary>
         internal sealed class LayerReadInfo
         {
             /// <summary>
-            /// This layer's own name, read at the same time as everything else here. The cache this sits in is kept
-            /// per controller instance until the asset is reimported, so a layer inserted or removed by the
-            /// Animator window in between (which reaches AvatarPlanCache only as a coarse, non-reimport event) can
-            /// leave a stale list whose entries no longer line up with the controller's current layers by position.
-            /// The layer's own name is what RemovalPlanner keys a cached entry back to a live layer by instead: the
-            /// build already removes a layer by name (LayerShapeProblem refuses a repeated one for exactly that
-            /// reason), so this relies on nothing the system does not already depend on.
+            /// The layer's own name. The Animator window can insert or remove a layer while this list is cached, so
+            /// RemovalPlanner finds a layer again by name and not by position.
             /// </summary>
             public string LayerName;
             public string ShapeProblem;
             public readonly List<string> Parameters = new List<string>();
         }
 
-        /// <summary>A controller's layer reads, and the same list keyed once by layer name: RemovableLayers needs the by-name lookup on every removal-plan build, so it is built alongside the list itself rather than rebuilt from it every time.</summary>
+        /// <summary>
+        /// A controller's layer reads, and the same list keyed once by layer name: RemovableLayers needs the by-name
+        /// lookup on every removal-plan build, so it is built alongside the list itself rather than rebuilt from it
+        /// every time.
+        /// </summary>
         sealed class LayerReadCacheEntry
         {
             public readonly List<LayerReadInfo> List;
@@ -71,25 +76,30 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // Walking a layer's transitions, states and blend trees means deserialising the controller's native data,
-        // which costs the same whether or not anything ends up reading it. RemovalPlanner asks this on every
-        // removal-plan build, so what each layer reads is worked out once per controller and kept until the asset
-        // is imported again, the same way ParameterUsage keeps its own per-controller reads. Keyed by instance id
-        // AND EditorUtility.GetDirtyCount, not the instance id alone, so a layer or a condition added in the
-        // Animator window without saving misses the cache instead of reading what the controller used to say; see
-        // ParameterUsage.controllerReads for why that count can be trusted for this.
+        // Walking a layer's transitions, states and blend trees is slow, so what each layer reads is kept per
+        // controller until it is imported again. Keyed like ParameterUsage.controllerReads.
         static readonly Dictionary<(int id, int dirty), LayerReadCacheEntry> layerReadCache = new Dictionary<(int, int), LayerReadCacheEntry>();
 
         /// <summary>How often a controller's layers were actually walked instead of reused. Read by the tests and the performance probe.</summary>
         public static int LayerReadBuilds { get; private set; }
 
-        /// <summary>How often the name-keyed lookup was actually built, always alongside a LayerReadBuilds walk and never on its own. Read by the tests, to prove RemovableLayers reuses the cached lookup instead of rebuilding it on every removal-plan call.</summary>
+        /// <summary>
+        /// How often the name-keyed lookup was actually built, always alongside a LayerReadBuilds walk and never on its
+        /// own. Read by the tests, to prove RemovableLayers reuses the cached lookup instead of rebuilding it on every
+        /// removal-plan call.
+        /// </summary>
         public static int LayerReadByNameBuilds { get; private set; }
 
-        /// <summary>How many controllers currently hold a cached layer read. Read by the tests, to prove a fresh read leaves nothing behind for a controller it read.</summary>
+        /// <summary>
+        /// How many controllers currently hold a cached layer read. Read by the tests, to prove a fresh read leaves
+        /// nothing behind for a controller it read.
+        /// </summary>
         public static int CachedControllerCount => layerReadCache.Count;
 
-        /// <summary>Whether each controller holds an FX layer control, keyed like layerReadCache: the inspector asks on every removal plan build and the Convert scan once per toggle.</summary>
+        /// <summary>
+        /// Whether each controller holds an FX layer control, keyed like layerReadCache: the inspector asks on every
+        /// removal plan build and the Convert scan once per toggle.
+        /// </summary>
         static readonly Dictionary<(int id, int dirty), bool> layerControlCache = new Dictionary<(int, int), bool>();
 
         /// <summary>How often a controller was walked for an FX layer control instead of answered from the cache. Read by the tests.</summary>
@@ -116,7 +126,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         internal static IReadOnlyList<LayerReadInfo> LayerReadsOf(AnimatorController controller, bool fresh = false) => EntryFor(controller, fresh).List;
 
-        /// <summary>The same reads as LayerReadsOf, keyed by each layer's own name: built once alongside the list itself and reused for as long as the list is, instead of rebuilt by every caller.</summary>
+        /// <summary>
+        /// The same reads as LayerReadsOf, keyed by each layer's own name: built once alongside the list itself and
+        /// reused for as long as the list is, instead of rebuilt by every caller.
+        /// </summary>
         internal static IReadOnlyDictionary<string, LayerReadInfo> LayerReadsByNameOf(AnimatorController controller, bool fresh = false) => EntryFor(controller, fresh).ByName;
 
         static LayerReadCacheEntry EntryFor(AnimatorController controller, bool fresh)
@@ -446,7 +459,11 @@ namespace DocMe.AvatarDoctor.Editor
             return counts;
         }
 
-        /// <summary>What makes a layer unsafe to take out of the build whatever its states look like. Null when nothing does. Shared with RemovalPlanner, which leaves layers out on the same terms. layers and nameCounts are the controller's layers as the caller read them once.</summary>
+        /// <summary>
+        /// What makes a layer unsafe to take out of the build whatever its states look like. Null when nothing does.
+        /// Shared with RemovalPlanner, which leaves layers out on the same terms. layers and nameCounts are the
+        /// controller's layers as the caller read them once.
+        /// </summary>
         static string LayerShapeProblem(AnimatorControllerLayer[] layers, Dictionary<string, int> nameCounts, AnimatorControllerLayer layer, int layerIndex)
         {
             // The build leaves a layer out by name, so a repeated name would take the other layers with it.
@@ -508,7 +525,10 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>True when a parameter driver or a play audio behaviour on a state or state machine of a DIFFERENT layer names this parameter, as its target or as the source it copies from.</summary>
+        /// <summary>
+        /// True when a parameter driver or a play audio behaviour on a state or state machine of a DIFFERENT layer
+        /// names this parameter, as its target or as the source it copies from.
+        /// </summary>
         static bool ParameterDrivenElsewhere(AnimatorControllerLayer[] layers, string paramName, int excludeLayerIndex)
         {
             for (int i = 0; i < layers.Length; i++)
@@ -955,7 +975,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>True when the parameter drives a blend tree, a motion time, a speed, a mirror or a cycle offset parameter anywhere in the controller.</summary>
+        /// <summary>
+        /// True when the parameter drives a blend tree, a motion time, a speed, a mirror or a cycle offset parameter
+        /// anywhere in the controller.
+        /// </summary>
         static bool UsedElsewhere(AnimatorControllerLayer[] layers, string paramName)
         {
             foreach (var layer in layers)
@@ -981,7 +1004,10 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>The state machine and every sub state machine under it. A sub state machine whose object is missing (a bad merge, a hand edited controller) is left out, with everything under it.</summary>
+        /// <summary>
+        /// The state machine and every sub state machine under it. A sub state machine whose object is missing (a bad
+        /// merge, a hand edited controller) is left out, with everything under it.
+        /// </summary>
         internal static IEnumerable<AnimatorStateMachine> StateMachines(AnimatorStateMachine root)
         {
             if (root == null) yield break;
@@ -1002,7 +1028,10 @@ namespace DocMe.AvatarDoctor.Editor
                     if (cs.state != null) yield return cs.state;
         }
 
-        /// <summary>Every transition of a layer's state machine: any-state, entry, and state-to-state, including sub state machines. A transition whose object is missing is left out.</summary>
+        /// <summary>
+        /// Every transition of a layer's state machine: any-state, entry, and state-to-state, including sub state
+        /// machines. A transition whose object is missing is left out.
+        /// </summary>
         internal static IEnumerable<AnimatorTransitionBase> Transitions(AnimatorStateMachine root)
         {
             foreach (var sm in StateMachines(root))

@@ -8,12 +8,9 @@ using VRC.SDK3.Dynamics.Constraint.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Builds one VRCParentConstraint per followed object, on the build clone only, and hands out a source index to
-    /// every toggle or trigger that follows it. Source 0 is always the object's own rest place: the transform it
-    /// already hangs under, at its current local offset. Every entry that names the object adds one more source, so
-    /// two entries following the same object share one constraint instead of fighting over two. Never writes a
-    /// source's weight: that belongs to FollowLayerBuilder alone, the one layer that owns every weight of a given
-    /// constraint.
+    /// Builds one VRCParentConstraint per followed object, on the build copy only. Source 0 is the object's own place,
+    /// and every entry that names the object adds one more, so two entries share one constraint. The weights belong to
+    /// FollowLayerBuilder.
     /// </summary>
     public static class FollowBuilder
     {
@@ -71,7 +68,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>The followed object's own constraint entry, made on first use. Shared with GrabBuilder, which adds one claim of its own per allowed hand to the very same constraint an ordinary follow row would use.</summary>
+        /// <summary>
+        /// The followed object's own constraint entry, made on first use. Shared with GrabBuilder, which adds one claim
+        /// of its own per allowed hand to the very same constraint an ordinary follow row would use.
+        /// </summary>
         internal static FollowConstraint GetOrCreate(FollowPlan plan, GameObject target)
         {
             if (!plan.ByTarget.TryGetValue(target, out var info))
@@ -101,12 +101,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Adds one claim's source. keepOffset reproduces the pose the object has relative to the followed
-        /// transform as the creator posed it in the scene: drop the sword into the hand, switch the entry on, and
-        /// that is where it lands. Off snaps the object onto the followed transform's own origin with no offset,
-        /// which is what a new row starts with, since that is what the grab case wants out of the box. Starts at
-        /// weight 0: FollowLayerBuilder's clips animate it, never this entry's own layer. Shared with GrabBuilder,
-        /// whose own claims add a source the same way, one per allowed hand.
+        /// Adds one claim's source at weight 0; FollowLayerBuilder animates the weight. keepOffset keeps the pose the
+        /// object has beside the followed transform in the scene. Without it the object snaps onto the transform, which
+        /// is what a grab wants.
         /// </summary>
         internal static void AddSource(VRCParentConstraint constraint, GameObject target, Transform follows, bool keepOffset, int index)
         {

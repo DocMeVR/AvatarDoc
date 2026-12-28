@@ -8,7 +8,11 @@ using VRC.SDK3.Avatars.Components;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>One FX layer per condition-driven trigger: Off and On states switched by the planned conditions. A parameter Fade's layer is built here too, in the same order, so the later of two triggers that hold one shape wins whichever of the two kinds each is.</summary>
+    /// <summary>
+    /// One FX layer per condition-driven trigger: Off and On states switched by the planned conditions. A parameter
+    /// Fade's layer is built here too, in the same order, so the later of two triggers that hold one shape wins
+    /// whichever of the two kinds each is.
+    /// </summary>
     public static class TriggerBuilder
     {
         public static List<ModelMessage> Build(AnimatorServicesContext asc, MenuTree tree, IReadOnlyList<TriggerPlan> plans, BaseState baseState, ICollection<string> pinLayerNames = null, PinLayerState pinState = null)
@@ -39,13 +43,10 @@ namespace DocMe.AvatarDoctor.Editor
                 // A trigger whose blend shape targets are all pinned writes nothing outside its pin layer, so the main layer is left out.
                 if (!plan.Entry.HasPins || offContent.Count > 0 || onContent.Count > 0)
                 {
-                    // With Write Defaults off, every property the trigger moves rests once at load and once on the way
-                    // out, in Reset, unless another layer owns it, the same rule a pin layer follows; Off writes
-                    // nothing for it. Only the final pass sees every layer Modular Avatar and VRCFury merge in, so Off
-                    // hands its property values to it. With Write Defaults on, Off writes every property the layer
-                    // animates on every frame anyway, the material's own value when it has no curve, so it keeps the
-                    // rest values itself and a row's off value shows the whole time the trigger rests. With no final
-                    // pass to hand them to, Off keeps them too.
+                    // With Write Defaults off, the trigger's properties rest once at load and once on the way out, in
+                    // Reset, and Off writes nothing. Only the final pass sees the layers Modular Avatar and VRCFury
+                    // add, so Off hands its property values to it. With Write Defaults on, or without a final pass, Off
+                    // keeps them.
                     var rests = pinState != null && !writeDefaults ? offContent.TakePropertyWrites() : new List<(Renderer renderer, string property, float value)>();
                     foreach (var (renderer, property, value) in rests)
                         pinState.PropertyRests.Add(new PinLayerState.PropertyRest { LayerName = name, Renderer = renderer, Property = property, RestValue = value });

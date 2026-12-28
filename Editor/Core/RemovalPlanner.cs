@@ -54,12 +54,9 @@ namespace DocMe.AvatarDoctor.Editor
         public static int PlanCalls { get; private set; }
 
         /// <summary>
-        /// fresh skips every shared, inspector-facing cache (ParameterUsage's and LayerAnalysis's), reading the
-        /// avatar's controllers directly instead: the build's own removal plan passes it, since its clone is
-        /// thrown away as soon as the build ends and must never be answered from, or leave anything behind in,
-        /// whatever the inspector has already cached for the live scene's own controllers. This costs one extra,
-        /// uncached deserialisation pass over the FX controller and every merged one per build; negligible next to
-        /// the rest of what a build already does, and paid only once, not once per avatar in the project.
+        /// fresh reads the avatar's controllers directly instead of through the caches of ParameterUsage and
+        /// LayerAnalysis. The build passes it, because its copy of the avatar is thrown away and must neither read from
+        /// nor add to what the inspector cached.
         /// </summary>
         public static RemovalPlan Plan(MenuTree tree, VRCAvatarDescriptor descriptor, bool fresh = false)
         {
@@ -101,11 +98,9 @@ namespace DocMe.AvatarDoctor.Editor
                 removableLayers.Clear();
             }
 
-            // A layer only goes when every parameter it reads is really freed, and a parameter is only freed when
-            // no layer that stays reads it. Deciding both at once would be circular, so the layer set shrinks until
-            // it stops changing: each pass can only take layers away, never add them back. A parameter that already
-            // has a reason keeps it, so the inspector names what really holds the parameter rather than the layer
-            // that only stayed behind because of it.
+            // A layer goes only when every parameter it reads is freed, and a parameter is freed only when no remaining
+            // layer reads it. So the set of layers shrinks until it stops changing. A parameter that already has a
+            // reason keeps it, so the inspector names what really holds it.
             var decided = candidates.Select(c => Decide(c.name, c.edits, usage, declared, removed, removableLayers, fx)).ToList();
             while (true)
             {
@@ -128,7 +123,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>One parameter's verdict. The checks run in the order the spec lists them, so the reason the inspector shows is always the same one.</summary>
+        /// <summary>
+        /// One parameter's verdict. The checks run in the order the spec lists them, so the reason the inspector shows
+        /// is always the same one.
+        /// </summary>
         static RemovedParameter Decide(string name, List<MenuEdit> edits, ParameterUsage usage, IReadOnlyDictionary<string, VRCExpressionParameters.Parameter> declared,
             IReadOnlyList<MenuItem> removed, IReadOnlyList<string> removableLayers, AnimatorController fx)
         {
@@ -176,17 +174,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// FX layers that read nothing but the candidate names and are safe to leave out whatever their states
-        /// look like. layerReads collects, per layer, which candidate names it reads, so the caller can hold a
-        /// layer back once one of those parameters turns out to stay. What each layer reads is asked from
-        /// LayerAnalysis's own per-controller cache, already keyed by name there, rather than walked or re-keyed
-        /// here: the candidate set is the only thing that changes call to call and the layer's own shape and reads
-        /// never do until the asset reimports. Matched back to fx.layers by the layer's own name rather than by
-        /// position: that cache is kept per controller instance until a reimport, so a layer inserted or removed by
-        /// the Animator window in between would otherwise pair a stale entry with whatever layer now happens to sit
-        /// at that index. Name is already the identity the build itself takes a layer out by (LayerShapeProblem
-        /// refuses a repeated one for the same reason), so keying on it costs nothing this system does not already
-        /// rely on.
+        /// FX layers that read nothing but the candidate names and are safe to leave out. layerReads collects which
+        /// candidates each layer reads, so the caller can keep a layer when one of its parameters has to stay. Cached
+        /// layers are matched by name, not by position, because the Animator window may have inserted or removed one
+        /// since.
         /// </summary>
         static List<string> RemovableLayers(AnimatorController fx, HashSet<string> candidates, Dictionary<string, List<string>> layerReads, bool fresh = false)
         {
@@ -207,7 +198,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Existing, non foreign items a menu edit removes. A foreign item belongs to another tool, which writes it after AvatarDoctor has run.</summary>
+        /// <summary>
+        /// Existing, non foreign items a menu edit removes. A foreign item belongs to another tool, which writes it
+        /// after AvatarDoctor has run.
+        /// </summary>
         static IEnumerable<MenuItem> RemovedItems(MenuNode node)
         {
             foreach (var item in node.Items)

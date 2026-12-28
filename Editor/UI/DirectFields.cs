@@ -10,13 +10,10 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Fields that read their SerializedProperty when they are made and write it back through the same
-    /// SerializedObject, without Unity's binding system in between. The panel is therefore complete in the frame it
-    /// is built, and a refresh reloads the values in place instead of rebuilding. Undo and prefab overrides are
-    /// unchanged: every write still goes through ApplyModifiedProperties. A field built on an entry, a merged
-    /// animator or an installed menu asset of an AvatarDoc keeps that item's id beside its path and finds the item
-    /// again by it whenever it reads or writes: while a typed value waits to be saved the panel is not rebuilt,
-    /// and an Undo or a removal in front of the item moves it to another place in its list.
+    /// Fields that read and write their SerializedProperty directly, without Unity's binding system, so a panel is
+    /// complete in the frame it is built and a refresh only reloads values. Undo and prefab overrides work as usual. A
+    /// field of a list item finds it again by the item's id, because an undo or a removal can move it while a typed
+    /// value waits to be saved.
     /// </summary>
     public sealed class DirectFields
     {
@@ -82,7 +79,10 @@ namespace DocMe.AvatarDoctor.Editor
             return field;
         }
 
-        /// <summary>A toggle that shows and writes the negation of the property, such as "In menu" over a stored hiddenFromMenu flag: old data with the field left at its default reads as the switch being on.</summary>
+        /// <summary>
+        /// A toggle that shows and writes the negation of the property, such as "In menu" over a stored hiddenFromMenu
+        /// flag: old data with the field left at its default reads as the switch being on.
+        /// </summary>
         public Toggle ToggleInverted(SerializedProperty property, string label, Action commit = null)
         {
             var path = property.propertyPath;
@@ -156,7 +156,11 @@ namespace DocMe.AvatarDoctor.Editor
             return field;
         }
 
-        /// <summary>An object field whose target is on the avatar rather than an asset: the selector button opens AvatarObjectPicker instead of Unity's scene wide one, but every write still goes through this field's own callback, exactly like a drop.</summary>
+        /// <summary>
+        /// An object field whose target is on the avatar rather than an asset: the selector button opens
+        /// AvatarObjectPicker instead of Unity's scene wide one, but every write still goes through this field's own
+        /// callback, exactly like a drop.
+        /// </summary>
         public ObjectField ObjectOnAvatar<T>(SerializedProperty property, string label, Func<Transform> avatarRoot, PickKind kind, Action commit = null) where T : UnityEngine.Object
         {
             var field = Object<T>(property, label, commit, allowSceneObjects: true);
@@ -164,7 +168,10 @@ namespace DocMe.AvatarDoctor.Editor
             return field;
         }
 
-        /// <summary>A Vector3 field, such as a local offset a Scene view handle can also write directly on the object: Reload still picks it up since it re-reads through the SerializedObject.</summary>
+        /// <summary>
+        /// A Vector3 field, such as a local offset a Scene view handle can also write directly on the object: Reload
+        /// still picks it up since it re-reads through the SerializedObject.
+        /// </summary>
         public Vector3Field Vector3(SerializedProperty property, string label, Action commit = null)
         {
             var path = property.propertyPath;
@@ -195,7 +202,10 @@ namespace DocMe.AvatarDoctor.Editor
             return field;
         }
 
-        /// <summary>An enum property as a segmented choice, one item per value in order, written back by position. The caller gives the row its own label.</summary>
+        /// <summary>
+        /// An enum property as a segmented choice, one item per value in order, written back by position. The caller
+        /// gives the row its own label.
+        /// </summary>
         public SegmentedChoice EnumSegments(SerializedProperty property, IReadOnlyList<string> labels, Action commit = null)
         {
             var path = property.propertyPath;
@@ -206,17 +216,17 @@ namespace DocMe.AvatarDoctor.Editor
             return choice;
         }
 
-        /// <summary>Matches one array element inside an otherwise plain property path, such as "entries.Array.data[750]" or "entries.Array.data[750].name": the shape every path into one of an AvatarDoc's own entry, group, animator, menu asset or parameter lists takes, since none of the fields this class hands out reach into a second, nested array.</summary>
+        /// <summary>
+        /// Matches one array element inside an otherwise plain property path, such as "entries.Array.data[750]" or
+        /// "entries.Array.data[750].name": the shape every path into one of an AvatarDoc's own entry, group, animator,
+        /// menu asset or parameter lists takes, since none of the fields this class hands out reach into a second,
+        /// nested array.
+        /// </summary>
         static readonly Regex ArrayElementPath = new Regex(@"^([^.]+)\.Array\.data\[(\d+)\](?:\.(.+))?$");
 
         /// <summary>
-        /// The property a stored path names. A plain SerializedObject.FindProperty walks the property tree by name
-        /// for every segment of the path, which is cheap for a short path but, for a path that reaches into one
-        /// element of a large array (an entry deep in a component with hundreds of them), was measured costing
-        /// several milliseconds a field: a panel of six or seven fields reloading a row that far into the array
-        /// added up to the whole detail panel taking tens of milliseconds to show, though nothing about the row
-        /// itself was large. GetArrayElementAtIndex reaches the same element directly, so the array segment is
-        /// resolved that way instead; everything before and after it still resolves by name, exactly as before.
+        /// The property a stored path names. The array element is fetched by index, because FindProperty walks the path
+        /// by name and took several milliseconds per field deep inside an array of hundreds of entries.
         /// </summary>
         SerializedProperty Resolve(string path, Anchor anchor)
         {
@@ -230,7 +240,10 @@ namespace DocMe.AvatarDoctor.Editor
             return match.Groups[3].Success ? element.FindPropertyRelative(match.Groups[3].Value) : element;
         }
 
-        /// <summary>The anchor of the list item a path runs through, or null for a path that is not under an item with an id, or for an item that has none.</summary>
+        /// <summary>
+        /// The anchor of the list item a path runs through, or null for a path that is not under an item with an id, or
+        /// for an item that has none.
+        /// </summary>
         Anchor AnchorOf(string path)
         {
             if (!(serializedObject.targetObject is AvatarDoc)) return null;
@@ -245,7 +258,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static string IdAt(SerializedProperty array, int index) => array.GetArrayElementAtIndex(index).FindPropertyRelative("id")?.stringValue;
 
-        /// <summary>Where the anchor's item sits in the array now: the place it was last found at when it is still there, else wherever its id is. -1 when no item has it any more.</summary>
+        /// <summary>
+        /// Where the anchor's item sits in the array now: the place it was last found at when it is still there, else
+        /// wherever its id is. -1 when no item has it any more.
+        /// </summary>
         static int Locate(Anchor anchor, SerializedProperty array)
         {
             int size = array.arraySize;
@@ -278,7 +294,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         public void Write(string path, Action<SerializedProperty> write, Action commit) => Write(path, null, write, commit);
 
-        /// <summary>Refuses a locked component's entry data, and an item that is no longer in its list: a write meant for it must not land on whichever item took its place.</summary>
+        /// <summary>
+        /// Refuses a locked component's entry data, and an item that is no longer in its list: a write meant for it
+        /// must not land on whichever item took its place.
+        /// </summary>
         void Write(string path, Anchor anchor, Action<SerializedProperty> write, Action commit)
         {
             if (Refuses(path)) return;
@@ -310,7 +329,10 @@ namespace DocMe.AvatarDoctor.Editor
             loaders.Add(() => { if (!Editing(field)) load(); });
         }
 
-        /// <summary>Whether the focus sits in this field, so a reload would pull what is being typed out from under it. Shared with the target lists, whose rows reload the same way.</summary>
+        /// <summary>
+        /// Whether the focus sits in this field, so a reload would pull what is being typed out from under it. Shared
+        /// with the target lists, whose rows reload the same way.
+        /// </summary>
         internal static bool Editing(VisualElement field)
         {
             var focused = field.panel?.focusController?.focusedElement as VisualElement;

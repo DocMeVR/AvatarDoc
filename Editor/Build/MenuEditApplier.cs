@@ -125,7 +125,11 @@ namespace DocMe.AvatarDoctor.Editor
             menu.controls.Insert(MenuEdits.ClampPosition(position, menu.controls.Count), control);
         }
 
-        /// <summary>An existing submenu of parent by plain name, or a new saved asset added as a control of parent. Either way, parent counts as touched: it either linked to an existing submenu or grew a new control. A submenu another tool pushed onto an overflow page is found there rather than made a second time.</summary>
+        /// <summary>
+        /// An existing submenu of parent by plain name, or a new saved asset added as a control of parent. Either way,
+        /// parent counts as touched: it either linked to an existing submenu or grew a new control. A submenu another
+        /// tool pushed onto an overflow page is found there rather than made a second time.
+        /// </summary>
         static VRCExpressionsMenu FindOrCreateSubmenu(VRCExpressionsMenu parent, string name, List<VRCExpressionsMenu> menus, HashSet<VRCExpressionsMenu> touched, Action<VRCExpressionsMenu> save)
         {
             if (parent.controls == null) parent.controls = new List<VRCExpressionsMenu.Control>();
@@ -170,13 +174,19 @@ namespace DocMe.AvatarDoctor.Editor
             return final || !edit.move || PathExists(root, MenuModel.SplitPath(edit.targetPath));
         }
 
-        /// <summary>True when every segment of targetPath already names a submenu, so a move into it creates nothing. An empty path is the root, which always exists.</summary>
+        /// <summary>
+        /// True when every segment of targetPath already names a submenu, so a move into it creates nothing. An empty
+        /// path is the root, which always exists.
+        /// </summary>
         static bool PathExists(VRCExpressionsMenu root, string[] targetPath)
         {
             return Walk(root, targetPath, false) != null || Walk(root, targetPath, true) != null;
         }
 
-        /// <summary>The menu targetPath names, walking from root, or null when a segment does not exist. With pages transparent, a segment may sit inside an overflow page of the level it belongs to.</summary>
+        /// <summary>
+        /// The menu targetPath names, walking from root, or null when a segment does not exist. With pages transparent,
+        /// a segment may sit inside an overflow page of the level it belongs to.
+        /// </summary>
         static VRCExpressionsMenu Walk(VRCExpressionsMenu root, string[] targetPath, bool pagesTransparent)
         {
             var current = root;
@@ -308,7 +318,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Finds the control a menu edit's source names, walking submenu links from root with a visited set so a cycle in the real assets stops instead of hanging.</summary>
+        /// <summary>
+        /// Finds the control a menu edit's source names, walking submenu links from root with a visited set so a cycle
+        /// in the real assets stops instead of hanging.
+        /// </summary>
         static bool Locate(VRCExpressionsMenu root, MenuEdit edit, out VRCExpressionsMenu parent, out int index, out VRCExpressionsMenu.Control control)
         {
             var targetPath = string.Join("/", edit.source ?? new List<string>());
@@ -354,7 +367,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A page another tool (or AvatarDoctor itself) added to carry the controls past the SDK limit: a submenu control with no parameter, named "More" (Modular Avatar and AvatarDoctor) or "Next" (VRCFury).</summary>
+        /// <summary>
+        /// A page another tool (or AvatarDoctor itself) added to carry the controls past the SDK limit: a submenu
+        /// control with no parameter, named "More" (Modular Avatar and AvatarDoctor) or "Next" (VRCFury).
+        /// </summary>
         static bool IsOverflowPage(VRCExpressionsMenu.Control control)
         {
             if (control.type != VRCExpressionsMenu.Control.ControlType.SubMenu || control.subMenu == null) return false;

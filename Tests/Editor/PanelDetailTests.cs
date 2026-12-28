@@ -8,10 +8,10 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The design pass from the creator's real screenshots. One test per finding that can be
-    /// measured, against a real, laid out panel (LayoutProbe) wherever position or clipping is what changed.
+    /// Details of the panels that are easy to break: singular and plural, chips and captions in line, nothing clipped at
+    /// narrow widths. Positions are measured in a real, laid out panel (LayoutProbe).
     /// </summary>
-    public class DesignPassTests
+    public class PanelDetailTests
     {
         TestAvatar avatar;
 
@@ -33,8 +33,6 @@ namespace DocMe.AvatarDoctor.Editor
 
         AvatarDoctorView View(AvatarDoc menu) => new AvatarDoctorView(new SerializedObject(menu), menu);
 
-        // ---- finding 1: plurals -------------------------------------------------------------------------------
-
         [Test]
         public void CountHelperPicksTheRealSingularOrPlural()
         {
@@ -43,7 +41,7 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(UiText.Count(0, "ad.ui.ready.problems.one", "ad.ui.ready.problems"), Is.EqualTo("0 problems"));
         }
 
-        /// <summary>Every pair this task's plural fix touched: neither string reads "(s)", and the two texts actually differ.</summary>
+        /// <summary>No text reads "(s)", and each singular differs from its plural.</summary>
         [Test]
         public void EveryTouchedCountStringHasARealPairAndNoParenS()
         {
@@ -94,8 +92,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(line.text, Does.Not.Contain("1 menu controls"));
         }
 
-        // ---- finding 4: the finding bar never clips ------------------------------------------------------------
-
         [Test]
         public void FilterMenuNeverClipsAtTheNarrowestWidths()
         {
@@ -115,8 +111,6 @@ namespace DocMe.AvatarDoctor.Editor
                 }, width, 900f);
             }
         }
-
-        // ---- finding 5: one chip rule -------------------------------------------------------------------------
 
         [Test]
         public void EveryRowChipSharesOneHeight()
@@ -158,15 +152,10 @@ namespace DocMe.AvatarDoctor.Editor
             }, 400f, 900f);
         }
 
-        // ---- finding 6: row actions stay on the selected row only -----------------------------------------------
-
         [Test]
-        public void OnlyTheSelectedRowKeepsVisibleActionsAfterARefresh()
+        public void NoRowShowsActionButtonsAfterARefresh()
         {
-            // Kept under its old name: the row's own visible action buttons this test used to guard against a
-            // pooled row wrongly keeping are gone at every selection now, Move to,
-            // Duplicate and Delete having all moved to the right click menu, so a refresh has nothing of the kind
-            // left to leak onto the wrong row. This confirms the removal itself instead.
+            // Every row action lives in the right click menu.
             var menu = avatar.AddMenu();
             var a = menu.AddEntry(EntryKind.Toggle, "Eyes");
             a.objects.Add(new ObjectTarget { target = avatar.Hat });
@@ -186,8 +175,6 @@ namespace DocMe.AvatarDoctor.Editor
                     "no row draws a row-actions container any more, selected or not, before or after a refresh");
             }, 400f, 900f);
         }
-
-        // ---- finding 7: Tags gets its own row -------------------------------------------------------------------
 
         [Test]
         public void TagsIsItsOwnLabelledRowUnderStyle()
@@ -213,8 +200,6 @@ namespace DocMe.AvatarDoctor.Editor
             }, 360f, 900f);
         }
 
-        // ---- finding 9: 8px between sections -------------------------------------------------------------------
-
         [Test]
         public void SectionsAreEightPixelsApart()
         {
@@ -233,8 +218,6 @@ namespace DocMe.AvatarDoctor.Editor
                     "the gap between one section's last element and the next section's header is 8px");
             });
         }
-
-        // ---- finding 10: Mode sits right under the When source row ----------------------------------------------
 
         [Test]
         public void ModeSitsRightUnderTheWhenSourceRowThenFullyOnAt()
@@ -261,8 +244,6 @@ namespace DocMe.AvatarDoctor.Editor
                 Assert.That(anchor.worldBound.y, Is.LessThan(fires.worldBound.y), "the Fires summary comes after the contact fields");
             });
         }
-
-        // ---- finding 11: Touched by and Who wrap at the field column --------------------------------------------
 
         [Test]
         public void TouchedByAndWhoWrapAtTheFieldColumn()
@@ -300,8 +281,6 @@ namespace DocMe.AvatarDoctor.Editor
             }, 360f, 900f);
         }
 
-        // ---- finding 12: Tips gets its own caption --------------------------------------------------------------
-
         [Test]
         public void TipsButtonHasItsOwnCaptionAtTheFieldColumn()
         {
@@ -323,8 +302,6 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        // ---- finding 13: no glyph on the empty state --------------------------------------------------------
-
         [Test]
         public void EmptyDetailPanelTitleCarriesNoGlyph()
         {
@@ -341,8 +318,6 @@ namespace DocMe.AvatarDoctor.Editor
             view.Tree.SelectEntry(hat.id);
             Assert.That(glyph.ClassListContains("ad-hidden"), Is.False, "a real selection shows its own kind glyph again");
         }
-
-        // ---- finding 14: Quick start reads as a real control ----------------------------------------------------
 
         [Test]
         public void QuickStartIsAFlatButtonNotAnItalicLink()

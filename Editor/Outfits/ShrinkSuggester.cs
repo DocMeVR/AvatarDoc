@@ -7,7 +7,10 @@ using UnityEngine;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Suggests blend shapes on the avatar's other meshes that a piece's name matches, so the wizard can offer a shrink target for skin under clothing. Pure and cheap: safe to call on every piece change.</summary>
+    /// <summary>
+    /// Suggests blend shapes on the avatar's other meshes that a piece's name matches, so the wizard can offer a shrink
+    /// target for skin under clothing. Pure and cheap: safe to call on every piece change.
+    /// </summary>
     public static class ShrinkSuggester
     {
         static readonly string[] Prefixes = { "shrink", "hide", "off", "kisekae", "cloth" };

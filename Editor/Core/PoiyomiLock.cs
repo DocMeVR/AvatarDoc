@@ -33,7 +33,10 @@ namespace DocMe.AvatarDoctor.Editor
             return IsPoiyomi(root) && root.shader.name.StartsWith(LockedPrefix, StringComparison.Ordinal);
         }
 
-        /// <summary>The material Poiyomi locks for this one: a variant is locked through the top of its parent chain, with that material's name and tags.</summary>
+        /// <summary>
+        /// The material Poiyomi locks for this one: a variant is locked through the top of its parent chain, with that
+        /// material's name and tags.
+        /// </summary>
         public static Material Root(Material material)
         {
             var root = material;
@@ -46,7 +49,10 @@ namespace DocMe.AvatarDoctor.Editor
             return root;
         }
 
-        /// <summary>Trimmed, spaces removed, and every byte of its UTF-8 form that is not A to Z, a to z, _ or 0 to 9 written as two upper case hex digits.</summary>
+        /// <summary>
+        /// Trimmed, spaces removed, and every byte of its UTF-8 form that is not A to Z, a to z, _ or 0 to 9 written as
+        /// two upper case hex digits.
+        /// </summary>
         public static string CleanName(string name)
         {
             var bytes = Encoding.UTF8.GetBytes((name ?? "").Trim().Replace(" ", ""));
@@ -76,7 +82,10 @@ namespace DocMe.AvatarDoctor.Editor
             return CleanName(root.GetTag(SuffixTag, false, root.name));
         }
 
-        /// <summary>The material's mark for a property, read from the root of a variant: "" none, "1" animated, "2" renamed. A texture's tiling is marked with its texture.</summary>
+        /// <summary>
+        /// The material's mark for a property, read from the root of a variant: "" none, "1" animated, "2" renamed. A
+        /// texture's tiling is marked with its texture.
+        /// </summary>
         public static string Mark(Material material, string property) => Root(material).GetTag(MarkedName(material, property) + AnimatedTag, false, "");
 
         /// <summary>The name a mark is kept under: the texture for its tiling "&lt;texture&gt;_ST", the property itself otherwise.</summary>
@@ -97,7 +106,10 @@ namespace DocMe.AvatarDoctor.Editor
             => Root(material).GetTag(name + AnimatedTag, false, "") == "2"
                && !name.EndsWith("UV", StringComparison.Ordinal) && !name.EndsWith("Pan", StringComparison.Ordinal) && !name.EndsWith(AnimatedTag, StringComparison.Ordinal);
 
-        /// <summary>The name Poiyomi animates this property under once it locked the material, or null when the name stays. A texture's tiling "&lt;texture&gt;_ST" becomes "&lt;texture&gt;_&lt;suffix&gt;_ST".</summary>
+        /// <summary>
+        /// The name Poiyomi animates this property under once it locked the material, or null when the name stays. A
+        /// texture's tiling "&lt;texture&gt;_ST" becomes "&lt;texture&gt;_&lt;suffix&gt;_ST".
+        /// </summary>
         public static string RenamedName(Material material, string property)
         {
             if (!IsPoiyomi(material) || string.IsNullOrEmpty(property)) return null;
@@ -109,7 +121,10 @@ namespace DocMe.AvatarDoctor.Editor
             return Renames(material, property) ? property + "_" + Suffix(material) : null;
         }
 
-        /// <summary>The name this property had before Poiyomi renamed it, when it is already a renamed name (one picked from a locked material); null otherwise.</summary>
+        /// <summary>
+        /// The name this property had before Poiyomi renamed it, when it is already a renamed name (one picked from a
+        /// locked material); null otherwise.
+        /// </summary>
         static string OriginalName(Material material, string property)
         {
             if (!IsPoiyomi(material) || string.IsNullOrEmpty(property)) return null;
@@ -151,12 +166,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Every name a curve for this property is written under on the renderer, with the material whose own value a
-        /// rest of that name is read from (null: the value of the first material, as for the name itself). First the
-        /// name itself; then for each Poiyomi material, the renderer's own and the ones swapped onto it, the name it
-        /// renames the property to once locked. A name picked from a locked material also gets its original name while
-        /// the material is unlocked, so it works in Play mode too, unless another material would still animate that
-        /// original name in game (OtherAnimates).
+        /// Every name a curve for this property is written under, each with the material its rest value is read from
+        /// (null: the first material). The name itself comes first, then the name each Poiyomi material gives it once
+        /// locked. A name picked from a locked material also gets its original name, so it works in Play mode, unless
+        /// another material would animate that name in game (OtherAnimates).
         /// </summary>
         public static List<(string name, Material source)> CurveTargets(Renderer renderer, string property, IEnumerable<Material> swapped = null)
         {
@@ -200,10 +213,16 @@ namespace DocMe.AvatarDoctor.Editor
         public static List<string> CurveNames(Renderer renderer, string property, IEnumerable<Material> swapped = null)
             => CurveTargets(renderer, property, swapped).Select(t => t.name).ToList();
 
-        /// <summary>The unlocked Poiyomi materials (the roots of variants) on the renderer or swapped onto it that have the property and do not mark it: Poiyomi fixes it at its value when it locks them at upload.</summary>
+        /// <summary>
+        /// The unlocked Poiyomi materials (the roots of variants) on the renderer or swapped onto it that have the
+        /// property and do not mark it: Poiyomi fixes it at its value when it locks them at upload.
+        /// </summary>
         public static List<Material> Unmarked(Renderer renderer, string property, IEnumerable<Material> swapped = null) => Fixed(renderer, property, swapped, locked: false);
 
-        /// <summary>The locked Poiyomi materials (the roots of variants) on the renderer or swapped onto it that fixed the property at its value: only unlocking, marking and locking again changes that.</summary>
+        /// <summary>
+        /// The locked Poiyomi materials (the roots of variants) on the renderer or swapped onto it that fixed the
+        /// property at its value: only unlocking, marking and locking again changes that.
+        /// </summary>
         public static List<Material> Baked(Renderer renderer, string property, IEnumerable<Material> swapped = null) => Fixed(renderer, property, swapped, locked: true);
 
         static List<Material> Fixed(Renderer renderer, string property, IEnumerable<Material> swapped, bool locked)
@@ -228,7 +247,11 @@ namespace DocMe.AvatarDoctor.Editor
             return found;
         }
 
-        /// <summary>A property Poiyomi's lock leaves alone, a texture's tiling with its texture: a name ending in Animated, a display name ending in NL, a DoNotLock attribute, or a value that is not a texture but flagged as unchangeable texture data.</summary>
+        /// <summary>
+        /// A property Poiyomi's lock leaves alone, a texture's tiling with its texture: a name ending in Animated, a
+        /// display name ending in NL, a DoNotLock attribute, or a value that is not a texture but flagged as
+        /// unchangeable texture data.
+        /// </summary>
         static bool NeverLocked(Material material, string property)
         {
             var name = MarkedName(material, property);

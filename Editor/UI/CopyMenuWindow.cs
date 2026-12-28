@@ -44,7 +44,10 @@ namespace DocMe.AvatarDoctor.Editor
             window.Show();
         }
 
-        /// <summary>Gives the window what it copies and builds the panel. Tests call this after ScriptableObject.CreateInstance, so no real window shows.</summary>
+        /// <summary>
+        /// Gives the window what it copies and builds the panel. Tests call this after ScriptableObject.CreateInstance,
+        /// so no real window shows.
+        /// </summary>
         public void Init(CopyDraft value)
         {
             draft = value ?? new CopyDraft();
@@ -170,8 +173,6 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>An avatar's name, then the place under it: "Avatar/MenuAddon", or the avatar's name alone for its root.</summary>
         static string Place(Transform root, string path) => string.IsNullOrEmpty(path) ? root.name : root.name + "/" + path;
 
-        // ---- the other avatar --------------------------------------------------------------------------------------
-
         void BuildTarget(VisualElement body)
         {
             var targets = MenuCopy.Targets(draft.source);
@@ -204,8 +205,6 @@ namespace DocMe.AvatarDoctor.Editor
                 body.Add(none);
             }
         }
-
-        // ---- where it goes -----------------------------------------------------------------------------------------
 
         void BuildWhere(VisualElement body)
         {
@@ -261,8 +260,6 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         static string ComponentName(int index) => string.Format(L.Text("ad.ui.copy_to.replace.item"), index + 1);
-
-        // ---- the objects it uses -----------------------------------------------------------------------------------
 
         void BuildObjects(VisualElement body)
         {
@@ -352,8 +349,6 @@ namespace DocMe.AvatarDoctor.Editor
 
         static string Uses(IEnumerable<string> uses) => L.JoinList(uses.Select(L.Quoted));
 
-        // ---- the checks --------------------------------------------------------------------------------------------
-
         void BuildChecks(VisualElement body)
         {
             var title = new Label(L.Text("ad.ui.copy_to.checks")) { name = "ad-copy-checks" };
@@ -373,8 +368,6 @@ namespace DocMe.AvatarDoctor.Editor
                 body.Add(WarnBox("ad-copy-check-" + i, string.Format(L.Text(key), L.Quoted(check.Renderer.name), value, Uses(check.Uses))));
             }
         }
-
-        // ---- building blocks ---------------------------------------------------------------------------------------
 
         /// <summary>A row with its caption at the label column; the caption carries the tooltip of the control after it.</summary>
         static VisualElement Row(string rowName, string labelKey)

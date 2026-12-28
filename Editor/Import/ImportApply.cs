@@ -88,7 +88,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result.OrderBy(c => c.MergeDraft != null ? 1 : 0).ToList();
         }
 
-        /// <summary>The expanded candidates split into what has to succeed or fail together: one list per group, and one of its own for every candidate that belongs to no group.</summary>
+        /// <summary>
+        /// The expanded candidates split into what has to succeed or fail together: one list per group, and one of its
+        /// own for every candidate that belongs to no group.
+        /// </summary>
         static List<List<ImportCandidate>> Batches(IReadOnlyList<ImportCandidate> chosen)
         {
             var batches = new List<List<ImportCandidate>>();
@@ -427,7 +430,10 @@ namespace DocMe.AvatarDoctor.Editor
             };
         }
 
-        /// <summary>The menu edit that names the item being converted, wherever on the avatar it lives, and the component holding it. Matched on the same (plain path, occurrence) pair MenuEditing writes.</summary>
+        /// <summary>
+        /// The menu edit that names the item being converted, wherever on the avatar it lives, and the component
+        /// holding it. Matched on the same (plain path, occurrence) pair MenuEditing writes.
+        /// </summary>
         static MenuEdit FindEdit(AvatarDoc menu, MenuTree tree, ImportCandidate candidate, out AvatarDoc owner)
         {
             owner = null;
@@ -477,7 +483,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>The component being converted into first, then the others on the avatar. A disabled other is left out: the tree never showed its edits, so converting must neither carry one over nor be stopped by it.</summary>
+        /// <summary>
+        /// The component being converted into first, then the others on the avatar. A disabled other is left out: the
+        /// tree never showed its edits, so converting must neither carry one over nor be stopped by it.
+        /// </summary>
         static IEnumerable<AvatarDoc> ComponentsOf(AvatarDoc menu)
         {
             yield return menu;
@@ -487,7 +496,10 @@ namespace DocMe.AvatarDoctor.Editor
                 if (other != menu && !MenuModel.IsDisabled(other)) yield return other;
         }
 
-        /// <summary>Layer names already left out of the build, from every AvatarDoc on the avatar, or from this one alone when it sits outside an avatar.</summary>
+        /// <summary>
+        /// Layer names already left out of the build, from every AvatarDoc on the avatar, or from this one alone when
+        /// it sits outside an avatar.
+        /// </summary>
         static HashSet<string> ConvertedLayers(AvatarDoc menu)
         {
             var root = AvatarPlanCache.RootOf(menu);
@@ -505,7 +517,12 @@ namespace DocMe.AvatarDoctor.Editor
             return copy;
         }
 
-        /// <summary>Undoes an FX layer import: drops its entry from removedLayers and removes the hiding menu edit by the id the import recorded for it, so the old control shows again. No rescanning: the edit id is stored precisely so this never has to guess which edit belongs to which layer. The FX layer asset was never touched, so nothing else needs restoring.</summary>
+        /// <summary>
+        /// Undoes an FX layer import: drops its entry from removedLayers and removes the hiding menu edit by the id the
+        /// import recorded for it, so the old control shows again. No rescanning: the edit id is stored precisely so
+        /// this never has to guess which edit belongs to which layer. The FX layer asset was never touched, so nothing
+        /// else needs restoring.
+        /// </summary>
         public static bool RestoreLayer(AvatarDoc menu, string layerName)
         {
             if (EntryEditing.Refuses(menu) || string.IsNullOrEmpty(layerName)) return false;

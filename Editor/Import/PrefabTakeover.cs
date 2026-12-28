@@ -18,7 +18,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// </summary>
     public static class PrefabTakeover
     {
-        /// <summary>Scans the avatar. The candidates found so far are read, never changed except to join a group: a set the merge importer already claimed keeps its own merged animator candidate.</summary>
+        /// <summary>
+        /// Scans the avatar. The candidates found so far are read, never changed except to join a group: a set the
+        /// merge importer already claimed keeps its own merged animator candidate.
+        /// </summary>
         public static List<ImportCandidate> Scan(Transform avatarRoot, MenuTree tree, IReadOnlyList<ImportCandidate> found = null)
         {
             var result = new List<ImportCandidate>();
@@ -179,7 +182,10 @@ namespace DocMe.AvatarDoctor.Editor
             return declaration;
         }
 
-        /// <summary>The type a declaration takes: the sync type Modular Avatar states, else the merged controller's own, else what the menu asset's controls imply.</summary>
+        /// <summary>
+        /// The type a declaration takes: the sync type Modular Avatar states, else the merged controller's own, else
+        /// what the menu asset's controls imply.
+        /// </summary>
         static PlannedType TypeOf(ParameterConfig config, AnimatorController controller, VRCExpressionsMenu asset)
         {
             switch (config.syncType)

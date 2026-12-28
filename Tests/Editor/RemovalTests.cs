@@ -265,7 +265,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Takes the Undo records Unity's animator calls left for these objects off the shared Undo stack, before the objects are destroyed. A destroyed one is skipped.</summary>
+        /// <summary>
+        /// Takes the Undo records Unity's animator calls left for these objects off the shared Undo stack, before the
+        /// objects are destroyed. A destroyed one is skipped.
+        /// </summary>
         static void ClearUndoOf(params Object[] made)
         {
             foreach (var obj in made)

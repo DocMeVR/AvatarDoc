@@ -3,10 +3,16 @@ using UnityEngine.UIElements;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>One dismissible first-use line at the top of a panel kind: what it is for and the first thing to do, gone for good once its close cross is clicked.</summary>
+    /// <summary>
+    /// One dismissible first-use line at the top of a panel kind: what it is for and the first thing to do, gone for
+    /// good once its close cross is clicked.
+    /// </summary>
     public static class TipBanner
     {
-        /// <summary>Builds the tip for tipKind, or null when it was already dismissed: nothing at all is added to the panel in that case, rather than an empty row.</summary>
+        /// <summary>
+        /// Builds the tip for tipKind, or null when it was already dismissed: nothing at all is added to the panel in
+        /// that case, rather than an empty row.
+        /// </summary>
         public static VisualElement Build(AvatarDoctorView owner, string tipKind, string textKey)
         {
             if (owner.TipStore.IsDismissed(tipKind)) return null;

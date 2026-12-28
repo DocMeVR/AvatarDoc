@@ -57,7 +57,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Read only: NDMF's saved language and the editor's current one are exactly as the test found them. Called at the end of each test, since the runner does not count a failing TearDown.</summary>
+        /// <summary>
+        /// Read only: NDMF's saved language and the editor's current one are exactly as the test found them. Called at
+        /// the end of each test, since the runner does not count a failing TearDown.
+        /// </summary>
         void AssertRealLanguageUntouched()
         {
             Assert.That(EditorPrefs.HasKey(NdmfLanguageKey), Is.EqualTo(realHadKey), "NDMF's saved language key was touched");
@@ -132,8 +135,6 @@ namespace DocMe.AvatarDoctor.Editor
 
         static VisualElement Focused(VisualElement inPanel) => inPanel.focusController?.focusedElement as VisualElement;
 
-        // ---- the texts -----------------------------------------------------------------------------------------
-
         [Test]
         public void EnglishShowsForAKeyALanguageLacks()
         {
@@ -203,8 +204,6 @@ namespace DocMe.AvatarDoctor.Editor
             foreach (var file in LanguageTables.Files())
                 Assert.That(LanguagePrefs.RegisteredLanguages, Does.Contain(file.Code.ToLowerInvariant()), file.Path + " must be in NDMF's language list, so its switcher and Modular Avatar's offer it");
         }
-
-        // ---- the picker ----------------------------------------------------------------------------------------
 
         [Test]
         public void TheNamesAreEachLanguagesOwn()
@@ -569,8 +568,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(L.LanguageListenerCount, Is.EqualTo(listeners), "closed windows and a destroyed inspector let go");
             AssertRealLanguageUntouched();
         }
-
-        // ---- NDMF's font -----------------------------------------------------------------------------------------
 
         [Test]
         public void EveryNewPartOfAViewGetsNdmfsFontExceptInEnglish()

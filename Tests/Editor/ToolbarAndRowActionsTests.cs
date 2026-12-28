@@ -10,12 +10,7 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The slim toolbar's four add buttons and its "+ More" list. An earlier version rebuilt the same
-    /// top bar with the right Unity control for each job (a real Toolbar, ToolbarButton, ToolbarMenu, ToolbarToggle
-    /// and ToolbarSearchField) and gave Move to, Duplicate and Delete built in icons on the row's own visible
-    /// buttons; those tests lived here too. A later version replaced every one of those mixed control types with a
-    /// single ToolbarButton and moved every row action to the right click menu, so the tests below now check the
-    /// one control type and RowActions as the menu's own single source instead.
+    /// The toolbar's add buttons, its "+ More" list, and the row actions of the right click menu.
     /// </summary>
     public class ToolbarAndRowActionsTests
     {
@@ -86,9 +81,8 @@ namespace DocMe.AvatarDoctor.Editor
 
             var actionsBar = view.Tree.Q<VisualElement>("ad-toolbar-actions");
             Assert.That(actionsBar, Is.TypeOf<Toolbar>(), "the actions bar is a real Unity Toolbar");
-            // Every action, including the two dropdowns and the wheel, is the same ToolbarButton: the one control
-            // type is what keeps every item's text on one shared baseline, which mixing ToolbarMenu, ToolbarToggle
-            // and ToolbarSearchField in with ToolbarButton could not do on the creator's own screen.
+            // One control type for every item keeps their text on one line. Unity's ToolbarMenu, ToolbarToggle and
+            // ToolbarSearchField each sit a little differently.
             Assert.That(view.Tree.Q<Button>("ad-add-toggle"), Is.TypeOf<ToolbarButton>());
             Assert.That(view.Tree.Q<Button>("ad-add-radial"), Is.TypeOf<ToolbarButton>());
             Assert.That(view.Tree.Q<Button>("ad-add-submenu"), Is.TypeOf<ToolbarButton>());
@@ -117,12 +111,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         [Test]
-        public void RowActionsAreIconButtonsWithTooltips()
+        public void EveryRowActionHasALabelATooltipAndAnAction()
         {
-            // The row's own visible icon buttons are gone (Part B): Rename, Duplicate, Move to and Delete now
-            // live in the right click menu only, reading this same list. What used to be an icon-or-text check on
-            // a rendered button is now a check that every one of the menu's own actions still carries a real
-            // label, a real tooltip and a real action to run.
             var menu = avatar.AddMenu();
             var hat = menu.AddEntry(EntryKind.Toggle, "Hat");
             hat.objects.Add(new ObjectTarget { target = avatar.Hat });
@@ -207,8 +197,7 @@ namespace DocMe.AvatarDoctor.Editor
 
             int before = menu.animators.Count;
             items.First(i => i.NameKey == "ad.ui.add.animator").Run();
-            // Run() is exactly the same delegate the (now hidden) "+ Animator" button already called: it adds an
-            // empty merge to fill in afterward, the same as before this task moved the button into this menu.
+            // It adds an empty merge, which the creator fills in afterwards.
             Assert.That(menu.animators.Count, Is.EqualTo(before + 1));
         }
 
@@ -263,12 +252,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         [Test]
-        public void TheSelectedRowCollapsesToOneMoreButtonWhenNarrow()
+        public void RowsHaveNoActionButtonsAtAnyWidth()
         {
-            // Kept under its old name, repurposed: the row's own trailing action buttons this test used to
-            // collapse are gone at every width now, Move to, Duplicate and Delete having all moved to the right
-            // click menu, so this confirms the removal itself instead of a "more" button that no longer exists.
-            // IsNarrow itself still matters (the row's own chips still drop at this width) so it is left standing.
+            // Every row action lives in the right click menu.
             var menu = avatar.AddMenu();
             var hat = menu.AddEntry(EntryKind.Toggle, "Hat");
             hat.objects.Add(new ObjectTarget { target = avatar.Hat });
@@ -320,13 +306,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Mimics the wrapper Unity's own TreeView draws around a bound row's content at a given depth (from the
-        /// outside in: "unity-tree-view__item" holding "unity-tree-view__item-indent", width indentPerDepth times
-        /// depth, then "unity-tree-view__item-content" holding the row itself), the same classes MeasureIndent
-        /// reads off a real row. A real, virtualized TreeView never actually pools a row inside this suite's
-        /// synchronous tests (confirmed empirically here: even an explicit style.height, RefreshItems, Rebuild and
-        /// the panel's own Update leave its content container holding zero children), so this gives MeasureIndent a
-        /// real, LayoutProbe-measured stand-in to read from instead of skipping the real arithmetic entirely.
+        /// The wrapper Unity's TreeView draws around a row's content at a given depth, with the classes MeasureIndent
+        /// reads. A real TreeView makes no rows inside a synchronous test, so this stands in for one.
         /// </summary>
         static VisualElement WrappedRow(VisualElement content, int depth, float indentPerDepth)
         {

@@ -9,10 +9,14 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Turns an outfit spec into ordinary AvatarDoc entries in one Undo step. Adds no runtime data of its own.</summary>
     public static class OutfitSetBuilder
     {
-        /// <summary>Creates the submenu, toggles and (in Mix freely) presets for a spec. Returns the created entries, submenu first, or an empty list when there is nothing to build.</summary>
+        /// <summary>
+        /// Creates the submenu, toggles and (in Mix freely) presets for a spec. Returns the created entries, submenu
+        /// first, or an empty list when there is nothing to build.
+        /// </summary>
         public static List<MenuEntry> Apply(AvatarDoc menu, OutfitSpec spec) => Apply(menu, spec, out _);
 
-        /// <param name="adjustedName">The name the set ended up with: its exclusive group in One at a time, the submenu's own name in Mix freely. Empty when nothing was built.</param>
+        /// <param name="adjustedName">The name the set ended up with: its exclusive group in One at a time, the
+        /// submenu's own name in Mix freely. Empty when nothing was built.</param>
         public static List<MenuEntry> Apply(AvatarDoc menu, OutfitSpec spec, out string adjustedName)
         {
             adjustedName = "";

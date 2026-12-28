@@ -29,11 +29,20 @@ namespace DocMe.AvatarDoctor.Editor
             public PlannedType Type;
             public ParameterCondition Mode;
             public float Value;
-            /// <summary>PhysBone only: the prefix Create assigns to the PhysBone if it still has none by then. Equal to its own parameter otherwise, so Create's write is a no-op.</summary>
+            /// <summary>
+            /// PhysBone only: the prefix Create assigns to the PhysBone if it still has none by then. Equal to its own
+            /// parameter otherwise, so Create's write is a no-op.
+            /// </summary>
             public string PhysBoneParameter = "";
-            /// <summary>Contact only: the receiver's radius, clamped to what the inspector allows. Old data saved before the field had a range can hold 0, which would make a receiver nothing can touch.</summary>
+            /// <summary>
+            /// Contact only: the receiver's radius, clamped to what the inspector allows. Old data saved before the
+            /// field had a range can hold 0, which would make a receiver nothing can touch.
+            /// </summary>
             public float Radius = 0.05f;
-            /// <summary>The trigger this touch belongs to, and the condition of it that asked for the receiver or the PhysBone. Create writes from the condition, so a trigger with two contact conditions gets a receiver for each.</summary>
+            /// <summary>
+            /// The trigger this touch belongs to, and the condition of it that asked for the receiver or the PhysBone.
+            /// Create writes from the condition, so a trigger with two contact conditions gets a receiver for each.
+            /// </summary>
             public MenuEntry Owner;
             public WhenCondition Source;
             /// <summary>The name the receiver's GameObject takes on the clone. Empty on a PhysBone, which makes no object of its own.</summary>
@@ -44,11 +53,20 @@ namespace DocMe.AvatarDoctor.Editor
 
         public sealed class TouchParameters
         {
-            /// <summary>What each condition reads, by TouchKey: the entry's own id while the trigger works from its flat source fields, the entry id plus the condition's place once it has groups.</summary>
+            /// <summary>
+            /// What each condition reads, by TouchKey: the entry's own id while the trigger works from its flat source
+            /// fields, the entry id plus the condition's place once it has groups.
+            /// </summary>
             public Dictionary<string, TouchInfo> ByTriggerId = new Dictionary<string, TouchInfo>();
-            /// <summary>One entry per component the build makes on the clone, in the order they were described. Conditions that share a receiver or a PhysBone appear once.</summary>
+            /// <summary>
+            /// One entry per component the build makes on the clone, in the order they were described. Conditions that
+            /// share a receiver or a PhysBone appear once.
+            /// </summary>
             public List<TouchInfo> Created = new List<TouchInfo>();
-            /// <summary>Every blend shape trigger's hidden copy of its shape, by entry id: an animator only Float, named here so it never takes a name a touch or a control already has.</summary>
+            /// <summary>
+            /// Every blend shape trigger's hidden copy of its shape, by entry id: an animator only Float, named here so
+            /// it never takes a name a touch or a control already has.
+            /// </summary>
             public Dictionary<string, string> ShapeMirrors = new Dictionary<string, string>();
             /// <summary>The pause flag of every Fade contact and blend shape trigger that moves a shape VRChat blinks or speaks with, by entry id.</summary>
             public Dictionary<string, PauseFlag> PauseFlags = new Dictionary<string, PauseFlag>();
@@ -73,14 +91,20 @@ namespace DocMe.AvatarDoctor.Editor
             return p + "/Pause/" + trigger.PlainName;
         }
 
-        /// <summary>The name a blend shape trigger's hidden copy of its shape starts from, before it is made unique. Pure: depends only on the trigger and the prefix.</summary>
+        /// <summary>
+        /// The name a blend shape trigger's hidden copy of its shape starts from, before it is made unique. Pure:
+        /// depends only on the trigger and the prefix.
+        /// </summary>
         public static string ShapeMirrorFor(MenuEntry trigger, string prefix)
         {
             var p = string.IsNullOrWhiteSpace(prefix) ? "AD" : prefix.Trim();
             return p + "/Shape/" + trigger.PlainName;
         }
 
-        /// <summary>Where one touch condition's parameter is filed. A trigger that still works from its flat source fields keeps the entry's own id, so nothing that looked a trigger up by it has to change.</summary>
+        /// <summary>
+        /// Where one touch condition's parameter is filed. A trigger that still works from its flat source fields keeps
+        /// the entry's own id, so nothing that looked a trigger up by it has to change.
+        /// </summary>
         public static string TouchKey(MenuEntry entry, int groupIndex, int index)
         {
             return entry.UsesWhenGroups ? entry.id + "#" + groupIndex + "." + index : entry.id;
@@ -109,7 +133,10 @@ namespace DocMe.AvatarDoctor.Editor
             { PhysBoneEvent.SquishAbove, ("_Squish", PlannedType.Float) },
         };
 
-        /// <summary>The animator parameter a Contact trigger's receiver carries, or the parameter prefix a PhysBone gets when it has none of its own. Pure: depends only on the trigger and the prefix.</summary>
+        /// <summary>
+        /// The animator parameter a Contact trigger's receiver carries, or the parameter prefix a PhysBone gets when it
+        /// has none of its own. Pure: depends only on the trigger and the prefix.
+        /// </summary>
         public static string ParameterFor(MenuEntry trigger, string prefix)
         {
             var p = string.IsNullOrWhiteSpace(prefix) ? "AD" : prefix.Trim();
@@ -276,12 +303,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Whether a Fade contact's or a blend shape trigger's effects write a blend shape the avatar descriptor uses
-        /// for blinking (eyelids, Blendshapes type, only while eye look is on) or for a viseme or a jaw flap shape
-        /// (only while lip sync is set to read blend shapes), matched by mesh and shape name. Every shape mode counts
-        /// here: neither has a separate pin layer of its own to reserve Pin's usual exclusion for. A rule that holds
-        /// those shapes too counts as well, each switch for its own part: Hold blink for the eyes, Hold visemes for the
-        /// mouth (ShapeSetModel.HeldTracking).
+        /// Whether a trigger's effects write a shape the descriptor blinks with (eyes) or speaks with (mouth), matched
+        /// by mesh and name. Every shape mode counts, and so does a rule that holds such a shape
+        /// (ShapeSetModel.HeldTracking).
         /// </summary>
         public static void FollowDistanceTracking(MenuEntry entry, VRCAvatarDescriptor descriptor, out bool eyes, out bool mouth)
             => FollowDistanceTracking(entry, ShapeSetModel.ContextFor(descriptor != null ? descriptor.transform : null), out eyes, out mouth);
@@ -311,7 +335,10 @@ namespace DocMe.AvatarDoctor.Editor
         internal static (HashSet<(SkinnedMeshRenderer renderer, string shape)> eyelids, HashSet<(SkinnedMeshRenderer renderer, string shape)> mouth) DescriptorDrivenShapes(VRCAvatarDescriptor descriptor)
             => ShapeSetModel.TrackedShapes(descriptor);
 
-        /// <summary>Everything about a contact condition that decides what its receiver looks like. Two conditions that read the same here share one receiver.</summary>
+        /// <summary>
+        /// Everything about a contact condition that decides what its receiver looks like. Two conditions that read the
+        /// same here share one receiver.
+        /// </summary>
         static string ContactSettings(WhenCondition condition)
         {
             var tags = condition.contactTags != null ? string.Join(",", condition.contactTags.Where(t => !string.IsNullOrWhiteSpace(t)).OrderBy(t => t)) : "";
@@ -399,7 +426,10 @@ namespace DocMe.AvatarDoctor.Editor
             return candidate;
         }
 
-        /// <summary>Creates a receiver per Contact trigger and assigns a parameter to a PhysBone that has none, on the avatar clone. Runs inside the build's error gate, after Describe's names are already planned.</summary>
+        /// <summary>
+        /// Creates a receiver per Contact trigger and assigns a parameter to a PhysBone that has none, on the avatar
+        /// clone. Runs inside the build's error gate, after Describe's names are already planned.
+        /// </summary>
         public static List<ModelMessage> Create(BuildContext context, MenuTree tree, TouchParameters touch)
         {
             var messages = new List<ModelMessage>();
@@ -444,7 +474,11 @@ namespace DocMe.AvatarDoctor.Editor
             if (string.IsNullOrEmpty(pb.parameter)) pb.parameter = info.PhysBoneParameter;
         }
 
-        /// <summary>One FX layer per FlipToggle trigger: Idle, Set on and Set off, with a local parameter driver that flips the target toggle's own parameter. The conditions come from the same resolver a hold trigger uses, so a flip fires once per way its "when" is met.</summary>
+        /// <summary>
+        /// One FX layer per FlipToggle trigger: Idle, Set on and Set off, with a local parameter driver that flips the
+        /// target toggle's own parameter. The conditions come from the same resolver a hold trigger uses, so a flip
+        /// fires once per way its "when" is met.
+        /// </summary>
         public static List<ModelMessage> BuildFlipLayers(AnimatorServicesContext asc, MenuTree tree, ParameterPlan plan, TouchParameters touch, IReadOnlyDictionary<string, ExistingParameter> existing = null, ICollection<string> pinLayerNames = null)
         {
             var messages = new List<ModelMessage>();
@@ -505,18 +539,14 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// One layer per Follow distance trigger: Far (the off pose without its blend shapes and material
-        /// properties, which it never writes), Near (a Simple1D blend from the off pose to the on pose, over the
-        /// receiver's own float) and Reset, which the layer passes from Near back to Far, and Load, where it starts
-        /// and which passes to Reset: the same deferred release pass a pin layer uses writes those shapes and
-        /// properties back to rest there once.
-        /// Built exactly like a real pin layer, every state Write Defaults off, at
-        /// the highest priority and named into pinLayerNames, so it always ends up above whatever it shares a
-        /// binding with, face tracking merged in later included, and it never counts as its own owner. Every shape
-        /// mode blends the same way here; there is no separate pin layer to reserve Pin's usual behaviour for. The
-        /// receiver's float never enters the expression parameters, so this costs no bits.
+        /// One layer per Fade contact: Far, which writes no shapes or properties, and Near, a blend from the off pose
+        /// to the on pose over the receiver's own float. Reset and Load put the shapes and properties back to rest as
+        /// in a pin layer, and the layer is moved to the end like one. The float stays out of the expression
+        /// parameters, so this costs no bits.
         /// </summary>
-        /// <param name="triggerPlans">The planner's plans, where each Fade contact's requirements are resolved. A Fade contact that has requirements but no plan (one of them did not resolve) builds nothing; one without requirements needs none.</param>
+        /// <param name="triggerPlans">The planner's plans, where each Fade contact's requirements are resolved. A Fade
+        /// contact that has requirements but no plan (one of them did not resolve) builds nothing; one without
+        /// requirements needs none.</param>
         public static List<ModelMessage> BuildFollowDistanceLayers(AnimatorServicesContext asc, MenuTree tree, TouchParameters touch, BaseState baseState, VRCAvatarDescriptor descriptor, ICollection<string> pinLayerNames, PinLayerState pinState, IReadOnlyList<TriggerPlan> triggerPlans = null)
         {
             var messages = new List<ModelMessage>();
@@ -658,15 +688,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// One shared layer per face part (Eyes, Mouth), for every layer whose effects move it (a Fade contact's, a
-        /// blend shape trigger's, or the pin layer of a toggle or Hold trigger that holds such a shape), instead of a
-        /// tracking control per entry: Load (the default, no behaviour), Idle (no behaviour at all, so nothing
-        /// changes while another system owns the part), Paused (sets the part to Animation on entry, one transition
-        /// in for each contributing layer's pause flag, an OR), Release (sets the part back to Tracking on entry,
-        /// then falls straight through to Idle). It reads the flags the layers actually built
-        /// (PinLayerState.PauseFlags), so it runs after every one of them, and a layer skipped for a requirement
-        /// that did not resolve contributes nothing. A pin layer for ordering, built only when at least one layer
-        /// needs the part.
+        /// One shared layer per face part (eyes, mouth) that pauses VRChat's own tracking while one of our layers moves
+        /// it: Idle, Paused (sets the part to Animation) and Release (back to Tracking, then Idle). Idle has no
+        /// behaviour, so nothing changes while another system owns the part. It reads the flags of the layers that were
+        /// really built (PinLayerState.PauseFlags), so it runs after all of them.
         /// </summary>
         public static List<ModelMessage> BuildTrackingPauseLayers(AnimatorServicesContext asc, Transform avatarRoot, ICollection<string> pinLayerNames, PinLayerState pinState)
         {
@@ -770,13 +795,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// VRCFury's own tracking arbitration layer, matched by name only (no C# reference to any VRCFury type):
-        /// it rewrites every VRCAnimatorTrackingControl it finds, AvatarDoc's pause layer included, into parameter
-        /// drivers it merges itself, then applies the merged result here. Finding it must not read as "another
-        /// system already owns this part": it is VRCFury carrying out AvatarDoc's own request alongside everyone
-        /// else's, and removing AvatarDoc's pause layer would also remove the state machine that still feeds it,
-        /// silencing AvatarDoc's own contribution to the merge (found under Packages/com.vrcfury.vrcfury/Editor-Avatars/Service/TrackingConflictResolverService.cs).
-        /// VRCFury prefixes every layer it creates with "[VF&lt;n&gt;] " (ControllerManager.NewLayerName), so the name is matched as a suffix.
+        /// VRCFury's own layer for tracking controls, matched by name. VRCFury collects every tracking control, ours
+        /// included, and applies the result in this layer. So it must not count as another owner of the part: leaving
+        /// our pause layer out would take our request out of that result. VRCFury puts "[VF&lt;n&gt;] " before every
+        /// layer name, so only the end is compared.
         /// </summary>
         const string VrcfTrackingActorLayerName = "VRCF Tracking Control Actor";
 
@@ -816,11 +838,9 @@ namespace DocMe.AvatarDoctor.Editor
         internal static void DropTrackingCache() => existingTrackingCache.Clear();
 
         /// <summary>
-        /// Whichever layer of the avatar's own saved FX controller already sets Eyes or Mouth tracking to
-        /// Animation, for "What this builds" to say the pause is left to it. Read once per controller version and
-        /// cached the way ParameterUsage caches controller reads (instance id plus EditorUtility.GetDirtyCount), so
-        /// the live panel never re-scans the controller on every refresh. Null for a part nothing sets. AvatarDoc's
-        /// own pause layer never appears here: it exists only inside a build, never in the saved asset this reads.
+        /// The layer of the avatar's saved FX controller that already sets Eyes or Mouth tracking to Animation, or
+        /// null. Read once per controller version, as in ParameterUsage, so the open panel does not scan the controller
+        /// on every refresh.
         /// </summary>
         public static (string eyesLayer, string mouthLayer) ExistingTrackingControlOwners(AnimatorController fx)
         {

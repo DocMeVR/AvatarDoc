@@ -36,7 +36,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>Unity does not rebuild a UI Toolkit inspector for an Undo, and the cards and buttons hold the array positions they were built for, so they would act on the wrong row.</summary>
+        /// <summary>
+        /// Unity does not rebuild a UI Toolkit inspector for an Undo, and the cards and buttons hold the array
+        /// positions they were built for, so they would act on the wrong row.
+        /// </summary>
         void OnUndoRedo()
         {
             if (root == null || target == null) return;

@@ -94,7 +94,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Selects the entry (or nothing), settles the layout and records every shown fold: whether its toggle carries the inspector class, and how far its arrow sits right of its panel's content edge.</summary>
+        /// <summary>
+        /// Selects the entry (or nothing), settles the layout and records every shown fold: whether its toggle carries
+        /// the inspector class, and how far its arrow sits right of its panel's content edge.
+        /// </summary>
         static void Collect(AvatarDoctorView view, string entryId, Dictionary<string, FoldPlace> into)
         {
             if (entryId == null) view.Tree.ClearSelection();

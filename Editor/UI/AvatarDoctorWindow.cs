@@ -43,7 +43,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (view == null || ShouldSwitch(current, Selection.activeGameObject, dragging)) Rebuild();
         }
 
-        /// <summary>Whether a selection change means another component. Selecting an asset resolves to nothing, and that keeps the component already on show along with its selection, filter and collapsed rows.</summary>
+        /// <summary>
+        /// Whether a selection change means another component. Selecting an asset resolves to nothing, and that keeps
+        /// the component already on show along with its selection, filter and collapsed rows.
+        /// </summary>
         public static bool ShouldSwitch(AvatarDoc current, AvatarDoc next)
         {
             if (current == null) return true;
@@ -51,12 +54,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The window's real switching decision. Extends the identity check above with two more rules: a plain
-        /// object that carries no AvatarDoc of its own is not itself a reason to switch when it belongs to the same
-        /// avatar as the component on show, since Resolve's fallback search can land on a different component of
-        /// that avatar purely because it happened to find it first; and no selection ever switches the window while
-        /// a row drag holds the tree's pointer, so dragging a Hierarchy object over the window cannot pull the
-        /// panel away mid drag.
+        /// Whether a new selection switches the window. An object without an AvatarDoc of its own does not when it
+        /// belongs to the avatar on show, because the search could land on another component of that avatar. Nothing
+        /// switches while a row is dragged, so the tree cannot vanish under the pointer.
         /// </summary>
         public static bool ShouldSwitch(AvatarDoc current, GameObject selected, bool dragging)
         {
@@ -70,7 +70,10 @@ namespace DocMe.AvatarDoctor.Editor
             return selectedRoot == null || currentRoot == null || selectedRoot.gameObject != currentRoot.gameObject;
         }
 
-        /// <summary>The component to show for a selected object: its own, else the first one under its avatar, else the first under the object itself.</summary>
+        /// <summary>
+        /// The component to show for a selected object: its own, else the first one under its avatar, else the first
+        /// under the object itself.
+        /// </summary>
         public static AvatarDoc Resolve(GameObject selected)
         {
             if (selected == null) return null;

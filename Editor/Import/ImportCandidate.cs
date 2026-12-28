@@ -38,7 +38,10 @@ namespace DocMe.AvatarDoctor.Editor
         public ShapesDraft ShapesDraft;
         /// <summary>Parameter declarations that come over with this candidate, from the Modular Avatar Parameters component of the same set.</summary>
         public List<ParameterDeclaration> ParameterDrafts = new List<ParameterDeclaration>();
-        /// <summary>The creator asked for this whole group to be taken over unchanged: no layer is converted, and the merged animator keeps every one of them.</summary>
+        /// <summary>
+        /// The creator asked for this whole group to be taken over unchanged: no layer is converted, and the merged
+        /// animator keeps every one of them.
+        /// </summary>
         public bool KeepAsItIs;
         /// <summary>The parameter control this item becomes when its group is kept as it is. Set only where a real conversion was possible.</summary>
         public MenuEntry KeepDraft;

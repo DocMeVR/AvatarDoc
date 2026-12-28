@@ -105,7 +105,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Moves LayoutProbe's frame up until element sits near the top of the host window, which is shorter than the view, so a pointer at its centre lands on it.</summary>
+        /// <summary>
+        /// Moves LayoutProbe's frame up until element sits near the top of the host window, which is shorter than the
+        /// view, so a pointer at its centre lands on it.
+        /// </summary>
         static void BringIntoView(VisualElement view, VisualElement element)
         {
             view.parent.style.top = view.parent.resolvedStyle.top - (element.worldBound.y - 40f);
@@ -146,7 +149,10 @@ namespace DocMe.AvatarDoctor.Editor
             return FxOf(avatar);
         }
 
-        /// <summary>The whole build the way NDMF runs it: AvatarDoc's own pass, then, when asked, the final pass the Optimizing phase runs after every other tool.</summary>
+        /// <summary>
+        /// The whole build the way NDMF runs it: AvatarDoc's own pass, then, when asked, the final pass the Optimizing
+        /// phase runs after every other tool.
+        /// </summary>
         AnimatorController BuildAll(out List<ErrorContext> errors, bool finalPass = true)
         {
             var context = new BuildContext(avatar.Root, null);
@@ -166,8 +172,6 @@ namespace DocMe.AvatarDoctor.Editor
             if (simple) ViewModes.Save(prefs, ViewMode.Simple);
             return new AvatarDoctorView(new SerializedObject(doc), doc, false, prefs);
         }
-
-        // ---- data ----------------------------------------------------------------------------------------------
 
         [Test]
         public void AStoredRuleLoadsAsZeroWithBlinkAndVisemesFree()
@@ -246,8 +250,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Shape(on.motion, "vrc.v_aa"), Is.Null, "and so does the one it speaks with");
         }
 
-        // ---- toggles -------------------------------------------------------------------------------------------
-
         [Test]
         public void ADefaultRuleHoldsEveryOtherShapeAtItsSceneWeightWhileOn()
         {
@@ -266,7 +268,7 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Weight(on.motion, "Blush"), Is.EqualTo(100f), "the entry's own row wins over the rule");
         }
 
-        /// <summary>Guard: pin semantics, Off writes nothing for a held shape; true before and after this task.</summary>
+        /// <summary>Off writes nothing for a held shape, as with a Pin row.</summary>
         [Test]
         public void ADefaultRuleWritesNothingWhileOff()
         {
@@ -306,7 +308,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Weight(State(Layer(fx, "AD: Face (pin)"), "On").motion, "Eye_Big"), Is.EqualTo(clearRest), "a held shape and the rest a toggle hands back never disagree");
         }
 
-        /// <summary>Guard: a 0 rule still holds at 0; true before and after this task.</summary>
         [Test]
         public void AZeroRuleStillHoldsAtZero()
         {
@@ -557,8 +558,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- triggers ------------------------------------------------------------------------------------------
-
         [Test]
         public void AHoldTriggerHoldsTheRestWhileFiring()
         {
@@ -714,8 +713,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(tree.Messages.Any(m => m.Key == "ad.error.shape_set_not_a_toggle" && m.EntryIds.Contains(hold.id)), Is.False, "a trigger with effects can hold one");
             Assert.That(tree.Messages.Any(m => m.Key == "ad.error.shape_set_not_a_toggle" && m.EntryIds.Contains(flip.id)), Is.True, "a flip trigger has no effects to hold it with");
         }
-
-        // ---- inspector -----------------------------------------------------------------------------------------
 
         [Test]
         public void HoldTheRestAddsADefaultRuleForThePickedMeshOnce()
@@ -966,7 +963,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Hold blink holds only the blink shape and pauses only blinking; Hold visemes holds only the viseme shape and pauses only lip sync.</summary>
+        /// <summary>
+        /// Hold blink holds only the blink shape and pauses only blinking; Hold visemes holds only the viseme shape and
+        /// pauses only lip sync.
+        /// </summary>
         [TestCase(true)]
         [TestCase(false)]
         public void EachSwitchPausesOnlyItsOwnPart(bool blink)
@@ -991,7 +991,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(fx.layers.Any(l => l.name == "AD: Lip sync pause"), Is.EqualTo(!blink), "lip sync only for Hold visemes");
         }
 
-        /// <summary>Guard: a toggle's Capture still adds its rule at 0; true before and after this task.</summary>
         [Test]
         public void CaptureStillAddsAZeroRule()
         {
@@ -1062,8 +1061,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(list.Count, Is.EqualTo(0), "sanity: no rows");
             Assert.That(list.ClassListContains("ad-hidden"), Is.False, "a rule is something the section holds, so it shows");
         }
-
-        // ---- preview -------------------------------------------------------------------------------------------
 
         [Test]
         public void ADefaultRuleCancelsAnotherPreviewedEffectOnAHeldShape()
@@ -1149,8 +1146,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(held[avatar.Body].Shapes[Index("Blink")], Is.EqualTo(0f), "held with Hold blink on");
             Assert.That(held[avatar.Body].Shapes.ContainsKey(Index("vrc.v_aa")), Is.False, "the viseme shape stays free: that is the other switch");
         }
-
-        // ---- words ---------------------------------------------------------------------------------------------
 
         [Test]
         public void TheSummaryLineNamesTheValue()

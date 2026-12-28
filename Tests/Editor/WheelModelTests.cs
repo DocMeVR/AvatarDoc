@@ -112,9 +112,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The wheel's foreign wedges (another tool's items, the avatar's existing menu) must read
-        /// as a neutral tone, never the accent and never the purple that used to mirror --ad-source. WheelView.Draw
-        /// itself needs a live VisualElement to render, so this drives the pure fill-selection function it calls.
+        /// Wedges of other tools and of the avatar's existing menu are neutral, never the accent. WheelView.Draw needs a
+        /// live element, so this tests the function that picks its colours.
         /// </summary>
         [Test]
         public void ForeignWedgesAreNeutral()

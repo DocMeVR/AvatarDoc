@@ -70,7 +70,10 @@ namespace DocMe.AvatarDoctor.Editor
         static List<string> RefusalTexts(AvatarDoctorView view)
             => view.Tree.Q<VisualElement>("ad-drop-refusal").Query<Label>().ToList().Select(l => l.text).ToList();
 
-        /// <summary>A component whose root entries sit under the avatar's own Old submenu (installPath) or under a submenu of its own (As submenu), with the three toggles A, B, C and one submenu of its own.</summary>
+        /// <summary>
+        /// A component whose root entries sit under the avatar's own Old submenu (installPath) or under a submenu of
+        /// its own (As submenu), with the three toggles A, B, C and one submenu of its own.
+        /// </summary>
         AvatarDoc Installed(bool asSubmenu, out MenuEntry a, out MenuEntry b, out MenuEntry c, out MenuEntry effects)
         {
             var menu = avatar.AddMenu();

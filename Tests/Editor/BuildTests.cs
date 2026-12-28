@@ -979,7 +979,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Adds a layer with one state. An empty layer does not survive a full pipeline run, so a test that wants to see a layer at the end has to give it something to hold.</summary>
+        /// <summary>
+        /// Adds a layer with one state. An empty layer does not survive a full pipeline run, so a test that wants to
+        /// see a layer at the end has to give it something to hold.
+        /// </summary>
         static void AddLayerWithAState(AnimatorController controller, string name)
         {
             controller.AddLayer(name);
@@ -1059,7 +1062,10 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(warning.Args[0], Is.EqualTo("Ghost"));
         }
 
-        /// <summary>Adds a layer that really carries this name: AnimatorController.AddLayer makes the name unique by itself, which is exactly what the duplicate-name tests must not get.</summary>
+        /// <summary>
+        /// Adds a layer that really carries this name: AnimatorController.AddLayer makes the name unique by itself,
+        /// which is exactly what the duplicate-name tests must not get.
+        /// </summary>
         static void AddLayerNamed(AnimatorController controller, string name)
         {
             controller.AddLayer(name);

@@ -10,16 +10,10 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Walks every visible descendant of a real, laid out panel (through LayoutProbe) and
-    /// fails, naming the element, on any of the five shapes the creator's screenshots flagged: a clipped right
-    /// edge, a label or field off the row's own left edge or the 112px column, a boolean pushed to a row's far end
-    /// by a growing sibling instead of sitting at a field's own column, a single line row whose height or vertical
-    /// centre disagrees with its neighbours, or a button or chip whose text is off centre. It draws every list's rows
-    /// first and holds them to four more rules (6 to 9, see RowFindings): a slider's track and a text or object box
-    /// stay usable, nothing in a row spills past the row or into a neighbour, and a text that does not fit ends in an
-    /// ellipsis. A deliberate exception (a tree row's own trailing action button, a chip's own remove button) is named
-    /// once in the allow list handed in, with the one line reason it does not have to answer to a rule built for an
-    /// ordinary field row.
+    /// Walks every visible element of a laid out panel and names what is wrong: a clipped right edge, a label or field
+    /// off the 112 px column, a switch pushed to the row's far end, a row out of line with its neighbours, or text off
+    /// centre in a button or chip. Four more rules cover list rows (RowFindings). Deliberate exceptions stand in the
+    /// allow list with their reason.
     /// </summary>
     public static class PanelAudit
     {
@@ -195,12 +189,9 @@ namespace DocMe.AvatarDoctor.Editor
         static readonly string[] RowClasses = { "ad-row", "ad-target", "ad-target-main", "ad-target-off", "ad-property-values", "ad-property-vector", "ad-flags" };
 
         /// <summary>
-        /// Rules 6 to 9, every finding at once:
-        /// 6. a slider in a list row keeps a track of at least MinUsableWidth;
-        /// 7. a text or object field in a list row keeps a box of at least MinUsableWidth;
-        /// 8. in every row, nothing a control draws passes the row's own edges or reaches into a sibling's (the remove
-        ///    button over a slider whose label and track spill out of its own box);
-        /// 9. a text in a list row that does not fit ends in an ellipsis, with a tooltip on it or around it in the row.
+        /// Rules 6 to 9. 6: a slider in a list row keeps a track of at least MinUsableWidth. 7: so does the box of a
+        /// text or object field. 8: nothing a control draws passes the row's edges or reaches into its neighbour. 9:
+        /// text that does not fit ends in an ellipsis and has a tooltip.
         /// </summary>
         static List<string> RowFindings(VisualElement panel, AllowList allow)
         {
@@ -341,7 +332,10 @@ namespace DocMe.AvatarDoctor.Editor
         static readonly FieldInfo StyleField = typeof(VisualElement).GetField("m_Style", BindingFlags.Instance | BindingFlags.NonPublic);
         static readonly PropertyInfo OverflowProperty = StyleField?.FieldType.GetProperty("overflow", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
-        /// <summary>Whether the element cuts off what its children draw past its edges (overflow: hidden), read from its computed style (VisualElement.m_Style, internal), since resolvedStyle does not carry overflow.</summary>
+        /// <summary>
+        /// Whether the element cuts off what its children draw past its edges (overflow: hidden), read from its
+        /// computed style (VisualElement.m_Style, internal), since resolvedStyle does not carry overflow.
+        /// </summary>
         static bool Hides(VisualElement e)
         {
             if (StyleField == null || OverflowProperty == null)

@@ -27,7 +27,10 @@ namespace DocMe.AvatarDoctor.Editor
         static IEnumerable<KeyValuePair<string, string>> InScope(Dictionary<string, string> entries, params string[] prefixes)
             => entries.Where(e => prefixes.Any(p => e.Key.StartsWith(p, StringComparison.Ordinal)));
 
-        /// <summary>Sentences: a period followed by whitespace and a capital letter or a quote, or a period at the very end once a trailing "(...)" object reference is stripped off.</summary>
+        /// <summary>
+        /// Sentences: a period followed by whitespace and a capital letter or a quote, or a period at the very end once
+        /// a trailing "(...)" object reference is stripped off.
+        /// </summary>
         static int SentenceCount(string text)
         {
             var trimmed = Regex.Replace(text, @"\s*\([^()]*\)\s*$", "");
@@ -67,8 +70,6 @@ namespace DocMe.AvatarDoctor.Editor
                     $"{entry.Key} names nothing: no placeholder and no quoted UI label: \"{entry.Value}\"");
             }
         }
-
-        // ---- call sites: every argument list is at least as long as its text needs -----------------------------
 
         internal static List<string> SplitTopLevelArgs(string s)
         {
@@ -154,7 +155,10 @@ namespace DocMe.AvatarDoctor.Editor
             return whole ? KeysOf(inner.Trim()) : new List<string>();
         }
 
-        /// <summary>Every (key, argument count, file) a message is raised with, through ModelMessage.Error/Warning/Info directly or through string.Format(L.Text("key"), ...), with both forms of a count's key.</summary>
+        /// <summary>
+        /// Every (key, argument count, file) a message is raised with, through ModelMessage.Error/Warning/Info directly
+        /// or through string.Format(L.Text("key"), ...), with both forms of a count's key.
+        /// </summary>
         static IEnumerable<(string key, int argCount, string file)> ScanCallSites(string root)
         {
             foreach (var file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))

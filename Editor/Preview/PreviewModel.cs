@@ -51,7 +51,10 @@ namespace DocMe.AvatarDoctor.Editor
         public ImmutableSortedDictionary<int, float> Shapes = ImmutableSortedDictionary<int, float>.Empty;
         public ImmutableSortedDictionary<int, Material> Materials = ImmutableSortedDictionary<int, Material>.Empty;
         public ImmutableSortedDictionary<string, PropertyValueEntry> Properties = ImmutableSortedDictionary<string, PropertyValueEntry>.Empty;
-        /// <summary>Set when this renderer's own object is being previewed as following another transform. The renderer is drawn at FollowPosition/FollowRotation instead of its own.</summary>
+        /// <summary>
+        /// Set when this renderer's own object is being previewed as following another transform. The renderer is drawn
+        /// at FollowPosition/FollowRotation instead of its own.
+        /// </summary>
         public bool HasFollow;
         public Vector3 FollowPosition;
         public Quaternion FollowRotation = Quaternion.identity;
@@ -87,7 +90,11 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>The effective state of every renderer under an avatar for the current overrides, computed the way the build would animate it.</summary>
     public static class PreviewModel
     {
-        /// <summary>An override wins; otherwise a control follows the default of the parameter it is bound to, a link the source shape, and a condition trigger stays idle. The binding is null for triggers and for a control the plan did not bind.</summary>
+        /// <summary>
+        /// An override wins; otherwise a control follows the default of the parameter it is bound to, a link the source
+        /// shape, and a condition trigger stays idle. The binding is null for triggers and for a control the plan did
+        /// not bind.
+        /// </summary>
         public static float EffectiveValue(MenuEntry entry, ControlBinding binding, IReadOnlyDictionary<string, float> overrides, SceneReader scene)
         {
             if (overrides != null && overrides.TryGetValue(entry.id, out var value)) return value;
@@ -102,7 +109,10 @@ namespace DocMe.AvatarDoctor.Editor
             return 0f;
         }
 
-        /// <summary>The weight a link reads from its source: what a control already wrote to that shape in this pass, else the scene. The build reads it the same way, through ClipContent.TryGetShape.</summary>
+        /// <summary>
+        /// The weight a link reads from its source: what a control already wrote to that shape in this pass, else the
+        /// scene. The build reads it the same way, through ClipContent.TryGetShape.
+        /// </summary>
         static float SourceWeight(MenuEntry entry, SceneReader scene, IReadOnlyDictionary<SkinnedMeshRenderer, Dictionary<int, float>> pending = null)
         {
             int index = entry.sourceRenderer.sharedMesh.GetBlendShapeIndex(entry.sourceShape);
@@ -110,10 +120,14 @@ namespace DocMe.AvatarDoctor.Editor
             return scene.ShapeWeight(entry.sourceRenderer, index);
         }
 
-        /// <summary>How often a Compute call had to build the tree and the parameter plan instead of reusing the cached one. Read by the tests and the performance probe.</summary>
+        /// <summary>
+        /// How often a Compute call had to build the tree and the parameter plan instead of reusing the cached one.
+        /// Read by the tests and the performance probe.
+        /// </summary>
         public static int PlanBuilds => AvatarPlanCache.PreviewPlanBuilds;
 
-        /// <param name="pieces">The AvatarDoc Shapes components to apply. Null reads them off the avatar; the render filter passes its own observed list.</param>
+        /// <param name="pieces">The AvatarDoc Shapes components to apply. Null reads them off the avatar; the render
+        /// filter passes its own observed list.</param>
         public static Dictionary<Renderer, RendererState> Compute(Transform avatarRoot, IReadOnlyList<AvatarDoc> components,
             IReadOnlyDictionary<string, float> overrides, SceneReader scene, IReadOnlyList<AvatarDocShapes> pieces = null)
         {
@@ -193,11 +207,9 @@ namespace DocMe.AvatarDoctor.Editor
             }
             var heldContext = tree.HeldContext;
             float SceneWeight(SkinnedMeshRenderer renderer, string shape) => scene.ShapeWeight(renderer, renderer.sharedMesh.GetBlendShapeIndex(shape));
-            // A toggle's or a Hold trigger's Pin rows and rules live in its pin layer, which the build moves above every
-            // ordinary layer while keeping the pin layers' own order (MovePinLayersLast). So they are queued here and
-            // written in tree order once the controls and the other triggers are done, before Fade contacts and blend
-            // shape triggers, whose layers come after theirs. A parameter Fade's layer sits among the pin layers, in
-            // its entry's place, so every row of it joins the queue in tree order.
+            // Pin rows and rules live in a pin layer, which the build moves above every ordinary layer. So they are
+            // queued here and written in tree order after the controls and the other triggers, but before Fade contacts
+            // and blend shape triggers, whose layers come later still.
             var pinned = new List<(BlendShapeTarget target, float weight)>();
             bool queuePinned = true;
             void WritePinned(BlendShapeTarget target, float weight)
@@ -472,7 +484,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>The followed object this renderer's own transform sits on or under, the nearest one walking up from it, or null when it is not part of any current claim.</summary>
+        /// <summary>
+        /// The followed object this renderer's own transform sits on or under, the nearest one walking up from it, or
+        /// null when it is not part of any current claim.
+        /// </summary>
         static FollowTarget FindFollow(Transform start, Transform avatarRoot, Dictionary<GameObject, FollowTarget> follows)
         {
             for (var cursor = start; cursor != null; cursor = cursor.parent)
@@ -496,12 +511,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// What the AvatarDoc Shapes components of the outfit pieces add: the while-on values of the pieces on in the
-        /// state being previewed, and the piece's own follow shapes at the weight the source shows in that state. A
-        /// shape a control already writes keeps that value, the same rule the build follows when a clip already
-        /// animates the shape. Where pieces hold one shape, the build's rule decides: the piece switched in the latest
-        /// FX layer decides it, and while that layer's pieces are off the shape rests, whatever the others do; pieces
-        /// of that one layer that are on together give the larger value.
+        /// What the AvatarDoc Shapes components add to the preview: the values of the pieces that are on, and the
+        /// shapes that follow another. A shape a control already writes keeps that value. Where pieces hold one shape,
+        /// the build's rule decides (ShapesModel.Conflicts).
         /// </summary>
         static void ApplyPieces(Transform avatarRoot, PreviewPlan cached, IReadOnlyList<AvatarDocShapes> pieces,
             Dictionary<GameObject, bool> objects, Dictionary<SkinnedMeshRenderer, Dictionary<int, float>> shapes, SceneReader scene)
@@ -571,7 +583,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Keeps only the slots whose written material differs from what the scene already shows there, so a control that writes its own off value does not count as a write.</summary>
+        /// <summary>
+        /// Keeps only the slots whose written material differs from what the scene already shows there, so a control
+        /// that writes its own off value does not count as a write.
+        /// </summary>
         static ImmutableSortedDictionary<int, Material> DifferingMaterials(Renderer renderer, Dictionary<int, Material> materialMap, SceneReader scene)
         {
             var current = scene.Materials(renderer);
@@ -584,7 +599,10 @@ namespace DocMe.AvatarDoctor.Editor
             return builder.ToImmutable();
         }
 
-        /// <summary>Keeps only the properties whose written value differs from what the scene already shows there, so a control that writes its own off value does not count as a write.</summary>
+        /// <summary>
+        /// Keeps only the properties whose written value differs from what the scene already shows there, so a control
+        /// that writes its own off value does not count as a write.
+        /// </summary>
         static ImmutableSortedDictionary<string, PropertyValueEntry> DifferingProperties(Renderer renderer, Dictionary<string, PropertyValueEntry> written)
         {
             var builder = ImmutableSortedDictionary.CreateBuilder<string, PropertyValueEntry>();
@@ -596,7 +614,10 @@ namespace DocMe.AvatarDoctor.Editor
             return builder.ToImmutable();
         }
 
-        /// <summary>Keeps only the shapes whose written weight differs from what the scene already shows there, so a control that writes its own off value does not count as a write.</summary>
+        /// <summary>
+        /// Keeps only the shapes whose written weight differs from what the scene already shows there, so a control
+        /// that writes its own off value does not count as a write.
+        /// </summary>
         static ImmutableSortedDictionary<int, float> DifferingShapes(SkinnedMeshRenderer renderer, Dictionary<int, float> written, SceneReader scene)
         {
             var builder = ImmutableSortedDictionary.CreateBuilder<int, float>();
@@ -605,7 +626,10 @@ namespace DocMe.AvatarDoctor.Editor
             return builder.ToImmutable();
         }
 
-        /// <summary>Walks from the renderer up to the avatar root: a forced state wins over the scene, an unforced inactive object hides everything below it.</summary>
+        /// <summary>
+        /// Walks from the renderer up to the avatar root: a forced state wins over the scene, an unforced inactive
+        /// object hides everything below it.
+        /// </summary>
         static bool Visible(Transform start, Transform avatarRoot, Dictionary<GameObject, bool> forced, SceneReader scene)
         {
             for (var cursor = start; cursor != null; cursor = cursor.parent)
@@ -617,7 +641,11 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>The one member of each exclusive group that is on: the last overridden-on member in tree order, else the first defaultOn member. Shared with PreviewState, so the wheel, test mode and the panel answer "is this member on" the same way the scene preview does.</summary>
+        /// <summary>
+        /// The one member of each exclusive group that is on: the last overridden-on member in tree order, else the
+        /// first defaultOn member. Shared with PreviewState, so the wheel, test mode and the panel answer "is this
+        /// member on" the same way the scene preview does.
+        /// </summary>
         internal static Dictionary<GroupKey, ControlNode> GroupWinners(MenuTree tree, IReadOnlyDictionary<string, float> overrides)
         {
             var winners = new Dictionary<GroupKey, ControlNode>();

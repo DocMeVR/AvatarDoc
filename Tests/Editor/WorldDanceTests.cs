@@ -104,8 +104,6 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The parameter that leaves this state, read from its single way out.</summary>
         static string Leaving(AnimatorControllerLayer layer, string state) => State(layer, state).transitions.First().conditions.Single().parameter;
 
-        // ---- played back ----------------------------------------------------------------------------------------
-
         [TestCase(20f, 0)]
         [TestCase(60f, 0)]
         [TestCase(144f, 0)]
@@ -492,8 +490,6 @@ namespace DocMe.AvatarDoctor.Editor
                 Assert.That(after.Last(), Is.EqualTo(80f).Within(0.01f), "and the dance has the face " + Shown(after));
             }
         }
-
-        // ---- the layers as built --------------------------------------------------------------------------------
 
         static VRCAnimatorLayerControl ControlOn(AnimatorState state)
             => state.behaviours.OfType<VRCAnimatorLayerControl>().SingleOrDefault();

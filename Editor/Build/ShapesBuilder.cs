@@ -23,7 +23,10 @@ namespace DocMe.AvatarDoctor.Editor
             public bool On;
         }
 
-        /// <summary>What one clip is to write for one shape: the largest value of the pieces it turns on, or the rest value when it turns every piece that asks for this shape off.</summary>
+        /// <summary>
+        /// What one clip is to write for one shape: the largest value of the pieces it turns on, or the rest value when
+        /// it turns every piece that asks for this shape off.
+        /// </summary>
         struct Held
         {
             public float OnValue;

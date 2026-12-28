@@ -6,12 +6,9 @@ using UnityEngine;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The Scene view handle for the contact trigger selected in one detail panel: a wire sphere at the anchor plus
-    /// offset, a position handle and a radius handle. Two open views can show the same trigger (the inspector and
-    /// the AvatarDoctor window, or two inspectors), so drawing is arbitrated by a static registry keyed by the
-    /// owning component's instance id plus the entry id: only the first attached, matching handle in the list
-    /// actually subscribes to SceneView.duringSceneGui, so only one sphere is ever drawn for one trigger. When that
-    /// handle goes away, the next one registered for the same key takes over.
+    /// The Scene view handle of the selected contact trigger: a wire sphere, a position handle and a radius handle. Two
+    /// open views can show the same trigger, so a static registry lets only the first one draw. When it goes away, the
+    /// next one takes over.
     /// </summary>
     public sealed class ContactSceneHandle
     {
@@ -27,24 +24,38 @@ namespace DocMe.AvatarDoctor.Editor
             this.view = view;
         }
 
-        /// <summary>Whether this handle currently owns the Scene view subscription (is actually drawing), as opposed to merely waiting behind another view showing the same trigger. Public for tests, which drive the registry without a real Scene view.</summary>
+        /// <summary>
+        /// Whether this handle currently owns the Scene view subscription (is actually drawing), as opposed to merely
+        /// waiting behind another view showing the same trigger. Public for tests, which drive the registry without a
+        /// real Scene view.
+        /// </summary>
         public bool IsDrawing => subscribed;
 
-        /// <summary>Marks the view's panel as ready and syncs against row at once, so a freshly opened view whose restored selection is already a contact trigger claims it immediately rather than waiting for the next refresh.</summary>
+        /// <summary>
+        /// Marks the view's panel as ready and syncs against row at once, so a freshly opened view whose restored
+        /// selection is already a contact trigger claims it immediately rather than waiting for the next refresh.
+        /// </summary>
         public void Attach(TreeRow row)
         {
             attached = true;
             Sync(row);
         }
 
-        /// <summary>Withdraws from the registry unconditionally. Called when the view leaves its panel, so a closed inspector or window never keeps a claim (or a subscription) alive.</summary>
+        /// <summary>
+        /// Withdraws from the registry unconditionally. Called when the view leaves its panel, so a closed inspector or
+        /// window never keeps a claim (or a subscription) alive.
+        /// </summary>
         public void Detach()
         {
             attached = false;
             Claim(null);
         }
 
-        /// <summary>Re-evaluates the claim against row: whether the condition it has selected is a contact of an enabled, own component while this handle is attached. Called on every Show and Refresh, so a selection change or the row losing its contact source lets go of the claim.</summary>
+        /// <summary>
+        /// Re-evaluates the claim against row: whether the condition it has selected is a contact of an enabled, own
+        /// component while this handle is attached. Called on every Show and Refresh, so a selection change or the row
+        /// losing its contact source lets go of the claim.
+        /// </summary>
         public void Sync(TreeRow row)
         {
             Claim(attached && Shows(row, view.TouchConditionOf(row)) ? KeyFor(row) : null);
@@ -85,7 +96,10 @@ namespace DocMe.AvatarDoctor.Editor
             else { SceneView.duringSceneGui -= OnSceneGui; subscribed = false; }
         }
 
-        /// <summary>Whether this row's contact shows its handles: never while the test hand runs on its avatar, so a drag there can only move the hand.</summary>
+        /// <summary>
+        /// Whether this row's contact shows its handles: never while the test hand runs on its avatar, so a drag there
+        /// can only move the hand.
+        /// </summary>
         public static bool Editable(TreeRow row)
         {
             var owner = row?.Owner;
@@ -94,7 +108,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static bool HandRunsOn(AvatarDoc component) => TouchTest.RunsOn(AvatarPlanCache.RootOf(component));
 
-        /// <summary>The sphere the build's receiver for this contact makes, measured the way the test hand measures it: the same centre, and the radius clamped as the build clamps it and scaled by the anchor's largest axis.</summary>
+        /// <summary>
+        /// The sphere the build's receiver for this contact makes, measured the way the test hand measures it: the same
+        /// centre, and the radius clamped as the build clamps it and scaled by the anchor's largest axis.
+        /// </summary>
         public static (Vector3 centre, float radius) SphereOf(WhenCondition condition) => (TouchProbe.Centre(condition), TouchProbe.WorldRadius(condition));
 
         static bool Shows(TreeRow row, WhenCondition condition)
@@ -144,7 +161,11 @@ namespace DocMe.AvatarDoctor.Editor
             Handles.DrawWireDisc(centre, Vector3.forward, radius);
         }
 
-        /// <summary>Writes the offset and radius the handles report onto one condition of a trigger's rule, with Undo. The overload below does the same on a trigger that still works from its flat source fields. Neither writes while the test hand runs on the avatar.</summary>
+        /// <summary>
+        /// Writes the offset and radius the handles report onto one condition of a trigger's rule, with Undo. The
+        /// overload below does the same on a trigger that still works from its flat source fields. Neither writes while
+        /// the test hand runs on the avatar.
+        /// </summary>
         public static void Apply(WhenCondition condition, AvatarDoc component, Vector3 newOffsetLocal, float newRadius)
         {
             if (condition == null || EntryEditing.Refuses(component) || HandRunsOn(component)) return;
@@ -155,7 +176,10 @@ namespace DocMe.AvatarDoctor.Editor
             NoteEdit(component);
         }
 
-        /// <summary>Writes the offset and radius the handles report, with Undo, clamps the radius and marks the component changed. The testable core: no SceneView needed to call it.</summary>
+        /// <summary>
+        /// Writes the offset and radius the handles report, with Undo, clamps the radius and marks the component
+        /// changed. The testable core: no SceneView needed to call it.
+        /// </summary>
         public static void Apply(MenuEntry entry, AvatarDoc component, Vector3 newOffsetLocal, float newRadius)
         {
             if (entry == null || EntryEditing.Refuses(component) || HandRunsOn(component)) return;

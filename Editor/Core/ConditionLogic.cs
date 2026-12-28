@@ -9,11 +9,9 @@ using UnityEditor.Animations;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The boolean core of a trigger's "when": negating one animator condition, turning a set of groups into the
-    /// transitions that enter a state, and turning the same set into the transitions that leave it again. Pure
-    /// throughout: a list of conditions in, a list of transitions out, no tree, no component and no animator.
-    /// Every trigger source goes through here, so the flat single source, the groups, the gate and a flip layer
-    /// all agree on what "met" and "no longer met" mean.
+    /// The logic of a trigger's "when", without tree, component or animator: negating a condition, and turning a set of
+    /// groups into the transitions that enter a state and the ones that leave it. Every trigger source goes through
+    /// here, so all of them agree on what met means.
     /// </summary>
     public static class ConditionLogic
     {
@@ -21,7 +19,10 @@ namespace DocMe.AvatarDoctor.Editor
         public const int MaxPerGroup = 4;
         public const int MaxLeaveTransitions = 64;
 
-        /// <summary>The step between two neighbouring values of an Int parameter. Not ( x &gt; v ) is x &lt; v + 1 there, since nothing sits between the two.</summary>
+        /// <summary>
+        /// The step between two neighbouring values of an Int parameter. Not ( x &gt; v ) is x &lt; v + 1 there, since
+        /// nothing sits between the two.
+        /// </summary>
         public const float IntStep = 1f;
 
         /// <summary>
@@ -92,7 +93,9 @@ namespace DocMe.AvatarDoctor.Editor
             return Opposite(alternatives, isInt, out _);
         }
 
-        /// <param name="tooComplex">True when the product passed MaxLeaveTransitions and the work was abandoned, so the result is empty. The caller has already refused such a trigger; this is the backstop that keeps any caller from walking a product that would hang the editor.</param>
+        /// <param name="tooComplex">True when the product passed MaxLeaveTransitions and the work was abandoned, so the
+        /// result is empty. The caller has already refused such a trigger; this is the backstop that keeps any caller
+        /// from walking a product that would hang the editor.</param>
         public static List<List<AnimatorCondition>> Opposite(IReadOnlyList<List<AnimatorCondition>> alternatives, Func<string, bool> isInt, out bool tooComplex)
         {
             tooComplex = false;
@@ -141,13 +144,20 @@ namespace DocMe.AvatarDoctor.Editor
             return kept.Where(t => !kept.Any(other => other.Count < t.Count && Covers(other, t))).ToList();
         }
 
-        /// <summary>Whether every condition of the shorter transition is in the longer one, so the longer one only ever fires where the shorter one already has.</summary>
+        /// <summary>
+        /// Whether every condition of the shorter transition is in the longer one, so the longer one only ever fires
+        /// where the shorter one already has.
+        /// </summary>
         static bool Covers(List<AnimatorCondition> shorter, List<AnimatorCondition> longer)
         {
             return shorter.All(c => longer.Any(other => Same(c, other)));
         }
 
-        /// <summary>Whether these conditions contradict each other, so the transition could never fire: a parameter wanted true and false at once, a value wanted equal to and different from the same number, or a window with nothing in it.</summary>
+        /// <summary>
+        /// Whether these conditions contradict each other, so the transition could never fire: a parameter wanted true
+        /// and false at once, a value wanted equal to and different from the same number, or a window with nothing in
+        /// it.
+        /// </summary>
         static bool Impossible(IReadOnlyList<AnimatorCondition> conditions, Func<string, bool> isInt)
         {
             for (int i = 0; i < conditions.Count; i++)
@@ -203,7 +213,11 @@ namespace DocMe.AvatarDoctor.Editor
             return (int)count;
         }
 
-        /// <summary>How many transitions leaving the On state the groups need when each condition has one opposite, which is every condition but a comparison against a single float value. The inspector and the model count this way before anything is resolved; the planner counts the expanded alternatives instead.</summary>
+        /// <summary>
+        /// How many transitions leaving the On state the groups need when each condition has one opposite, which is
+        /// every condition but a comparison against a single float value. The inspector and the model count this way
+        /// before anything is resolved; the planner counts the expanded alternatives instead.
+        /// </summary>
         public static int LeaveEstimate(IReadOnlyList<ConditionGroup> groups)
         {
             if (groups == null || groups.Count == 0) return 0;
@@ -216,7 +230,10 @@ namespace DocMe.AvatarDoctor.Editor
             return (int)count;
         }
 
-        /// <summary>Whether a set of groups is past one of the three caps. leaveCount is what LeaveEstimate makes of it, so the panel and the model can say the same thing before anything is built.</summary>
+        /// <summary>
+        /// Whether a set of groups is past one of the three caps. leaveCount is what LeaveEstimate makes of it, so the
+        /// panel and the model can say the same thing before anything is built.
+        /// </summary>
         public static bool TooComplex(IReadOnlyList<ConditionGroup> groups, out int groupCount, out int leaveCount)
         {
             groupCount = groups != null ? groups.Count : 0;
@@ -260,7 +277,10 @@ namespace DocMe.AvatarDoctor.Editor
                 string.Format(L.Text(trigger.gateToggleOn ? "ad.ui.when.toggle_on" : "ad.ui.when.toggle_off"), gateName));
         }
 
-        /// <summary>What drives a blend shape trigger or a Fade trigger, in words: its shape moving, a hand coming near its contact, or its parameter's value.</summary>
+        /// <summary>
+        /// What drives a blend shape trigger or a Fade trigger, in words: its shape moving, a hand coming near its
+        /// contact, or its parameter's value.
+        /// </summary>
         static string DriverWords(MenuEntry trigger)
         {
             if (trigger.source == TriggerSource.BlendShape)

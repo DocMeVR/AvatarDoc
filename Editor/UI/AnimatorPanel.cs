@@ -79,7 +79,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>Rewrites the layer check list and the parameter list from the controller. Called after every structural change, since the controller's own layers and parameters cannot be bound as SerializedProperty rows.</summary>
+        /// <summary>
+        /// Rewrites the layer check list and the parameter list from the controller. Called after every structural
+        /// change, since the controller's own layers and parameters cannot be bound as SerializedProperty rows.
+        /// </summary>
         public void Rebuild()
         {
             RebuildLayers();
@@ -172,7 +175,11 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>Who declares this controller parameter: the entry that names it as its own, "existing on the avatar" for one the avatar already had before this merge, "declared" with its real sync state for one a component declares, or "not synced" for one nothing declares.</summary>
+        /// <summary>
+        /// Who declares this controller parameter: the entry that names it as its own, "existing on the avatar" for one
+        /// the avatar already had before this merge, "declared" with its real sync state for one a component declares,
+        /// or "not synced" for one nothing declares.
+        /// </summary>
         static string DeclaredBy(string parameterName, Dictionary<string, PlannedParameter> plannedByName, Dictionary<string, ExistingParameter> existing, out bool notSynced)
         {
             notSynced = false;

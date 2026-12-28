@@ -10,28 +10,29 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// One FX layer per blend shape trigger, driven by the hidden copy of its shape's weight (TriggerPlan.MirrorParameter),
-    /// which ClipRewriter writes into every FX clip that moves the shape in the final pass. Built like Follow
-    /// distance's own layer: every state Write Defaults off, at the highest priority and named into pinLayerNames so
-    /// it is moved last, its resting state leaving shapes and properties to the final pass's release rule and never
-    /// holding a shape VRChat blinks or speaks with.
-    ///
-    /// Up to three states and Reset: the rest state (Far, or Off in Switch); a driven state below the switch point
-    /// (Near, or Following in Switch when a Follow row moves there); and a driven state at or above it (Near on, or
-    /// On). Both driven states hold the same blend for shapes and properties and differ only in objects and material
-    /// slots, which cannot blend, so those swap exactly at the switch point instead of wherever a blend tree would
-    /// pick. The layer starts in Load, which passes to Reset and then the rest state, and every way back from a
-    /// driven state to rest passes Reset.
+    /// One FX layer per blend shape trigger, driven by the hidden copy of its shape's weight
+    /// (TriggerPlan.MirrorParameter). Up to three states: at rest, below the switch point, and at or above it. The two
+    /// driven states blend shapes and properties alike and differ only in objects and material slots, which cannot
+    /// blend and so swap exactly at the switch point. Ordered and released to rest like a pin layer.
     /// </summary>
     public static class LinkLayerBuilder
     {
-        /// <summary>How far above the lowest weight anything moves at the copy has to be before the rest state is left, in shape weight, so float noise on a resting shape never wakes the layer.</summary>
+        /// <summary>
+        /// How far above the lowest weight anything moves at the copy has to be before the rest state is left, in shape
+        /// weight, so float noise on a resting shape never wakes the layer.
+        /// </summary>
         const float RestMargin = 0.01f;
 
-        /// <summary>How far below the threshold the switch sits, so a shape exactly at the threshold counts as above it, as EffectMath.LinkAbove has it.</summary>
+        /// <summary>
+        /// How far below the threshold the switch sits, so a shape exactly at the threshold counts as above it, as
+        /// EffectMath.LinkAbove has it.
+        /// </summary>
         const float SwitchMargin = 0.001f;
 
-        /// <summary>The rows of one trigger the layer can build: those whose target is on the avatar, without a row that names the trigger's own shape, and every shape its rules hold.</summary>
+        /// <summary>
+        /// The rows of one trigger the layer can build: those whose target is on the avatar, without a row that names
+        /// the trigger's own shape, and every shape its rules hold.
+        /// </summary>
         sealed class Effects
         {
             public readonly List<BlendShapeTarget> Fixed = new List<BlendShapeTarget>();

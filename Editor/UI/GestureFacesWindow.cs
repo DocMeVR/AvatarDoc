@@ -23,7 +23,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>How a list opens under its button. Replaceable by a test, which reads the items instead of showing them.</summary>
         public static Action<VisualElement, List<AdMenu.Item>> ShowMenu = (anchor, items) => AdMenu.Open(anchor.worldBound, anchor, items, search: items.Count > 8);
 
-        /// <summary>Opens the window for a component, starting from the faces its triggers show. Replaceable by a test, which reads the component instead of opening a window.</summary>
+        /// <summary>
+        /// Opens the window for a component, starting from the faces its triggers show. Replaceable by a test, which
+        /// reads the component instead of opening a window.
+        /// </summary>
         public static Action<AvatarDoc> Open = component => Show(GestureFaces.Read(component));
 
         // A window keeps only serialized fields across a script reload; the draft holds everything the creator chose.
@@ -74,7 +77,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>An undo can take back what Make wrote or move a shape away from where it rests again, so the line saying what happened goes and the scene is read again.</summary>
+        /// <summary>
+        /// An undo can take back what Make wrote or move a shape away from where it rests again, so the line saying
+        /// what happened goes and the scene is read again.
+        /// </summary>
         void OnUndo()
         {
             status = "";
@@ -83,7 +89,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         void OnCacheChanged(Transform _) => QueueRebuild();
 
-        /// <summary>Coming back from setting a face up in the mesh's own inspector: the warning about shapes away from where they rest follows, and nothing else is built again, so a click into a slider keeps its drag.</summary>
+        /// <summary>
+        /// Coming back from setting a face up in the mesh's own inspector: the warning about shapes away from where
+        /// they rest follows, and nothing else is built again, so a click into a slider keeps its drag.
+        /// </summary>
         void OnFocus()
         {
             if (rootVisualElement.childCount > 0 && PosedKey() != shownPosed) QueueRebuild();
@@ -419,7 +428,10 @@ namespace DocMe.AvatarDoctor.Editor
             return card;
         }
 
-        /// <summary>One shape of a face: its name on a line of its own, wrapping when it is long, with its mesh's name too when it is not the face mesh and the button that takes it out, then its slider.</summary>
+        /// <summary>
+        /// One shape of a face: its name on a line of its own, wrapping when it is long, with its mesh's name too when
+        /// it is not the face mesh and the button that takes it out, then its slider.
+        /// </summary>
         VisualElement ShapeRow(GestureFaceRow row, GestureShape shape)
         {
             var block = new VisualElement();

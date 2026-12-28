@@ -19,7 +19,7 @@ namespace DocMe.AvatarDoctor.Editor
         /// Pins every rule against the clips that exist right now. A rule is pinned in both runs, since VRCFury's
         /// own clips only exist in the second one, so whether it found anything is only known at the end: the
         /// "applied" and "unused" lines are held back until the final run and speak for both runs together. When
-        /// the final run never happens (the phase was skipped) those two lines are simply not said.
+        /// the final run never happens (the phase was skipped) those two lines are left out.
         /// </summary>
         public static void Run(BuildContext context, bool final)
         {
@@ -67,7 +67,10 @@ namespace DocMe.AvatarDoctor.Editor
             L.Report(reported);
         }
 
-        /// <summary>What a message names the rule's renderer by. Never the renderer itself once it is gone: a destroyed object has no reference to report.</summary>
+        /// <summary>
+        /// What a message names the rule's renderer by. Never the renderer itself once it is gone: a destroyed object
+        /// has no reference to report.
+        /// </summary>
         static object Context(OverrideRule rule) => rule.Renderer != null ? (object)rule.Renderer : rule.EntryName;
 
         public static List<ModelMessage> Pin(AnimatorServicesContext asc, IReadOnlyList<OverrideRule> rules)
@@ -105,7 +108,10 @@ namespace DocMe.AvatarDoctor.Editor
             return messages;
         }
 
-        /// <summary>Two keys at the pinned value spanning the curve it replaces, so the clip keeps the length exit times and blend durations are measured against.</summary>
+        /// <summary>
+        /// Two keys at the pinned value spanning the curve it replaces, so the clip keeps the length exit times and
+        /// blend durations are measured against.
+        /// </summary>
         static AnimationCurve Constant(AnimationCurve replaced, float value)
         {
             float last = replaced.length > 0 ? replaced.keys[replaced.length - 1].time : 0f;

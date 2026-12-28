@@ -112,7 +112,10 @@ namespace DocMe.AvatarDoctor.Editor
             return context;
         }
 
-        /// <summary>Adds a layer after every layer of the committed FX controller, outside the animator services, the way VRCFury merges its own between AvatarDoc's two passes.</summary>
+        /// <summary>
+        /// Adds a layer after every layer of the committed FX controller, outside the animator services, the way
+        /// VRCFury merges its own between AvatarDoc's two passes.
+        /// </summary>
         void AppendForeignLayer(string layerName, Motion motion)
         {
             var committed = ControllerOf(avatar, VRCAvatarDescriptor.AnimLayerType.FX);
@@ -178,8 +181,6 @@ namespace DocMe.AvatarDoctor.Editor
         static ShapeSetRule FaceRule(SkinnedMeshRenderer face, ShapeSetValue value) => new ShapeSetRule { mesh = face, zeroOthers = true, value = value, holdBlink = true };
 
         static string[] Expected(ShapeSetValue value) => value == ShapeSetValue.Default ? new[] { "A", "B", "C", "F" } : new[] { "A", "B", "C", "E", "F" };
-
-        // ---- the four builders ---------------------------------------------------------------------------------
 
         [TestCase(ShapeSetValue.Default)]
         [TestCase(ShapeSetValue.Zero)]
@@ -269,8 +270,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Shapes(State(layer, "Far").motion, "Face"), Is.Empty);
             Assert.That(ResetShapes(layer, "Face"), Does.Not.Contain("D"));
         }
-
-        // ---- what counts as moving -----------------------------------------------------------------------------
 
         [Test]
         public void TwoDefaultRulesDoNotKeepEachOthersShapes()
@@ -402,8 +401,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Reported(errors, "ad.warn.override_unused"), Is.False);
         }
 
-        // ---- the final pass's order ----------------------------------------------------------------------------
-
         [TestCase(ShapeSetValue.Default)]
         [TestCase(ShapeSetValue.Zero)]
         public void ABlendShapeTriggerReadsTheRightValueFromAShapeOnlyARuleHolds(ShapeSetValue value)
@@ -446,8 +443,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(names.IndexOf("[VF1] Thing"), Is.GreaterThan(names.IndexOf("Base")), "sanity: the other tool's layer is in FX");
             Assert.That(names.Skip(names.Count - 2), Is.EquivalentTo(new[] { "AD: Face (pin)", "AD: Blush link (shape)" }), "the pin layers still go last, after the other tool's layer");
         }
-
-        // ---- preview and words ---------------------------------------------------------------------------------
 
         [TestCase(ShapeSetValue.Default, 50f)]
         [TestCase(ShapeSetValue.Zero, 0f)]

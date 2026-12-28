@@ -68,7 +68,10 @@ namespace DocMe.AvatarDoctor.Editor
             return entry;
         }
 
-        /// <summary>Model, plan, TouchBuilder.Describe and TouchBuilder.Create: what a successful build's planner and clone would see, without building any layer.</summary>
+        /// <summary>
+        /// Model, plan, TouchBuilder.Describe and TouchBuilder.Create: what a successful build's planner and clone
+        /// would see, without building any layer.
+        /// </summary>
         (MenuTree tree, ParameterPlan plan, TouchBuilder.TouchParameters touch, List<TriggerPlan> plans) PlanTouch()
         {
             var tree = MenuModel.Build(avatar.Root.transform, avatar.ExpressionsMenu, new[] { menu });
@@ -84,11 +87,19 @@ namespace DocMe.AvatarDoctor.Editor
             return (tree, plan, touch, plans);
         }
 
-        /// <summary>Model, plan, defaults, toggle layers, trigger layers, touch receivers and flip layers, inside an NDMF context; returns the committed FX.</summary>
+        /// <summary>
+        /// Model, plan, defaults, toggle layers, trigger layers, touch receivers and flip layers, inside an NDMF
+        /// context; returns the committed FX.
+        /// </summary>
         AnimatorController BuildFull(out List<ErrorContext> errors, out ParameterPlan plan, out TouchBuilder.TouchParameters touch, out MenuTree tree)
             => BuildFull(avatar, menu, out errors, out plan, out touch, out tree, out _);
 
-        /// <summary>Model, plan, defaults, toggle layers, trigger layers, touch receivers, flip layers and Follow distance's own layers plus its shared pause layers, inside an NDMF context; returns the committed FX. Does not run the final pass (ReleasePinsToRest, MovePinLayersLast, RemoveForeignOwnedPauseLayers): tests that need those run them themselves, on their own second context, the way the real build's Optimizing phase does.</summary>
+        /// <summary>
+        /// Model, plan, defaults, toggle layers, trigger layers, touch receivers, flip layers and Follow distance's own
+        /// layers plus its shared pause layers, inside an NDMF context; returns the committed FX. Does not run the
+        /// final pass (ReleasePinsToRest, MovePinLayersLast, RemoveForeignOwnedPauseLayers): tests that need those run
+        /// them themselves, on their own second context, the way the real build's Optimizing phase does.
+        /// </summary>
         static AnimatorController BuildFull(TestAvatar avatar, AvatarDoc menu, out List<ErrorContext> errors, out ParameterPlan plan, out TouchBuilder.TouchParameters touch, out MenuTree tree, out PinLayerState pins)
         {
             var builtTree = MenuModel.Build(avatar.Root.transform, avatar.ExpressionsMenu, new[] { menu });
@@ -577,8 +588,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(touch.ByTriggerId[trigger.id].Parameter, Is.EqualTo("AD/Contact/Poke 2"));
         }
 
-        // ---- Follow distance -----------------------------------------------------------
-
         [Test]
         public void FollowDistanceBuildsAProximityReceiverWithAnUnsyncedFloat()
         {
@@ -663,7 +672,11 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(fallThrough.conditions, Is.Empty);
         }
 
-        /// <summary>Builds only Follow distance's own layer, without the rest of AnimatorBuilder, so a fake face tracking layer can be added to fx before the deferred release pass runs, exactly the two-context shape PinReleaseTests uses.</summary>
+        /// <summary>
+        /// Builds only Follow distance's own layer, without the rest of AnimatorBuilder, so a fake face tracking layer
+        /// can be added to fx before the deferred release pass runs, exactly the two-context shape PinReleaseTests
+        /// uses.
+        /// </summary>
         static (MenuTree tree, TouchBuilder.TouchParameters touch, PinLayerState pins) BuildDistanceLayerOnly(TestAvatar avatar, AvatarDoc menu, MenuEntry trigger)
         {
             var tree = MenuModel.Build(avatar.Root.transform, avatar.ExpressionsMenu, new[] { menu });
@@ -680,7 +693,10 @@ namespace DocMe.AvatarDoctor.Editor
             return (tree, touch, pins);
         }
 
-        /// <summary>Adds a plain (non pin, non AvatarDoc) layer with a Direct tree driving one shape, simulating a face tracking controller Modular Avatar or VRCFury would merge in after AvatarDoc's own build.</summary>
+        /// <summary>
+        /// Adds a plain (non pin, non AvatarDoc) layer with a Direct tree driving one shape, simulating a face tracking
+        /// controller Modular Avatar or VRCFury would merge in after AvatarDoc's own build.
+        /// </summary>
         static void AddFakeFaceTracking(AnimatorServicesContext asc, string shape, float value)
         {
             asc.ControllerContext.Controllers.TryGetValue(VRCAvatarDescriptor.AnimLayerType.FX, out var fx);
@@ -696,7 +712,12 @@ namespace DocMe.AvatarDoctor.Editor
             disabled.WriteDefaultValues = false;
         }
 
-        /// <summary>Builds the distance layer on a fresh avatar, merges a fake face tracking layer after it, then runs the same final pass the Optimizing phase does (release, move). Returns the owned TestAvatar (dispose it) and its committed FX; writeDefaultsOff picks TestAvatar.Create's own starting Write Defaults, which DecideWriteDefaults would otherwise have used had this layer not always forced Write Defaults off.</summary>
+        /// <summary>
+        /// Builds the distance layer on a fresh avatar, merges a fake face tracking layer after it, then runs the same
+        /// final pass the Optimizing phase does (release, move). Returns the owned TestAvatar (dispose it) and its
+        /// committed FX; writeDefaultsOff picks TestAvatar.Create's own starting Write Defaults, which
+        /// DecideWriteDefaults would otherwise have used had this layer not always forced Write Defaults off.
+        /// </summary>
         static TestAvatar BuildDistanceLayerPastFaceTracking(bool writeDefaultsOff, out AnimatorController fx)
         {
             var owned = TestAvatar.Create(writeDefaultsOff);
@@ -819,8 +840,7 @@ namespace DocMe.AvatarDoctor.Editor
 
                 var (_, _, pins) = BuildDistanceLayerOnly(owned, ownedMenu, trigger);
 
-                // A Write Defaults on layer that never touches Blush at all, and no face tracking layer: owning
-                // means animating (finding 14), so this must not be mistaken for an owner just because it is WD on.
+                // A Write Defaults on layer that never animates Blush does not own it.
                 var context2 = new BuildContext(owned.Root, null);
                 var asc2 = context2.ActivateExtensionContextRecursive<AnimatorServicesContext>();
                 asc2.ControllerContext.Controllers.TryGetValue(VRCAvatarDescriptor.AnimLayerType.FX, out var fx2);
@@ -907,8 +927,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(Layer(fx, "AD: Ear").stateMachine.states.Select(s => s.state.name), Is.EquivalentTo(new[] { "Off", "On" }),
                 "an ordinary Hold layer, not a distance one");
         }
-
-        // ---- Follow distance: the shared blinking and lip sync pause layers --------------------
 
         [Test]
         public void PauseLayersNeverTouchTrackingAtLoad()

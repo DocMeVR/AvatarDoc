@@ -30,13 +30,22 @@ namespace DocMe.AvatarDoctor.Editor
         public MenuAssetInstall Asset;
         public ParameterDeclaration Declaration;
         public VRCExpressionsMenu.Control ExistingControl;
-        /// <summary>The merged-menu item this row mirrors. Set for Existing, Foreign, own Submenu and own control rows; null for groups, triggers, overrides and More pages' synthetic wrapper is still set.</summary>
+        /// <summary>
+        /// The merged-menu item this row mirrors. Set for Existing, Foreign, own Submenu and own control rows; null for
+        /// groups, triggers, overrides and More pages' synthetic wrapper is still set.
+        /// </summary>
         public MenuItem Item;
-        /// <summary>A menu edit changes how this item appears. Never true for a row an AvatarDoc entry made: those are edited directly, not through a menu edit.</summary>
+        /// <summary>
+        /// A menu edit changes how this item appears. Never true for a row an AvatarDoc entry made: those are edited
+        /// directly, not through a menu edit.
+        /// </summary>
         public bool Edited => Item != null && Item.Edit != null;
         /// <summary>A menu edit removed this item from the built menu; it stays in the tree, dimmed.</summary>
         public bool Hidden => Item != null && Item.Hidden;
-        /// <summary>A toggle or radial the creator hid from the menu, or a grabbable whose menu toggle is off: it keeps its parameter, layer and default, but has no control and takes no slot.</summary>
+        /// <summary>
+        /// A toggle or radial the creator hid from the menu, or a grabbable whose menu toggle is off: it keeps its
+        /// parameter, layer and default, but has no control and takes no slot.
+        /// </summary>
         public bool NoMenu => Control != null && Control.Entry.NoMenuControl;
         /// <summary>This row shows a control that came in with an installed menu asset, so it carries the asset chip.</summary>
         public bool FromAsset => Item != null && Item.Asset != null;
@@ -60,7 +69,10 @@ namespace DocMe.AvatarDoctor.Editor
         public int Depth;
         /// <summary>Stable identity of this row across a refresh, since ids are reassigned every Build call.</summary>
         public string Key;
-        /// <summary>Set while a search or tag filter is active, for a row kept only because a descendant matches, not because it itself does: it stays visible so the structure reads, but dimmed. Never set outside a filter.</summary>
+        /// <summary>
+        /// Set while a search or tag filter is active, for a row kept only because a descendant matches, not because it
+        /// itself does: it stays visible so the structure reads, but dimmed. Never set outside a filter.
+        /// </summary>
         public bool FilterDimmed;
 
         public string EntryId => Entry?.id;
@@ -126,7 +138,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The chip text for a menu asset limited to one platform, whether or not that is the one being built. Null when it is installed on both.</summary>
+        /// <summary>
+        /// The chip text for a menu asset limited to one platform, whether or not that is the one being built. Null
+        /// when it is installed on both.
+        /// </summary>
         internal static string PlatformChipFor(AvatarDoc component, MenuAssetInstall install)
         {
             switch (Platform.Effective(component, install))
@@ -137,7 +152,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The chip text for a merged animator limited to one platform, whether or not that is the one being built. Null when it is built on both.</summary>
+        /// <summary>
+        /// The chip text for a merged animator limited to one platform, whether or not that is the one being built.
+        /// Null when it is built on both.
+        /// </summary>
         internal static string PlatformChipFor(AvatarDoc component, AnimatorMerge merge)
         {
             switch (Platform.Effective(component, merge))
@@ -421,7 +439,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Attaches the messages about this item's own menu edit (a cycle, most often) to its row. Only existing and foreign rows can carry a menu edit.</summary>
+        /// <summary>
+        /// Attaches the messages about this item's own menu edit (a cycle, most often) to its row. Only existing and
+        /// foreign rows can carry a menu edit.
+        /// </summary>
         static void AddEditMessages(AvatarPlan plan, TreeRow row, MenuItem item)
         {
             if (item.Edit == null || (row.Kind != RowKind.Existing && row.Kind != RowKind.Foreign)) return;

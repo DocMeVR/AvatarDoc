@@ -82,7 +82,10 @@ namespace DocMe.AvatarDoctor.Editor
             ApplyVisibility();
         }
 
-        /// <summary>Opens or closes the fold and remembers the choice for this entry. Public so a test can drive it the same way clicking the fold's own header does.</summary>
+        /// <summary>
+        /// Opens or closes the fold and remembers the choice for this entry. Public so a test can drive it the same way
+        /// clicking the fold's own header does.
+        /// </summary>
         public void ToggleOpen()
         {
             open = !open;

@@ -85,7 +85,10 @@ namespace DocMe.AvatarDoctor.Editor
             Rebuild();
         }
 
-        /// <summary>Rewrites the parameter list from the asset. The asset's own controls cannot be bound as SerializedProperty rows, so they are redrawn after every change.</summary>
+        /// <summary>
+        /// Rewrites the parameter list from the asset. The asset's own controls cannot be bound as SerializedProperty
+        /// rows, so they are redrawn after every change.
+        /// </summary>
         public void Rebuild()
         {
             parametersBox.Clear();
@@ -135,7 +138,10 @@ namespace DocMe.AvatarDoctor.Editor
             return container;
         }
 
-        /// <summary>Who provides this parameter: the entry or declaration that plans it, "existing on the avatar" for one the avatar already had, or nothing, which offers the declaration.</summary>
+        /// <summary>
+        /// Who provides this parameter: the entry or declaration that plans it, "existing on the avatar" for one the
+        /// avatar already had, or nothing, which offers the declaration.
+        /// </summary>
         static string DeclaredBy(string parameterName, Dictionary<string, PlannedParameter> plannedByName, Dictionary<string, ExistingParameter> existing, out bool undeclared)
         {
             undeclared = false;
@@ -150,7 +156,10 @@ namespace DocMe.AvatarDoctor.Editor
             return L.Text("ad.ui.menu_asset.undeclared");
         }
 
-        /// <summary>Every parameter name the controls of this asset drive, submenus included, in the order they are read. Cycles are guarded exactly as the model guards them.</summary>
+        /// <summary>
+        /// Every parameter name the controls of this asset drive, submenus included, in the order they are read. Cycles
+        /// are guarded exactly as the model guards them.
+        /// </summary>
         public static List<string> ParametersOf(VRCExpressionsMenu menu)
         {
             var result = new List<string>();

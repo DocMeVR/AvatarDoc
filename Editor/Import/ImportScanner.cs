@@ -8,7 +8,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Finds everything VRCFury or Modular Avatar would install on this avatar and offers it for import.</summary>
     public static class ImportScanner
     {
-        /// <summary>How many times Scan has actually walked the avatar, for a test to prove a caller only rescans when it truly must (the welcome card's Convert start, most often).</summary>
+        /// <summary>
+        /// How many times Scan has actually walked the avatar, for a test to prove a caller only rescans when it truly
+        /// must (the welcome card's Convert start, most often).
+        /// </summary>
         public static int ScanCalls;
 
         public static List<ImportCandidate> Scan(Transform avatarRoot, MenuTree tree)

@@ -9,10 +9,9 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Connects every blend shape trigger to its shape, in the final pass: each FX clip that moves the shape gets a
-    /// curve on the trigger's hidden parameter that copies the shape's own curve key for key, and with Replace the
-    /// shape's own curve goes. An animated parameter only reaches layers of the controller its clip plays in, and
-    /// the trigger's layer is in FX, so a clip of any other playable layer is left alone and named in a warning.
+    /// Connects every blend shape trigger to its shape: each FX clip that moves the shape gets the same curve on the
+    /// trigger's hidden parameter, and with Replace the shape's own curve goes. A clip of another playable layer is
+    /// left alone with a warning, because an animated parameter only reaches the controller its clip plays in.
     /// </summary>
     public static class ClipRewriter
     {
@@ -88,7 +87,10 @@ namespace DocMe.AvatarDoctor.Editor
             return messages;
         }
 
-        /// <summary>Every curve the trigger's own layer writes, so a clip that also moves one of them can be named: while the trigger is on, its layer, last in FX, wins there.</summary>
+        /// <summary>
+        /// Every curve the trigger's own layer writes, so a clip that also moves one of them can be named: while the
+        /// trigger is on, its layer, last in FX, wins there.
+        /// </summary>
         static List<EditorCurveBinding> EffectBindings(AnimatorServicesContext asc, MenuEntry entry)
         {
             var bindings = new List<EditorCurveBinding>();

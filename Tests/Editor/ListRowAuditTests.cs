@@ -14,12 +14,9 @@ using Object = UnityEngine.Object;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Every kind of list row in a real inspector, attached to a shown window, at both ends and the middle of the
-    /// default inspector width (300, 360 and 400 px), in English, Japanese and Simplified Chinese (in NDMF's font
-    /// where NDMF has one), with long names a creator really has: a renderer named Body_Outfit_Long, a shape named
-    /// Mouth_Smile_Wide_Open used by an FX clip, and shader properties such as "Emission Strength (HDR)". PanelAudit
-    /// draws the lists' rows before it measures, so a slider squeezed to its knob or a remove button over a field
-    /// fails here.
+    /// Every kind of list row in a real inspector at 300, 360 and 400 px, in English, Japanese and Simplified Chinese,
+    /// with the long names creators really have. A slider squeezed to its knob or a remove button over a field fails
+    /// here.
     /// </summary>
     public class ListRowAuditTests
     {

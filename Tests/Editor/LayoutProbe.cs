@@ -9,25 +9,17 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Measures a view's real, laid out geometry for the alignment tests. A
-    /// plain, unattached VisualElement tree never actually resolves a layout pass inside a synchronous test method:
-    /// every resolvedStyle and worldBound stays NaN or zero with no frame ever pumped between test steps, the same
-    /// limitation ViewTests already worked around for MeasureIndent by testing its math on synthetic inputs instead
-    /// of a real layout. This follows the FocusHostWindow pattern instead: it attaches the view to a real host
-    /// window sized the way the creator's own inspector is, then forces UI Toolkit's panel to run its style and
-    /// layout pass synchronously, through the panel's own internal ValidateLayout, so worldBound reads the same
-    /// numbers a screenshot would show.
+    /// Measures a view's real layout for the alignment tests. An element that is not attached to a window is never laid
+    /// out inside a test, so this attaches the view to a window of the inspector's size and runs the layout through the
+    /// panel's internal ValidateLayout.
     /// </summary>
     public static class LayoutProbe
     {
         class ProbeHostWindow : EditorWindow { }
 
         /// <summary>
-        /// Lays the view out at exactly width points (360 by default, the creator's own default inspector width; the
-        /// header is also checked at 800), forces a synchronous layout pass, runs measure against the now real
-        /// geometry, then always closes the window and detaches the view, whether measure throws or not. The width
-        /// is held by a fixed frame around the view rather than by the window: Unity reopens an EditorWindow type at
-        /// the size it last had, so a window asked for 800 after one of 360 can still lay out at 360.
+        /// Lays the view out at width points, runs measure, then closes the window and detaches the view. A fixed frame
+        /// around the view holds the width, because Unity opens an EditorWindow type again at the size it last had.
         /// </summary>
         public static void Measure(VisualElement view, Action measure, float width = 360f, float height = 900f)
         {
@@ -89,19 +81,10 @@ namespace DocMe.AvatarDoctor.Editor
         const int MaxSettleFrames = 30;
 
         /// <summary>
-        /// Runs the view's panel the way the editor runs it between frames, until every list has drawn its rows.
-        /// A synchronous test never reaches those frames, so a bound ListView stays empty: its binding request waits
-        /// for the panel's Bindings update (VisualTreeBindingsUpdater), and a list that sizes its rows waits for a
-        /// Fill it schedules on the panel's scheduler (DynamicHeightVirtualizationController.ScheduleFill). Each
-        /// frame does what UIElementsUtility.UpdateSchedulers does for an editor panel, then the layout pass a
-        /// repaint does: Panel.timerEventScheduler.UpdateScheduledEvents(), Panel.UpdateBindings(), then Validate
-        /// (Panel.ValidateLayout, which sends GeometryChangedEvent at once, and a list makes rows for its new size
-        /// from that event). Panel and TimerEventScheduler are internal types, so these members are reached by
-        /// reflection. After the first frame, when the bindings have landed, every ListView is rebuilt (Rebuild
-        /// drops rows made for an earlier size and makes them again for the list's current one), then frames run
-        /// until the layout stops changing. A shown list that drew fewer rows than it should stops the run instead
-        /// of measuring or picturing an empty or short list (see CheckRowsDrawn). Used by the docs pictures and by
-        /// PanelAudit, so both see the rows the creator sees.
+        /// Runs the view's panel the way the editor does between frames, until every list has drawn its rows and the
+        /// layout stops changing. A test never reaches those frames, so a bound ListView would stay empty. The panel's
+        /// scheduler and bindings are internal, so they are reached by reflection. A shown list that drew too few rows
+        /// stops the run (CheckRowsDrawn).
         /// </summary>
         public static void SettleLists(VisualElement view)
         {

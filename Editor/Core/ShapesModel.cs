@@ -40,7 +40,10 @@ namespace DocMe.AvatarDoctor.Editor
         public string Name => Component != null ? Component.gameObject.name : "";
     }
 
-    /// <summary>One animation that turns a piece on or off: the clip's FX layer by its place, so a larger one plays after a smaller one, the clip itself, which tells the states of one layer apart, and whether it turns the piece on.</summary>
+    /// <summary>
+    /// One animation that turns a piece on or off: the clip's FX layer by its place, so a larger one plays after a
+    /// smaller one, the clip itself, which tells the states of one layer apart, and whether it turns the piece on.
+    /// </summary>
     public readonly struct ShapesSwitch
     {
         public readonly int Layer;
@@ -95,11 +98,8 @@ namespace DocMe.AvatarDoctor.Editor
     }
 
     /// <summary>
-    /// Reads the AvatarDoc Shapes components of an avatar the same way for the inspector and for the build: which
-    /// rows really resolve, what is wrong with the rest, and which pieces fight over one shape. Pure: nothing is
-    /// written, no clip and no scene value is touched. Which pieces fight depends on what switches them: the build
-    /// reads its real FX layers, the inspector and the preview read them ahead from the avatar's FX controller and
-    /// AvatarDoc's own controls and merged animators.
+    /// Reads an avatar's AvatarDoc Shapes components the same way for the inspector and the build: which rows resolve,
+    /// what is wrong with the rest, and which pieces fight over one shape. Writes nothing.
     /// </summary>
     public static class ShapesModel
     {
@@ -315,12 +315,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// What the build does with pieces that hold one shape. Pieces switched in different FX layers fight: with
-        /// Write Defaults off the later layer decides the shape, and its off state puts the shape back while the other
-        /// piece is worn, whatever the two values are, so the pair gets a warning that names the piece that wins.
-        /// Pieces that one layer switches share it: where one of its animations turns both on at different values,
-        /// the larger value holds, and a note says so. A piece nothing switches stays as the scene has it, under
-        /// every layer. Both pieces' components ride along, so each piece's inspector shows the message.
+        /// What the build does with pieces that hold one shape. Pieces switched in different FX layers fight: the later
+        /// layer decides, and its off state resets the shape while the other piece is worn, so the pair gets a warning.
+        /// Pieces of one layer share it: the larger value holds, and a note says so. Both components come along, so
+        /// each piece's inspector shows the message.
         /// </summary>
         public static List<ModelMessage> Conflicts(IEnumerable<ShapesPiece> pieces, Func<ShapesPiece, IReadOnlyList<ShapesSwitch>> switchesOf, Func<ShapesPiece, bool> onInScene)
         {

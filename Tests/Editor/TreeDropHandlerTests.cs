@@ -10,11 +10,9 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// A TreeView owns a drag handler of its own: in an editor panel it answers every drag update and every drop
-    /// itself, rejects what does not come from the tree, and stops the event. The tree's own drop handlers (an object
-    /// from the Hierarchy, a controller or an expressions menu from the Project window) therefore have to see the
-    /// event first, and stop it only when they take the drop. These send the same drag events a real drag does to a
-    /// row the tree itself made, in a shown window, with the real handler in the way.
+    /// Unity's TreeView has a drag handler of its own that answers every drag and stops the event. So the tree's own
+    /// drop handlers have to see the event first, and stop it only when they take the drop. These tests send the events
+    /// of a real drag to a real row in a shown window.
     /// </summary>
     public class TreeDropHandlerTests
     {
@@ -64,7 +62,10 @@ namespace DocMe.AvatarDoctor.Editor
             public bool Performed;
         }
 
-        /// <summary>Listens on the TreeView itself, in the ordinary phase, after its own drag handler: an event the tree's handler stopped higher up the path never gets here, while one it merely answered still does.</summary>
+        /// <summary>
+        /// Listens on the TreeView itself, in the ordinary phase, after its own drag handler: an event the tree's
+        /// handler stopped higher up the path never gets here, while one it merely answered still does.
+        /// </summary>
         static Reached ListenOnTheTree(AvatarDoctorView view)
         {
             var reached = new Reached();

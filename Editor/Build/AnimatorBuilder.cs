@@ -17,15 +17,12 @@ namespace DocMe.AvatarDoctor.Editor
         const string PinSuffix = " (pin)";
 
         /// <summary>
-        /// pinLayerNames collects the exact, already-deduped name of every pin layer BuildPinLayer creates in this
-        /// build, into PinLayerState.Names: a layer's display name can be spoofed (an entry called "Face (pin)", or
-        /// a merged controller shipping a layer literally called "AD: Something (pin)"), an object reference
-        /// cannot. Passing the same collection back into DecideWriteDefaults and MovePinLayersLast is what tells
-        /// them a layer is really one of ours, both within this activation (the collection already holds what an
-        /// earlier call in the same build made) and across the later one in Optimizing, where the virtual layer
-        /// objects are freshly rebuilt from the committed controller and only the recorded names survive.
+        /// pinLayerNames collects the final name of every pin layer made here (PinLayerState.Names). Names, because a
+        /// merged controller may ship a layer that looks like one of ours, and because the layer objects are rebuilt
+        /// before the Optimizing pass: only the recorded names survive that.
         /// </summary>
-        /// <param name="touch">Where the pause flag of a toggle whose rule holds a shape VRChat blinks or speaks with is named (TouchParameters.PauseFlags). Null builds no flag.</param>
+        /// <param name="touch">Where the pause flag of a toggle whose rule holds a shape VRChat blinks or speaks with
+        /// is named (TouchParameters.PauseFlags). Null builds no flag.</param>
         public static List<ModelMessage> Build(AnimatorServicesContext asc, MenuTree tree, ParameterPlan plan, BaseState baseState, ICollection<string> pinLayerNames = null, FollowPlan followPlan = null, PinLayerState pinState = null, TouchBuilder.TouchParameters touch = null)
         {
             var messages = new List<ModelMessage>();
@@ -83,7 +80,10 @@ namespace DocMe.AvatarDoctor.Editor
             return states.Count == 1 && states[0].Motion is VirtualBlendTree;
         }
 
-        /// <summary>What DecideWriteDefaultsForAvatar found: the decision the build would reach today, whether the avatar's own layers actually agree, and which of them sit on each side, by name, for the warning that names them.</summary>
+        /// <summary>
+        /// What DecideWriteDefaultsForAvatar found: the decision the build would reach today, whether the avatar's own
+        /// layers actually agree, and which of them sit on each side, by name, for the warning that names them.
+        /// </summary>
         public readonly struct EditorWriteDefaultsDecision
         {
             public readonly bool WriteDefaults;
@@ -100,12 +100,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The same decision DecideWriteDefaults reaches, read from the avatar's own saved FX controller asset
-        /// instead of NDMF's virtual one: the editor has no build under way to read a VirtualAnimatorController
-        /// from, and this never builds one just to answer the question. Also reports whether the avatar's own
-        /// layers actually agree, and which of them sit on each side, so a mismatch can be shown and named before
-        /// upload rather than only once VRChat's own SDK complains. fx null (no FX layer yet) reports the same
-        /// "on" default DecideWriteDefaults reaches for zero states, with nothing mixed.
+        /// The answer DecideWriteDefaults gives, read from the avatar's saved FX controller, so the editor can show it
+        /// before an upload. Also names the layers on each side when the avatar mixes both. Without an FX layer the
+        /// answer is on, with nothing mixed.
         /// </summary>
         public static EditorWriteDefaultsDecision DecideWriteDefaultsForAvatar(AnimatorController fx)
         {
@@ -124,7 +121,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         static readonly Dictionary<(int id, int dirty), EditorWriteDefaultsDecision> editorWriteDefaults = new Dictionary<(int, int), EditorWriteDefaultsDecision>();
 
-        /// <summary>How often a controller's states were walked for the Write Defaults decision instead of answered from the cache. Read by the tests.</summary>
+        /// <summary>
+        /// How often a controller's states were walked for the Write Defaults decision instead of answered from the
+        /// cache. Read by the tests.
+        /// </summary>
         public static int WriteDefaultsReads { get; private set; }
 
         internal static void DropEditorWriteDefaults() => editorWriteDefaults.Clear();
@@ -168,16 +168,16 @@ namespace DocMe.AvatarDoctor.Editor
             return new EditorWriteDefaultsDecision(writeDefaults, mixed, onLayers, offLayers);
         }
 
-        /// <summary>Whether this layer's exact name is one BuildPinLayer recorded. Never guessed from the name's shape alone: a name can be copied, an entry in a recorded set cannot.</summary>
+        /// <summary>
+        /// Whether this layer's exact name is one BuildPinLayer recorded. Never guessed from the name's shape alone: a
+        /// name can be copied, an entry in a recorded set cannot.
+        /// </summary>
         internal static bool IsKnownPinLayer(VirtualLayer layer, ICollection<string> pinLayerNames) =>pinLayerNames != null && layer.Name != null && pinLayerNames.Contains(layer.Name);
 
         /// <summary>
-        /// Moves every layer named in pinLayerNames to the end of the FX controller, in their existing order. The
-        /// priority a pin layer is created with only orders it against layers NDMF's own animator services also
-        /// placed; a layer merged straight into the real controller outside those services (VRCFury's own build
-        /// step, or this same avatar's FX re-read at the start of the final pass) lands back at the default
-        /// priority in physical order, so the move has to run again here, after every other tool, right before the
-        /// controller commits. Safe to call with no recorded names: nothing moves.
+        /// Moves every layer named in pinLayerNames to the end of FX, in their order. The priority a layer is made with
+        /// only orders it among the layers NDMF placed, not the ones VRCFury merged in, so this runs after every other
+        /// tool.
         /// </summary>
         public static void MovePinLayersLast(AnimatorServicesContext asc, ICollection<string> pinLayerNames)
         {
@@ -228,7 +228,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Points every control FxLayerControlsElsewhere read at the position its layer holds now. A control whose layer has left FX keeps the index it had.</summary>
+        /// <summary>
+        /// Points every control FxLayerControlsElsewhere read at the position its layer holds now. A control whose
+        /// layer has left FX keeps the index it had.
+        /// </summary>
         public static void ReaimFxLayerControls(AnimatorServicesContext asc, IReadOnlyDictionary<VRCAnimatorLayerControl, VirtualLayer> targets)
         {
             if (targets == null || targets.Count == 0) return;
@@ -270,20 +273,18 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>What the last final pass found owned by another layer, so a test of a whole build can read it; cleared when a build starts.</summary>
         public static readonly HashSet<EditorCurveBinding> LastOwnedByAnotherLayer = new HashSet<EditorCurveBinding>();
 
-        /// <summary>The rest of a shape VRChat blinks or speaks with is 0, where its own blinking and lip sync start from; any other shape rests at its own value.</summary>
+        /// <summary>
+        /// The rest of a shape VRChat blinks or speaks with is 0, where its own blinking and lip sync start from; any
+        /// other shape rests at its own value.
+        /// </summary>
         internal static float TrackedRest(ShapeSetModel.HeldContext context, SkinnedMeshRenderer renderer, string shape, float rest)
             => context.IsEyelid(renderer, shape) || context.IsViseme(renderer, shape) ? 0f : rest;
 
         /// <summary>
-        /// Gives every layer that pins a shape or moves a property its way back to rest: the rest value goes into the
-        /// layer's Reset state, which plays for one frame on the way out, and never into the idle state, which writes
-        /// nothing for it. An idle state that wrote the rest value would hold it from the last FX layer on every frame
-        /// the layer is idle, over face tracking and blinking, whenever the guess below about who owns the shape was
-        /// wrong; written in Reset, a wrong guess costs one frame. With nothing at all to write, a layer's Reset is left out
-        /// (DropEmptyResets). This runs after Modular Avatar and VRCFury, the only point where every layer that will
-        /// ever exist is already in the controller, and before OverrideBuilder.RunFinal, so an override's own flatten
-        /// sees the rest curve this adds and the frame of reset shows the override's value too. Safe to call with
-        /// nothing recorded: nothing changes.
+        /// Gives every layer that pins a shape or moves a property its way back to rest: Reset writes the rest value
+        /// for one frame on the way out. The idle state never writes it, because from the last FX layer it would hold
+        /// it over face tracking and blinking on every frame. Runs in the final pass, when every layer exists, and
+        /// before OverrideBuilder.RunFinal, so an override covers the Reset frame too.
         /// </summary>
         public static void ReleasePinsToRest(AnimatorServicesContext asc, PinLayerState pins)
         {
@@ -329,17 +330,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Hands one binding back to rest from every layer that recorded it: each of them writes the rest value into
-        /// its own Reset. A blend shape rests even where some other layer owns it: a Write Defaults off layer that
-        /// last wrote a shape keeps that value until something writes over it, and on other players' copies of the
-        /// avatar the owner did not always do so (a headpat's closed eyes stayed, and the next pat closed them
-        /// further); where the owner runs, it writes over the frame of rest straight away. A property another layer
-        /// owns stays the owner's, or one frame of rest would hide a toggle. Whichever is left last puts the shape back, so it
-        /// never stays at the value of a pin that was left after another one on the same shape. A layer left while a
-        /// lower one still pins the same shape covers that pin for its moment of reset and no longer, so no layer
-        /// needs to stand back for a lower one. A recorded ordinary layer (a trigger's own layer) whose idle state is
-        /// Write Defaults on by now, after VRCFury's Write Defaults fixer say, writes the binding on every frame of
-        /// that state anyway, the default when it has no curve, so the idle state gets the rest value as well.
+        /// Writes one binding's rest value into the Reset of every layer that recorded it. A shape gets it even when
+        /// another layer owns it: on other players' copies the owner does not always write it again, and a headpat's
+        /// closed eyes stayed. A property another layer owns is skipped, or one frame of rest would hide a toggle. An
+        /// idle state that is Write Defaults on by now writes the binding anyway, so it gets the rest value as well.
         /// </summary>
         static void ReleaseFromEveryLayer(AnimatorServicesContext asc, List<VirtualLayer> layers, Dictionary<string, VirtualLayer> byName,
             PinLayerState pins, HashSet<VirtualLayer> underLayerControl, HashSet<VirtualClip> resetClips, EditorCurveBinding binding, IEnumerable<(string layerName, float restValue)> recorded, bool isShape)
@@ -421,16 +415,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Adds the state a layer passes through on its way back to rest: Reset, Write Defaults as given, falling
-        /// through to idle by exit time with no condition. Its clip starts empty; ReleasePinsToRest writes the rest
-        /// values into it in the final pass, each 1/60 of a second long, so the layer writes them once on the way out
-        /// and nothing at all while it is idle. Added after every other state of the layer. A layer that would start
-        /// idle starts in Load instead, which passes straight to Reset, so the rests are written once at load too: the
-        /// build writes the objects and materials of a blend shape trigger that starts on into the avatar, which a
-        /// different source value would otherwise leave in place, and a row's own off
-        /// value would otherwise show only after the effect had come and gone once. For a pin layer (fadesWhileIdle),
-        /// Reset also writes once what the idle state writes (an object or material slot at its off value, a pause flag
-        /// at 0): idle plays at weight 0 (FadePinLayersWhileIdle), where its own curves no longer count.
+        /// Adds Reset, the state a layer passes through on its way back to idle. Its clip starts empty and
+        /// ReleasePinsToRest fills it in the final pass. A layer that would start idle starts in Load instead, which
+        /// goes straight to Reset, so the rest values are written once at load too. For a pin layer (fadesWhileIdle)
+        /// Reset also writes what idle writes, because idle plays at weight 0 (FadePinLayersWhileIdle).
         /// </summary>
         internal static VirtualState AddResetState(VirtualStateMachine sm, string layerName, VirtualState idle, Vector3 position, bool writeDefaults, PinLayerState pinState, bool fadesWhileIdle = false)
         {
@@ -448,11 +436,9 @@ namespace DocMe.AvatarDoctor.Editor
             reset.Transitions = ImmutableList.Create(back);
             if (sm.DefaultState == idle)
             {
-                // Reset as the start state itself would not do: Unity advances a start state by the first frame's
-                // time before it samples it, so a first frame of 1/60 of a second or longer leaves Reset by exit time
-                // unseen. A state entered by a transition is always sampled once. So the layer starts in Load, which
-                // plays Reset's own clip and passes to Reset the same way Reset passes to idle: whichever of the two
-                // the first frame samples, the rests are written.
+                // Reset cannot be the start state itself: Unity advances a start state by the first frame's time before
+                // sampling it, so a long first frame would leave Reset unseen. A state entered by a transition is
+                // always sampled once.
                 var load = sm.AddState(PinLayerState.LoadStateName, reset.Motion, position + new Vector3(0f, 80f, 0f));
                 load.WriteDefaultValues = writeDefaults;
                 var start = VirtualStateTransition.Create();
@@ -491,20 +477,12 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// A Write Defaults off layer that weighs more than 0 makes FX hold every blend shape a playable below it
-        /// animates, shapes no FX layer touches included, so a world's dance (an MMD world, a station) moves nothing
-        /// on the face while one plays. Every pin, distance and trigger layer therefore weighs 0 in its idle state and
-        /// 1 in each active state, through a VRCAnimatorLayerControl on that state aimed at the layer itself (by its
-        /// virtual index, which NDMF turns into the final position on commit). The layer still loads at 1 and Load and
-        /// Reset set nothing, so both play at the 1 the way in left, whether VRChat applies a control at once or a
-        /// frame late; what idle writes, Reset writes too (AddResetState). A pause layer animates nothing and only
-        /// runs tracking controls, which run at any weight, so it weighs 0 for good. Runs last in the final pass, after
-        /// every pause layer that steps aside is gone. A layer that no layer with weight writes shows the value the
-        /// avatar was uploaded with, not the last one written (measured by playback), so a layer only fades when every
-        /// value its Reset writes is the avatar's own (RestsMatchTheAvatar); one that rests elsewhere (a row's own off
-        /// value, an object switched off at rest but on in the scene) keeps its weight while idle, as before. A shape
-        /// the uploaded avatar shows at the default look is written by the rest layer on every frame
-        /// (RestLayerBuilder), so a toggle that starts on fades too.
+        /// Every pin, distance and trigger layer weighs 0 while idle and 1 in its active states, through a
+        /// VRCAnimatorLayerControl aimed at itself. A Write Defaults off layer with any weight makes FX hold every
+        /// blend shape, so a dance in an MMD world would move nothing on the face. A layer fades only when all its rest
+        /// values are the avatar's own (RestsMatchTheAvatar), since a value no layer writes falls back to the uploaded
+        /// one. A pause layer only runs tracking controls, which work at any weight, so it weighs 0 for good. Runs last
+        /// in the final pass.
         /// </summary>
         public static void FadePinLayersWhileIdle(AnimatorServicesContext asc, PinLayerState pins, Transform avatarRoot)
         {
@@ -570,7 +548,12 @@ namespace DocMe.AvatarDoctor.Editor
             return length > 0f ? length : 1f;
         }
 
-        /// <summary>Whether every value this Reset clip writes is the one a resting layer shows, at the end of the build: an animator parameter its default, a shape of the rest layer the rest layer's value (restLayerValues), anything else its value on the avatar. A binding that cannot be read counts as different. A blend shape another layer writes on every frame does not count (writtenEveryFrame): the idle layer's weight never shows on it.</summary>
+        /// <summary>
+        /// Whether every value this Reset clip writes is the one a resting layer shows, at the end of the build: an
+        /// animator parameter its default, a shape of the rest layer the rest layer's value (restLayerValues), anything
+        /// else its value on the avatar. A binding that cannot be read counts as different. A blend shape another layer
+        /// writes on every frame does not count (writtenEveryFrame): the idle layer's weight never shows on it.
+        /// </summary>
         static bool RestsMatchTheAvatar(AnimatorServicesContext asc, VirtualAnimatorController fx, Transform avatarRoot, VirtualClip reset, ICollection<EditorCurveBinding> writtenEveryFrame, IReadOnlyDictionary<EditorCurveBinding, float> restLayerValues)
         {
             if (reset == null) return true;
@@ -615,23 +598,11 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Whether some layer other than one of our pin layers or one of the layers that recorded this binding for
-        /// release (recordedLayers), and not additive, really owns this binding: its weight is
-        /// above 0, no layer control could be fading it, and any one of these holds: every one of its
-        /// states is Write Defaults on AND at least one of them actually animates this binding somewhere (Unity
-        /// only writes a Write Defaults value for a property a layer itself touches, so a Write Defaults on layer
-        /// that never comes near this shape, an unrelated toggle's own layer on a Write Defaults on avatar, say,
-        /// does not hold it just by being on); every leaf clip reachable from every one of its states carries the
-        /// binding; or some state's motion holds a Direct blend tree with a child, at any depth under it, that
-        /// carries the binding. The last clause exists for face tracking: typically one state holding a Direct tree
-        /// with dozens of children, each moving one shape, beside a disabled or idle state with Write Defaults off and no
-        /// motion at all, which the first two clauses both fail. An owned shape still gets its frame of rest; an owned
-        /// property skips it, and so does the idle state of an ordinary layer, for either. When every clause fails
-        /// this says no, and the layer's Reset writes the rest value once; a wrong no costs that one frame and nothing more.
-        /// everyFrame says an owner holds it by the second clause, which writes the binding on every frame: only such
-        /// an owner lets a resting pin layer fade over a rest the avatar does not have (RestsMatchTheAvatar). The other
-        /// two can name a layer that writes nothing for a while: a Write Defaults on layer at rest (measured by
-        /// playback), face tracking switched off.
+        /// Whether a layer that is neither a pin layer nor in recordedLayers really owns this binding. It must have a
+        /// weight nothing fades, and one of these must hold: all its states are Write Defaults on and one animates the
+        /// binding; every clip of every state carries it; or a Direct blend tree has a child that does, which is how
+        /// face tracking looks. A wrong no costs one frame of rest, nothing more. everyFrame is true only for the
+        /// second case, the one that writes the binding on every frame.
         /// </summary>
         static bool SomeNonPinLayerOwns(AnimatorServicesContext asc, List<VirtualLayer> layers, ICollection<string> pinLayerNames, HashSet<VirtualLayer> recordedLayers, EditorCurveBinding binding, HashSet<VirtualLayer> underLayerControl, HashSet<VirtualClip> resetClips, out bool everyFrame)
         {
@@ -656,7 +627,11 @@ namespace DocMe.AvatarDoctor.Editor
             return owned;
         }
 
-        /// <summary>Whether this layer holds the binding by one of the three clauses SomeNonPinLayerOwns names, and whether by the second, a curve in every clip it plays, which writes it on every frame. A recorded Reset or Load state (its clip in resetClips) does not count as one of its states.</summary>
+        /// <summary>
+        /// Whether this layer holds the binding by one of the three clauses SomeNonPinLayerOwns names, and whether by
+        /// the second, a curve in every clip it plays, which writes it on every frame. A recorded Reset or Load state
+        /// (its clip in resetClips) does not count as one of its states.
+        /// </summary>
         static bool LayerOwnsBinding(VirtualLayer layer, HashSet<VirtualClip> clipsForBinding, HashSet<VirtualClip> resetClips, out bool everyFrame)
         {
             everyFrame = false;
@@ -673,11 +648,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Whether a Direct blend tree, anywhere in this motion at any depth, has at least one child, at any depth
-        /// under that tree, that carries the binding. A Direct tree mixes every one of its children in at once
-        /// rather than switching between them, so a child carrying the binding contributes whenever the tree does,
-        /// unlike a 1D or 2D tree's children, which is why this clause asks for any one child rather than all of
-        /// them the way the plain leaf-clip clause does.
+        /// Whether a Direct blend tree at any depth of this motion has a child that carries the binding. One child is
+        /// enough: a Direct tree plays all its children at once, while a 1D or 2D tree switches between them.
         /// </summary>
         static bool AnyDirectTreeDrivesBinding(VirtualMotion motion, HashSet<VirtualClip> clipsForBinding)
         {
@@ -741,7 +713,10 @@ namespace DocMe.AvatarDoctor.Editor
             return candidate;
         }
 
-        /// <summary>The condition that says a control's own parameter is at (on) or away from (off) its bound value. Also used by TouchBuilder's flip layer to read a toggle's current state.</summary>
+        /// <summary>
+        /// The condition that says a control's own parameter is at (on) or away from (off) its bound value. Also used
+        /// by TouchBuilder's flip layer to read a toggle's current state.
+        /// </summary>
         internal static ImmutableList<AnimatorCondition> Conditions(PlannedParameter parameter, float value, bool on)
         {
             switch (parameter.Type)
@@ -814,7 +789,10 @@ namespace DocMe.AvatarDoctor.Editor
             public MenuEntry Entry;
             public IReadOnlyList<ImmutableList<AnimatorCondition>> Enter = new List<ImmutableList<AnimatorCondition>>();
             public IReadOnlyList<ImmutableList<AnimatorCondition>> Leave = new List<ImmutableList<AnimatorCondition>>();
-            /// <summary>Written 1 in this member's state and 0 in every other state of the layer, for the shared blink and lip sync pause layers: set when a rule of the entry holds a shape VRChat blinks or speaks with.</summary>
+            /// <summary>
+            /// Written 1 in this member's state and 0 in every other state of the layer, for the shared blink and lip
+            /// sync pause layers: set when a rule of the entry holds a shape VRChat blinks or speaks with.
+            /// </summary>
             public TouchBuilder.PauseFlag PauseFlag;
 
             public static PinMember Of(string stateName, MenuEntry entry, ImmutableList<AnimatorCondition> enter, ImmutableList<AnimatorCondition> leave)
@@ -830,14 +808,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Pin targets get their own layer with Write Defaults off, so Off, which writes no shape at all, really
-        /// leaves the shape to whatever is below, rather than reasserting whatever Write Defaults would restore.
-        /// Off goes to a member when the member's conditions hold; a member leaves through Reset, where
-        /// ReleasePinsToRest writes the rest value of every shape the layer pins once, then Off. An exclusive group
-        /// takes the same way from one member to the next, through Reset and Off, so a member state writes only its
-        /// own pins and the switch costs a frame or two. The layer starts in Load, which passes to Reset and then
-        /// Off, or in its member for a toggle that is on by default. Without a PinLayerState there is no final pass
-        /// to fill Reset, so the layer starts in Off and the members go straight back to it.
+        /// Pin targets get a layer of their own with Write Defaults off, so Off writes no shape and leaves it to the
+        /// layers below. A member leaves through Reset, which writes the rest values once, then Off. An exclusive group
+        /// goes from one member to the next the same way. Without a PinLayerState there is no final pass to fill Reset,
+        /// so members go straight back to Off.
         /// </summary>
         internal static void BuildPinLayer(AnimatorServicesContext asc, VirtualAnimatorController fx, string baseName, IReadOnlyList<PinMember> members, BaseState baseState, Transform avatarRoot, bool defaultOn = false, ICollection<string> pinLayerNames = null, PinLayerState pinState = null)
         {

@@ -33,9 +33,15 @@ namespace DocMe.AvatarDoctor.Editor
             public List<Item> Children;
             /// <summary>Text a search also finds the item by, besides its own: a shader property's name, an object's path.</summary>
             public string SearchText;
-            /// <summary>The name a search matches in place of Text, when Text carries more than the name: an object's name without its "(inactive)" mark.</summary>
+            /// <summary>
+            /// The name a search matches in place of Text, when Text carries more than the name: an object's name
+            /// without its "(inactive)" mark.
+            /// </summary>
             public string SearchName;
-            /// <summary>Dim text after the item's own on the same row. A search result without one shows its group there instead; an empty one shows nothing.</summary>
+            /// <summary>
+            /// Dim text after the item's own on the same row. A search result without one shows its group there
+            /// instead; an empty one shows nothing.
+            /// </summary>
             public string Note;
             /// <summary>A line that says something about the results (nothing matches, how many more): never chosen, and wrapped rather than cut off.</summary>
             internal bool Info;
@@ -44,7 +50,10 @@ namespace DocMe.AvatarDoctor.Editor
             public static Item Heading(string text) => new Item { Text = text, Header = true };
         }
 
-        /// <summary>How a menu closed: an item was chosen, the user closed it (Escape, Tab, a click beside it, another menu opening, code), it closed by itself, or its view left the panel.</summary>
+        /// <summary>
+        /// How a menu closed: an item was chosen, the user closed it (Escape, Tab, a click beside it, another menu
+        /// opening, code), it closed by itself, or its view left the panel.
+        /// </summary>
         enum CloseKind { Chosen, User, ByItself, ViewGone }
 
         /// <summary>One item a search can find, folded once when the menu opens.</summary>
@@ -88,7 +97,10 @@ namespace DocMe.AvatarDoctor.Editor
         public const int MaxResults = 100;
         /// <summary>The width of a menu with search unless its control is wider: fixed, so the card never moves while the results change.</summary>
         public const float SearchWidth = 260f;
-        /// <summary>How many times within one second the menu takes the focus back from something inside its own window before it gives up and closes.</summary>
+        /// <summary>
+        /// How many times within one second the menu takes the focus back from something inside its own window before
+        /// it gives up and closes.
+        /// </summary>
         public const int MaxRefocusesPerSecond = 3;
         const float SeparatorHeight = 9f;
         const float HeaderHeight = 20f;
@@ -110,7 +122,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Whether the editor is the application in front. Replaceable by a test, which cannot choose that.</summary>
         public static Func<bool> EditorActive = () => InternalEditorUtility.isApplicationActive;
 
-        /// <summary>Whether the editor is in front and the window hosting a menu has the keyboard focus. Replaceable by a test, since the window a test opens rarely has it.</summary>
+        /// <summary>
+        /// Whether the editor is in front and the window hosting a menu has the keyboard focus. Replaceable by a test,
+        /// since the window a test opens rarely has it.
+        /// </summary>
         public static Func<EditorWindow, bool> HostHasFocus = host => host != null && EditorActive() && EditorWindow.focusedWindow == host;
 
         /// <summary>The window under the mouse pointer, replaceable by a test.</summary>
@@ -122,7 +137,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Where the line about a menu that closed by itself goes. Replaceable by a test that reads it.</summary>
         public static Action<string> Log = message => Debug.Log(message);
 
-        /// <summary>The text an input method is composing (Japanese, Chinese), not yet in the field. Replaceable by a test, which cannot drive an input method.</summary>
+        /// <summary>
+        /// The text an input method is composing (Japanese, Chinese), not yet in the field. Replaceable by a test,
+        /// which cannot drive an input method.
+        /// </summary>
         public static Func<string> CompositionText = () => Input.compositionString;
 
         readonly List<VisualElement> rows = new List<VisualElement>();
@@ -130,7 +148,10 @@ namespace DocMe.AvatarDoctor.Editor
         readonly List<double> refocuses = new List<double>();
         readonly VisualElement target;
         readonly AvatarDoctorView owner;
-        /// <summary>The element whose removal closes the menu: the owning view, or the target when it has none. Never a tree row, since the tree recycles its rows on every rebuild.</summary>
+        /// <summary>
+        /// The element whose removal closes the menu: the owning view, or the target when it has none. Never a tree
+        /// row, since the tree recycles its rows on every rebuild.
+        /// </summary>
         readonly VisualElement watched;
         readonly EditorWindow host;
         readonly VisualElement panelRoot;
@@ -153,7 +174,10 @@ namespace DocMe.AvatarDoctor.Editor
         bool[] rowFilled;
         string[] rowNotes;
         int selected = -1;
-        /// <summary>Whether the pointer went down inside the card: a release on a row picks it only then, never the release of the press that opened the menu.</summary>
+        /// <summary>
+        /// Whether the pointer went down inside the card: a release on a row picks it only then, never the release of
+        /// the press that opened the menu.
+        /// </summary>
         bool pressedInside;
         bool closed, holding, focusCheckPending;
         string typed = "";
@@ -164,7 +188,10 @@ namespace DocMe.AvatarDoctor.Editor
         public IReadOnlyList<VisualElement> Rows => rows;
         public IReadOnlyList<Item> Items => items;
         public VisualElement Card => card;
-        /// <summary>The control the menu was opened on: it gets the focus back when the menu closes, and its removal closes a menu outside an AvatarDoc view.</summary>
+        /// <summary>
+        /// The control the menu was opened on: it gets the focus back when the menu closes, and its removal closes a
+        /// menu outside an AvatarDoc view.
+        /// </summary>
         public VisualElement Target => target;
         /// <summary>The box placed under the control: the card, or with search the box holding the field and the card.</summary>
         public VisualElement Frame => frame;
@@ -179,11 +206,9 @@ namespace DocMe.AvatarDoctor.Editor
         public string CloseReason { get; private set; }
 
         /// <summary>
-        /// Opens the menu under anchorWorld (flipping above when it would leave the window, shifting left at the
-        /// right edge), inside the window whose panel hosts target. With keepOpenOnTick, choosing an item runs
-        /// its action and keeps the menu open, rebuilding the rows from refresh (or flipping the item's tick when
-        /// there is none) unless the item sets Closes. With search, a field at the top takes the keyboard focus and
-        /// filters every group at once. Returns null when target is not on a panel.
+        /// Opens the menu under anchorWorld, inside the window that hosts target, flipped or shifted where it would
+        /// leave the window. With keepOpenOnTick a choice runs and the menu stays open, unless the item sets Closes.
+        /// With search, a field at the top filters every group. Returns null when target is not on a panel.
         /// </summary>
         public static AdMenu Open(Rect anchorWorld, VisualElement target, IEnumerable<Item> items, bool keepOpenOnTick = false, Func<IEnumerable<Item>> refresh = null, bool search = false)
         {
@@ -206,11 +231,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The control a picker was opened from when an outside caller hands over only its world rectangle: the
-        /// element with exactly that rectangle under its centre in the window with the keyboard focus, else in the
-        /// window under the pointer; failing that, whatever the focused window, else the pointed at one, shows there.
-        /// No other window is looked in. Null for an empty or unmeasured rectangle, or when neither window has
-        /// anything there. AvatarDoc's own controls hand over themselves instead.
+        /// The control a picker was opened from, when a caller only has its rectangle: the element with that rectangle
+        /// in the focused window, else in the window under the pointer, else whatever one of them shows there. Null
+        /// when nothing is found. AvatarDoc's own controls hand over themselves.
         /// </summary>
         public static VisualElement FindTarget(Rect anchorWorld)
         {
@@ -538,7 +561,10 @@ namespace DocMe.AvatarDoctor.Editor
             return label;
         }
 
-        /// <summary>The tallest the card grows before it scrolls: the first MaxRows rows (with search, the field and the list), never more than the window.</summary>
+        /// <summary>
+        /// The tallest the card grows before it scrolls: the first MaxRows rows (with search, the field and the list),
+        /// never more than the window.
+        /// </summary>
         float CardLimit(float rootHeight)
         {
             float wanted = searchField != null
@@ -609,7 +635,10 @@ namespace DocMe.AvatarDoctor.Editor
             Close(false, CloseKind.ViewGone, L.Text("ad.log.menu_closed.view_gone"), creatorStayed);
         }
 
-        /// <summary>A window takes its menus away when its tab is switched, or when it closes or maximizes: the creator's own doing, so no console line.</summary>
+        /// <summary>
+        /// A window takes its menus away when its tab is switched, or when it closes or maximizes: the creator's own
+        /// doing, so no console line.
+        /// </summary>
         void OnOwnDetached(DetachFromPanelEvent e)
         {
             if (e.target != this) return;
@@ -617,7 +646,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (!closed) CloseByItself(L.Text("ad.log.menu_closed.removed"), false);
         }
 
-        /// <summary>While the menu's shade covers the window, only a dragged splitter or window frame changes its size: the creator's own doing, so no console line.</summary>
+        /// <summary>
+        /// While the menu's shade covers the window, only a dragged splitter or window frame changes its size: the
+        /// creator's own doing, so no console line.
+        /// </summary>
         void OnPanelGeometry(GeometryChangedEvent e)
         {
             if (e.oldRect.width > 0f && e.oldRect.height > 0f && e.oldRect.size != e.newRect.size) CloseByItself(L.Text("ad.log.menu_closed.resized"), false);

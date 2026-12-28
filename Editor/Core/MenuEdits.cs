@@ -89,7 +89,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A pending edit carrying everything a later pass needs, taken off the component while it is alive: the build destroys every AvatarDoc before those passes run.</summary>
+        /// <summary>
+        /// A pending edit carrying everything a later pass needs, taken off the component while it is alive: the build
+        /// destroys every AvatarDoc before those passes run.
+        /// </summary>
         static PendingEdit NewPending(AvatarDoc component, MenuEdit edit)
         {
             var pending = new PendingEdit
@@ -104,7 +107,10 @@ namespace DocMe.AvatarDoctor.Editor
             return pending;
         }
 
-        /// <summary>True when a raw control or node name, stripped of styling, is exactly the given plain segment. Shared with MenuEditApplier so the model and the late passes agree on what a menu edit's source names match.</summary>
+        /// <summary>
+        /// True when a raw control or node name, stripped of styling, is exactly the given plain segment. Shared with
+        /// MenuEditApplier so the model and the late passes agree on what a menu edit's source names match.
+        /// </summary>
         internal static bool SegmentMatches(string plainSegment, string rawName) => plainSegment == RichName.Strip(rawName ?? "");
 
         /// <summary>Clamps an insert position into range, appending when negative or past the end. Shared with MenuEditApplier.</summary>
@@ -113,7 +119,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Controls and submenus a MenuEntry made. Those are edited directly, not through a menu edit.</summary>
         static bool IsOwnEntry(MenuItem item) => item.Control != null || (item.Submenu != null && item.Submenu.EntryId != null);
 
-        /// <summary>True when every segment of targetPath already names a submenu, so a move into it creates nothing. An empty path is the root, which always exists.</summary>
+        /// <summary>
+        /// True when every segment of targetPath already names a submenu, so a move into it creates nothing. An empty
+        /// path is the root, which always exists.
+        /// </summary>
         static bool PathExists(MenuNode root, string[] targetPath)
         {
             var current = root;

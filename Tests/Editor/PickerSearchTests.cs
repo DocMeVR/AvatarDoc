@@ -77,7 +77,10 @@ namespace DocMe.AvatarDoctor.Editor
             panel.GetType().GetMethod("ValidateLayout", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(panel, null);
         }
 
-        /// <summary>One key down with no target of its own, so the panel routes it to the element that has the focus, as it does a real key press, a frame after the last one.</summary>
+        /// <summary>
+        /// One key down with no target of its own, so the panel routes it to the element that has the focus, as it does
+        /// a real key press, a frame after the last one.
+        /// </summary>
         static void Key(AdMenu menu, KeyCode code, char character = '\0')
         {
             Frame(menu);
@@ -130,7 +133,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A pointer event with no target of its own: the panel sends it to whatever lies under the pointer at that point, as it does a real one.</summary>
+        /// <summary>
+        /// A pointer event with no target of its own: the panel sends it to whatever lies under the pointer at that
+        /// point, as it does a real one.
+        /// </summary>
         static void PointerAt<T>(VisualElement inPanel, Vector2 position, EventType type) where T : PointerEventBase<T>, new()
         {
             using (var e = PointerEventBase<T>.GetPooled(new Event { type = type, button = 0, mousePosition = position }))
@@ -147,7 +153,10 @@ namespace DocMe.AvatarDoctor.Editor
             Release(target);
         }
 
-        /// <summary>No window has the keyboard focus or the pointer, so a picker handed only a rectangle finds nothing: what is left is the control the caller passed.</summary>
+        /// <summary>
+        /// No window has the keyboard focus or the pointer, so a picker handed only a rectangle finds nothing: what is
+        /// left is the control the caller passed.
+        /// </summary>
         static void WithNoWindowInFront(Action body)
         {
             var focused = AdMenu.FocusedWindow;
@@ -168,7 +177,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static List<string> Notes(AdMenu menu) => menu.Rows.Select(r => r.Q<Label>(className: "ad-menu-note")?.text ?? "").ToList();
 
-        /// <summary>Pins the size of the window hosting element: Unity reopens a window type at the size it last had, and a control past its bottom edge is not under any pointer.</summary>
+        /// <summary>
+        /// Pins the size of the window hosting element: Unity reopens a window type at the size it last had, and a
+        /// control past its bottom edge is not under any pointer.
+        /// </summary>
         static void Resize(VisualElement element, float width, float height)
         {
             var window = Resources.FindObjectsOfTypeAll<EditorWindow>().First(w => w.rootVisualElement.panel == element.panel && w.rootVisualElement.Contains(element));

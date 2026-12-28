@@ -9,23 +9,11 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The rest layer, and the default look in the uploaded avatar. Each shape of PinLayerState.UploadRests goes into
-    /// the avatar at its look, here at the end of the build, after Modular Avatar and VRCFury have read the scene, and
-    /// the rest layer gives the animator its rest. One Write Defaults on state at weight 1 writes each rest on every frame,
-    /// the way Modular Avatar rests what its reactive components change, so a gesture, face tracking or a pin layer
-    /// later in FX decides the shape while it plays and lets it go back to that rest, not to the uploaded value, when
-    /// it stops. Write Defaults on, because a Write Defaults off layer that weighs more than 0 holds every shape a
-    /// world's dance moves; a dance still cannot move the shapes this layer writes.
-    /// The layer goes right after the first three FX layers, which MMD worlds switch off and where Modular Avatar's MMD
-    /// relay and VRCFury's MMD Compatibility keep their own layers, so nothing in those slots moves. A shape some layer
-    /// in those slots moves stays out of it and keeps its rest in the avatar, since the rest layer would sit after that
-    /// layer and hide it. Pin layers do not count: they move to the end (MovePinLayersLast).
-    /// The source shape of a Replace blend shape trigger gets its rest curve, so the trigger's hidden copy reads the
-    /// rest, but keeps its rest in the avatar too: the trigger takes every curve of the shape out of FX (ClipRewriter),
-    /// and the shape shows the uploaded value from then on. A shape another tool copies from a held one (Modular
-    /// Avatar's Blendshape Sync, VRCFury's Blendshape Link, AvatarDoc Shapes' Follow rows) gets its look and its rest the
-    /// same way as its source, read from the pin layer clips it was copied into (Copies).
-    /// Runs in the final pass after the release to rest, so no ownership guess counts this layer as an owner.
+    /// The rest layer, and the default look in the uploaded avatar. The shapes of PinLayerState.UploadRests get their
+    /// look written into the avatar, so a player with animations off sees it, and one Write Defaults on layer writes
+    /// their rest on every frame, so a later layer can still move them. It sits right after the first three FX layers,
+    /// which MMD worlds switch off. A shape one of those layers moves stays out, because the rest layer would hide it.
+    /// Runs after the release to rest, so this layer is never taken for an owner.
     /// </summary>
     public static class RestLayerBuilder
     {
@@ -97,11 +85,9 @@ namespace DocMe.AvatarDoctor.Editor
             => EditorCurveBinding.FloatCurve(asc.ObjectPathRemapper.GetVirtualPathForObject(renderer.gameObject), typeof(SkinnedMeshRenderer), "blendShape." + shape);
 
         /// <summary>
-        /// The shapes another tool copied from source into AvatarDoc's own pin layer clips, each with the look and rest
-        /// it should get: a blend shape curve in every clip of a pin state that moves source, none of AvatarDoc's own
-        /// (ours), whose value is the same one wherever source has the same value. Its look is its value where source
-        /// is at sourceLook; its rest is the weight the tool gave it in the scene, which it copied from the source's rest.
-        /// A copy with no clip at the source's look is left as it is.
+        /// The shapes another tool copied from source into our pin layer clips (Modular Avatar's Blendshape Sync,
+        /// VRCFury's Blendshape Link), each with its look and rest. A copy has the same value wherever source has the
+        /// same value. One with no clip at sourceLook is left as it is.
         /// </summary>
         static IEnumerable<(EditorCurveBinding binding, SkinnedMeshRenderer renderer, int index, float rest, float look)> Copies(
             AnimatorServicesContext asc, EditorCurveBinding source, float sourceLook, List<VirtualClip> pinClips, HashSet<EditorCurveBinding> ours)
@@ -135,7 +121,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Every leaf clip of AvatarDoc's own pin layers, but the Reset and Load states', which the final pass filled after every other tool ran.</summary>
+        /// <summary>
+        /// Every leaf clip of AvatarDoc's own pin layers, but the Reset and Load states', which the final pass filled
+        /// after every other tool ran.
+        /// </summary>
         static List<VirtualClip> PinStateClips(List<VirtualLayer> layers, PinLayerState pins)
         {
             var result = new List<VirtualClip>();
@@ -151,7 +140,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>The shapes AvatarDoc itself writes from a pin layer: its pinned rows, its rules' held shapes and the shapes it found away from their rest.</summary>
+        /// <summary>
+        /// The shapes AvatarDoc itself writes from a pin layer: its pinned rows, its rules' held shapes and the shapes
+        /// it found away from their rest.
+        /// </summary>
         static HashSet<EditorCurveBinding> OwnBindings(AnimatorServicesContext asc, PinLayerState pins)
         {
             var result = new HashSet<EditorCurveBinding>();

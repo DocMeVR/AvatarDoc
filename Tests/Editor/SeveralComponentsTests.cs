@@ -15,7 +15,10 @@ using Object = UnityEngine.Object;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>Several AvatarDoc components on one avatar: groups that belong to their component, the prefix a new component takes, and the warnings that tell two components apart.</summary>
+    /// <summary>
+    /// Several AvatarDoc components on one avatar: groups that belong to their component, the prefix a new component
+    /// takes, and the warnings that tell two components apart.
+    /// </summary>
     public class SeveralComponentsTests
     {
         TestAvatar avatar;
@@ -119,8 +122,6 @@ namespace DocMe.AvatarDoctor.Editor
             if (fold != null && !fold.IsOpen) fold.ToggleOpen();
             LayoutProbe.Validate(view);
         }
-
-        // ---- groups belong to their component -------------------------------------------------------------------
 
         [Test]
         public void TwoComponentsWithAnOutfitsGroupEachBuildAGroupOfTheirOwn()
@@ -303,8 +304,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(PreviewState.Effective(kimono, plan.Tree, plan.Plan), Is.EqualTo(1f));
         }
 
-        // ---- Join them --------------------------------------------------------------------------------------------
-
         [Test]
         public void TheJoinNoteNamesBothComponentsOnlyForSameNamedGroupsWithoutALink()
         {
@@ -447,8 +446,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That((jacket.groupComponent, kimono.groupComponent), Is.EqualTo(((AvatarDoc)null, (AvatarDoc)null)), "nothing changed");
         }
 
-        // ---- the group list ---------------------------------------------------------------------------------------
-
         [Test]
         public void TheGroupListOffersTheOtherComponentsGroupsByComponentAndPickingOneSetsTheLink()
         {
@@ -520,8 +517,6 @@ namespace DocMe.AvatarDoctor.Editor
             Undo.PerformUndo();
             Assert.That((bag.exclusiveGroup, bag.groupComponent), Is.EqualTo(("Outfits", prefab)), "one undo step puts the name and the link back");
         }
-
-        // ---- the prefix a new component takes -----------------------------------------------------------------------
 
         [Test]
         public void ANewComponentTakesADOnTheAvatarRootAndItsObjectsNameElsewhere()
@@ -595,8 +590,6 @@ namespace DocMe.AvatarDoctor.Editor
             var japanese = Undo.AddComponent<AvatarDoc>(Piece("猫耳"));
             Assert.That(japanese.HasStartingPrefix, Is.True);
         }
-
-        // ---- automatic names that clash -----------------------------------------------------------------------------
 
         [Test]
         public void TwoComponentsThatWouldMakeTheSameAutomaticNamesGetOneWarningNamingBoth()
@@ -687,8 +680,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(older.parameterPrefix, Is.EqualTo("AD"), "one undo step puts it back");
         }
 
-        // ---- custom names that another component uses too -----------------------------------------------------------
-
         [Test]
         public void ACustomNameAnotherComponentUsesTooSaysWhoInTheParameterRow()
         {
@@ -716,8 +707,6 @@ namespace DocMe.AvatarDoctor.Editor
             });
             Assert.That(AvatarPlanCache.GetFor(own).Messages.Where(m => m.Severity != MessageSeverity.Info).Select(m => m.Key), Is.Empty, "sharing a custom name stays allowed");
         }
-
-        // ---- the review's round -------------------------------------------------------------------------------------
 
         [TestCase("switched off")]
         [TestCase("removed")]
@@ -926,8 +915,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- layout ---------------------------------------------------------------------------------------------------
-
         [Test]
         public void TheNewRowsAndWarningsFitAt300And400InEveryLanguage()
         {
@@ -1007,8 +994,6 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        // ---- one component builds as it did ---------------------------------------------------------------------
-
         [Test]
         public void ASingleComponentAvatarBuildsTheSameFxParametersAndMenuAsBefore()
         {
@@ -1058,7 +1043,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The built FX controller, expression parameters and menu as CopyMenuTests.Dump writes them, with numbers written the same on every machine.</summary>
+        /// <summary>
+        /// The built FX controller, expression parameters and menu as CopyMenuTests.Dump writes them, with numbers
+        /// written the same on every machine.
+        /// </summary>
         static string InvariantDump(GameObject built)
         {
             var culture = Thread.CurrentThread.CurrentCulture;
@@ -1207,7 +1195,10 @@ scene Hoodie False
 scene Shoes False
 ";
 
-        /// <summary>What the avatar of ASecondComponentThatSharesNothingBuildsAsBefore builds: an avatar's own menu beside a prefab's, which share no group and no prefix.</summary>
+        /// <summary>
+        /// What the avatar of ASecondComponentThatSharesNothingBuildsAsBefore builds: an avatar's own menu beside a
+        /// prefab's, which share no group and no prefix.
+        /// </summary>
         const string TwoComponentBuild = @"
 param __ModularAvatarInternal/One Float False 1 0
 param AD/Hat Bool False 0 0

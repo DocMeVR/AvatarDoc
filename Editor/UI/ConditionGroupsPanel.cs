@@ -7,11 +7,9 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The "When" section of a trigger's panel: the rule in words, then one card per group, captioned "Any of
-    /// these" between them and "All of" inside, with a compact row per condition. A trigger that still works from
-    /// its single source shows no cards, only the sentence and the two buttons that give it its first group.
-    /// A blend shape trigger always shows one card, its shape first and its requirements after it; it and a Fade
-    /// contact offer "+ And" for requirements and no "+ Or", since one driver moves their effects.
+    /// The "When" section of a trigger: the rule in words, then one card per group with a row per condition. A trigger
+    /// that still uses its single source shows only the sentence and the two buttons that give it a first group. A
+    /// blend shape trigger and a Fade contact offer no "+ Or", because one driver moves their effects.
     /// </summary>
     public sealed class ConditionGroupsPanel : VisualElement
     {
@@ -25,7 +23,8 @@ namespace DocMe.AvatarDoctor.Editor
         readonly EntryDetailView detail;
         readonly AvatarDoctorView owner;
 
-        /// <param name="driverRow">A blend shape trigger's shape row, shown first in its card. Null for every other trigger, whose driver, if any, is a condition row of its own.</param>
+        /// <param name="driverRow">A blend shape trigger's shape row, shown first in its card. Null for every other
+        /// trigger, whose driver, if any, is a condition row of its own.</param>
         public ConditionGroupsPanel(EntryDetailView detail, AvatarDoctorView owner, TreeRow row, SerializedProperty property, VisualElement driverRow = null)
         {
             this.detail = detail;
@@ -165,7 +164,10 @@ namespace DocMe.AvatarDoctor.Editor
             return add;
         }
 
-        /// <summary>A blend shape trigger's one card: its shape row first, then a row per requirement. No remove button of its own, since the shape is not a condition that can go.</summary>
+        /// <summary>
+        /// A blend shape trigger's one card: its shape row first, then a row per requirement. No remove button of its
+        /// own, since the shape is not a condition that can go.
+        /// </summary>
         VisualElement DriverCard(TreeRow row, MenuEntry entry, VisualElement driverRow, SerializedProperty groupProperty, int groupIndex)
         {
             var card = new VisualElement { name = "ad-when-card" };
@@ -192,7 +194,10 @@ namespace DocMe.AvatarDoctor.Editor
             return card;
         }
 
-        /// <summary>A group holds at most ConditionLogic.MaxPerGroup conditions: past that the rule cannot be built, so the button that would add another is switched off and its tooltip says why.</summary>
+        /// <summary>
+        /// A group holds at most ConditionLogic.MaxPerGroup conditions: past that the rule cannot be built, so the
+        /// button that would add another is switched off and its tooltip says why.
+        /// </summary>
         static void LimitAddAnd(Button button, ConditionGroup group)
         {
             if (group == null || group.all == null || group.all.Count < ConditionLogic.MaxPerGroup) return;

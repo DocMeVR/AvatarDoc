@@ -7,23 +7,19 @@ using VRC.SDK3.Avatars.Components;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// Writes every control's default state into the scene objects, in tree order; later writers win. A shape a Write
-    /// Defaults off layer holds (a Pin row, a shape set rule, a blend shape trigger's shapes) gets its rest here, the
-    /// value the animator falls back to, which Modular Avatar and VRCFury read from the scene as the rest of what they
-    /// change themselves. Apply returns each such shape whose default look differs, and the final pass writes that
-    /// look into the avatar together with the rest layer (RestLayerBuilder), so a player who sees the avatar with
-    /// animations off sees what everyone else sees at load. A shape VRChat blinks or speaks with is not returned: VRChat
-    /// stops moving a shape any layer writes, so no rest layer may hold it.
+    /// Writes every control's default state into the scene objects, in tree order, so later writers win. A shape a
+    /// Write Defaults off layer holds gets its rest value here, which Modular Avatar and VRCFury read from the scene.
+    /// Where its default look differs, Apply returns it, and the final pass writes that look into the avatar
+    /// (RestLayerBuilder), so a player with animations off sees it too. Shapes VRChat blinks or speaks with are not
+    /// returned, since VRChat stops moving a shape any layer writes.
     /// </summary>
     public static class DefaultsApplier
     {
         const float Tolerance = 0.0001f;
 
         /// <summary>
-        /// One blend shape whose default look is not the value the animator rests it at: a shape that a toggle on by
-        /// default holds through a Write Defaults off layer (a Pin row, a shape set rule, a blend shape trigger's
-        /// shape). Apply leaves Rest in the scene, which Modular Avatar and VRCFury read as the rest of what they
-        /// change themselves; the final pass writes Rest from the rest layer on every frame and Look into the avatar
+        /// One blend shape whose default look is not its rest value, because a toggle that starts on holds it. The
+        /// scene keeps Rest, which Modular Avatar and VRCFury read, and the final pass writes Look into the avatar
         /// (RestLayerBuilder).
         /// </summary>
         public sealed class UploadRest
@@ -106,7 +102,11 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The scene state of one exclusive group: every member off first, the member that is on by default last, the order AnimatorBuilder gives the group's own state. Member by member in tree order instead, a member that is off would write its own off value over a target it shares with the default member.</summary>
+        /// <summary>
+        /// The scene state of one exclusive group: every member off first, the member that is on by default last, the
+        /// order AnimatorBuilder gives the group's own state. Member by member in tree order instead, a member that is
+        /// off would write its own off value over a target it shares with the default member.
+        /// </summary>
         static void WriteGroupDefault(ClipContent content, ParameterPlan plan, PlannedParameter group, BaseState baseState, ShapeSet shapes)
         {
             ControlNode onByDefault = null;

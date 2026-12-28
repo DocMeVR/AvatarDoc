@@ -28,7 +28,12 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         readonly Button wheelToggle;
         readonly Button tagFilterButton;
-        /// <summary>The tag filter button's own visible caption, a plain child rather than the button's own text: a ToolbarButton draws its text across the whole content box regardless of any appended child, which drew the dropdown arrow over the last letter until this moved the caption into the same row of children the icon and the arrow already are.</summary>
+        /// <summary>
+        /// The tag filter button's own visible caption, a plain child rather than the button's own text: a
+        /// ToolbarButton draws its text across the whole content box regardless of any appended child, which drew the
+        /// dropdown arrow over the last letter until this moved the caption into the same row of children the icon and
+        /// the arrow already are.
+        /// </summary>
         readonly Label tagFilterLabel = new Label { pickingMode = PickingMode.Ignore };
         List<AdMenu.Item> tagFilterItems = new List<AdMenu.Item>();
         readonly List<AdMenu.Item> moreItems = new List<AdMenu.Item>();
@@ -52,15 +57,26 @@ namespace DocMe.AvatarDoctor.Editor
         int overflowAddCount = 3;
         readonly List<VisualElement> lockDisabled = new List<VisualElement>();
         Dictionary<int, TreeRow> rows = new Dictionary<int, TreeRow>();
-        /// <summary>Every row of the last Build call, before any search or tag pruning: what the tag filter menu offers is read from this, not from the possibly-pruned rows dictionary, so the menu's own choices never shift while a search or tag narrows what is visible.</summary>
+        /// <summary>
+        /// Every row of the last Build call, before any search or tag pruning: what the tag filter menu offers is read
+        /// from this, not from the possibly-pruned rows dictionary, so the menu's own choices never shift while a
+        /// search or tag narrows what is visible.
+        /// </summary>
         List<TreeRow> allRows = new List<TreeRow>();
         /// <summary>Tag ids currently ticked in the filter menu. Remembered per component for the session only (TagFilterMemory), never in the scene.</summary>
         readonly HashSet<string> activeTags;
         readonly string tagFilterKey;
-        /// <summary>The import scan behind the welcome card's Convert start, run once and kept until the avatar itself changes, so an empty tree does not rescan on every refresh.</summary>
+        /// <summary>
+        /// The import scan behind the welcome card's Convert start, run once and kept until the avatar itself changes,
+        /// so an empty tree does not rescan on every refresh.
+        /// </summary>
         Transform importScanRoot;
         List<ImportCandidate> importScanCache;
-        /// <summary>The avatar's own plan version (AvatarPlanCache.VersionFor) at the last scan: a VRCFury or Modular Avatar component added, removed or changed under the avatar drops that avatar's plan and moves it, while an edit on another avatar or a transform dragged under this one does not.</summary>
+        /// <summary>
+        /// The avatar's own plan version (AvatarPlanCache.VersionFor) at the last scan: a VRCFury or Modular Avatar
+        /// component added, removed or changed under the avatar drops that avatar's plan and moves it, while an edit on
+        /// another avatar or a transform dragged under this one does not.
+        /// </summary>
         int importScanPlanVersion = -1;
 
         /// <summary>How often the welcome card scanned the avatar for something to convert. Read by the tests.</summary>
@@ -68,11 +84,15 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>
         /// Below this row width, the row's own least essential chips (source, group, platform when it is not a
         /// warning, the trigger chip) drop before the row's name ever has to shrink past a readable minimum.
-        /// Chosen from the brief's about 300 px inspector floor, with margin for the tree's own border and the
+        /// Wider than the narrowest inspector (about 300 px), with room for the tree's own border and the
         /// row's left padding.
         /// </summary>
         public const float NarrowRowWidth = 360f;
-        /// <summary>Overrides the row width IsNarrow reads, so a test can drive the narrow layout without a real window ever laying the tree out. Null uses the tree's own measured width; an unmeasured (zero) width is never treated as narrow, so a detached test with no override sees the normal, wide layout.</summary>
+        /// <summary>
+        /// Overrides the row width IsNarrow reads, so a test can drive the narrow layout without a real window ever
+        /// laying the tree out. Null uses the tree's own measured width; an unmeasured (zero) width is never treated as
+        /// narrow, so a detached test with no override sees the normal, wide layout.
+        /// </summary>
         public float? RowWidthOverride { get; set; }
         bool narrowLast;
         bool suppressSelection;
@@ -81,13 +101,22 @@ namespace DocMe.AvatarDoctor.Editor
         string filter = "";
         /// <summary>Entry the next Refresh selects, set by an edit that just created it.</summary>
         string pendingSelectionId;
-        /// <summary>The key of the row that was selected when a search or tag filter hid it, kept to select that row again when the filter lets it back. Null when no row is waiting.</summary>
+        /// <summary>
+        /// The key of the row that was selected when a search or tag filter hid it, kept to select that row again when
+        /// the filter lets it back. Null when no row is waiting.
+        /// </summary>
         string hiddenSelectionKey;
-        /// <summary>The row this component's root entries sit under, worked out when the rows are built: a drop on it lands at the component's root. Null when they sit at the avatar's root menu.</summary>
+        /// <summary>
+        /// The row this component's root entries sit under, worked out when the rows are built: a drop on it lands at
+        /// the component's root. Null when they sit at the avatar's root menu.
+        /// </summary>
         TreeRow componentRoot;
         /// <summary>The (row, parent, index) structure read back right after the last rebuild, used to tell which rows a drag actually moved.</summary>
         List<(TreeRow row, TreeRow parent, int index)> lastStructure = new List<(TreeRow, TreeRow, int)>();
-        /// <summary>Keys of the rows the creator has expanded for this component, loaded from EditorPrefs and kept current as rows expand or collapse.</summary>
+        /// <summary>
+        /// Keys of the rows the creator has expanded for this component, loaded from EditorPrefs and kept current as
+        /// rows expand or collapse.
+        /// </summary>
         readonly HashSet<string> expanded;
         /// <summary>The EditorPrefs key the expansion set lives under, worked out once for this component.</summary>
         readonly string expansionKey;
@@ -97,14 +126,9 @@ namespace DocMe.AvatarDoctor.Editor
         public IReadOnlyCollection<string> ExpandedKeys => expanded;
 
         /// <summary>
-        /// True from the moment a row drag genuinely captures the tree's pointer until it releases, whichever way
-        /// that ends (a drop, a cancel, or focus moving elsewhere). The owning view holds refreshes back while this
-        /// is true, since a rebuild landing mid-drag drops the drag. This Unity version raises DragUpdated,
-        /// DragPerform and DragExited for an in-window reorder too (an editor-hosted TreeView treats even its own
-        /// reorder as an editor drag), but PointerCaptureEvent and PointerCaptureOutEvent are the pair Unity's own
-        /// ListViewDragger always fires around a genuine drag regardless of that, so those are the ones this tracks.
-        /// Publicly settable so a test can hold a refresh back without a real mouse, since a detached tree never
-        /// receives pointer capture events.
+        /// True while a row drag holds the tree's pointer. The owning view holds refreshes back meanwhile, because a
+        /// rebuild would drop the drag. Read from pointer capture, which Unity's ListViewDragger always takes for a
+        /// real drag. Settable so a test can do it without a mouse.
         /// </summary>
         public bool Dragging
         {
@@ -118,7 +142,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
         bool dragging;
 
-        /// <summary>When the current drag started, by EditorApplication.timeSinceStartup. Publicly settable so a test can back-date it to simulate a stuck drag without actually waiting for one.</summary>
+        /// <summary>
+        /// When the current drag started, by EditorApplication.timeSinceStartup. Publicly settable so a test can
+        /// back-date it to simulate a stuck drag without actually waiting for one.
+        /// </summary>
         public double DraggingSince { get; set; }
 
         /// <summary>
@@ -138,11 +165,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The tree row nearest the pointer during a drag, tracked from the tree's own pointer move events beside
-        /// Dragging: used with DropDepth both to preview the landing target and, from Unity Hierarchy's own gesture,
-        /// to bound how deep the pointer's horizontal position can ask for. Null while not dragging, or while the
-        /// pointer is over empty space below the last row, which means the root menu. Publicly settable so a test
-        /// can drive the preview and the walk to a new depth without a real mouse.
+        /// The row nearest the pointer during a drag. With DropDepth it decides the landing preview and how deep the
+        /// pointer may ask for. Null while not dragging and below the last row, which means the root menu. Settable for
+        /// tests.
         /// </summary>
         public TreeRow DragHoverRow
         {
@@ -152,11 +177,9 @@ namespace DocMe.AvatarDoctor.Editor
         TreeRow dragHoverRow;
 
         /// <summary>
-        /// The tree depth the current drag has asked for, from the pointer's horizontal position: 0 is the root
-        /// menu, and each indent step further right asks for one level deeper, Unity Hierarchy style. Null when no
-        /// drag is tracking a depth. Kept current from the tree's own pointer move events while Dragging is true,
-        /// and read once, then cleared, by the drop that follows. Publicly settable so a test can drive a drop to a
-        /// chosen depth without a real mouse.
+        /// The depth the drag asks for by the pointer's horizontal position, as in Unity's Hierarchy: 0 is the root
+        /// menu, each indent step one level deeper. Null when no drag tracks one. The drop reads it once and clears it.
+        /// Settable for tests.
         /// </summary>
         public int? DropDepth
         {
@@ -193,16 +216,16 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Per-depth width of a row's indent guide, in pixels, read once from a real bound row's own indent element
-        /// (Unity's "unity-tree-view__item-indent", whose resolved width is the row's depth times this) instead of
-        /// guessed, so a skin or Unity version change is picked up on its own rather than silently pointing the drag
-        /// label at the wrong level. 15 is only the value used before any row has been measured, and happens to be
-        /// exactly what this Unity version (2022.3.22f1) measures too.
+        /// How wide one level of indent is, in pixels. Measured from a real row, so another skin or Unity version is
+        /// picked up. 15 is Unity 2022.3's width, used until a row has been measured.
         /// </summary>
         public static float IndentWidth => measuredIndentWidth ?? 15f;
         static float? measuredIndentWidth;
 
-        /// <summary>The pixel x, in the tree's own local space, where a depth-0 row's own content begins, read the same way as IndentWidth and for the same reason.</summary>
+        /// <summary>
+        /// The pixel x, in the tree's own local space, where a depth-0 row's own content begins, read the same way as
+        /// IndentWidth and for the same reason.
+        /// </summary>
         public static float RowContentLeft => measuredRowContentLeft ?? 18f;
         static float? measuredRowContentLeft;
 
@@ -215,15 +238,10 @@ namespace DocMe.AvatarDoctor.Editor
         static bool Plausible(float value) => value >= 0f && value < 300f;
 
         /// <summary>
-        /// Reads IndentWidth and RowContentLeft off a row's own indent element once its geometry has actually
-        /// settled for its CURRENT binding (called from a GeometryChangedEvent registered once per pooled row in
-        /// MakeRow, never from bindItem itself: bindItem runs before Unity has re-laid the row out for whatever it
-        /// was just bound to, so a value read there can still belong to the row's previous binding). Unity wraps
-        /// every row's own content (what MakeRow returns) in, from the outside in, an "unity-tree-view__item"
-        /// holding an "unity-tree-view__item-indent" (width zero at depth 0, then one indentWidth per depth after),
-        /// a foldout arrow, then an "unity-tree-view__item-content" holding this row's own content directly. Never
-        /// locks onto its first sample: every plausible reading updates the cached value, so a wrong early read (or
-        /// a skin or font scale change mid-session) self-heals instead of sticking for the rest of the session.
+        /// Reads IndentWidth and RowContentLeft from a row once its layout has settled: from a GeometryChangedEvent,
+        /// because in bindItem the row still has the layout of what it showed before. Unity wraps the content in an
+        /// unity-tree-view__item with the indent, a foldout arrow and an unity-tree-view__item-content. Every plausible
+        /// reading replaces the last one, so a wrong early one does not stick.
         /// </summary>
         static void MeasureIndent(TreeView tree, VisualElement rowContent, int depth)
         {
@@ -248,14 +266,20 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Registered once per pooled row in MakeRow: fires once that row's layout actually reflects whatever it is currently bound to, which is the only moment its geometry is safe to measure from.</summary>
+        /// <summary>
+        /// Registered once per pooled row in MakeRow: fires once that row's layout actually reflects whatever it is
+        /// currently bound to, which is the only moment its geometry is safe to measure from.
+        /// </summary>
         void OnRowGeometryChanged(GeometryChangedEvent evt)
         {
             if (!((evt.target as VisualElement)?.userData is TreeRow row)) return;
             MeasureIndent(Tree, (VisualElement)evt.target, row.Depth);
         }
 
-        /// <summary>Finds the row at localY (tree-local space) by arithmetic on the fixed row height and the tree's own scroll offset, then looks it up through the tree's own index to id mapping, rather than querying every currently bound row's world bounds. Null over empty space (below the last row, past the last flattened item, or the tree's own scrollbar), which the drag preview and depth clamp both read as the root menu; also null for an index the tree's own mapping refuses, which reads the same way rather than throwing mid-drag.</summary>
+        /// <summary>
+        /// The row at localY, worked out from the fixed row height and the scroll offset. Null over empty space, which
+        /// the callers read as the root menu, and for an index the tree refuses.
+        /// </summary>
         TreeRow HitTestRow(float localY)
         {
             if (Tree.fixedItemHeight <= 0) return null;
@@ -281,18 +305,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// What dropping onto row, walked toward the root by depth levels first when depth is given, actually
-        /// resolves to: the id of the submenu that will hold the dropped row as a child, the id of the parent it
-        /// will land beside (an own toggle, radial, trigger, override or preset cannot hold children, so it lands
-        /// where that row already sits), or a refusal naming why, for a row this tree has no menu position to put
-        /// anything beside at all (an existing or foreign row, or a synthetic group). A More page stands for the menu
-        /// it continues, so a drop on one lands in that menu. The one place
-        /// this decision is made: both the drag label and ApplyStructure call it for the same landing row, so they
-        /// cannot answer it two different ways again. Depth null skips the walk and classifies row itself, the way
-        /// ApplyStructure's own per-row loop uses it once Unity has already picked a final parent for a row this
-        /// drag did not itself correct. The row that holds this component's root entries (an avatar submenu its
-        /// install path points at, or the submenu As submenu makes) stands for the component's root, the same as
-        /// the avatar's root menu does.
+        /// Where a drop onto row lands, after walking up to depth when one is given: inside it when it is a submenu,
+        /// else beside it, or a refusal with the reason for a row that has no place of its own in the menu. A More page
+        /// stands for the menu it continues, and the row that holds this component's root entries stands for the root.
+        /// The drag label and ApplyStructure both ask here, so they always agree.
         /// </summary>
         static DropResolution ResolveDropTarget(TreeRow row, int? depth, TreeRow root)
         {
@@ -303,7 +319,10 @@ namespace DocMe.AvatarDoctor.Editor
             return DropResolution.Refuse("ad.info.drop_refused.not_a_container");
         }
 
-        /// <summary>The row this component's root entries sit under: the parent of any entry of its own that has no parent entry. Null when they sit at the avatar's root menu, or when there is none.</summary>
+        /// <summary>
+        /// The row this component's root entries sit under: the parent of any entry of its own that has no parent
+        /// entry. Null when they sit at the avatar's root menu, or when there is none.
+        /// </summary>
         static TreeRow FindComponentRoot(IEnumerable<TreeRow> candidates)
         {
             foreach (var row in candidates)
@@ -322,7 +341,11 @@ namespace DocMe.AvatarDoctor.Editor
             public static DropResolution Refuse(string reasonKey) => new DropResolution(true, reasonKey, null);
         }
 
-        /// <summary>Sets the one-line preview of where the current drag will land, using the names the creator sees, or that it will be refused and why; cleared (both fields null) when the drag ends, whether by a drop or a cancel. Never rebuilds the plan or the tree: only this label's own text changes.</summary>
+        /// <summary>
+        /// Sets the one-line preview of where the current drag will land, using the names the creator sees, or that it
+        /// will be refused and why; cleared (both fields null) when the drag ends, whether by a drop or a cancel. Never
+        /// rebuilds the plan or the tree: only this label's own text changes.
+        /// </summary>
         void UpdateDragLabel()
         {
             if (!dropDepth.HasValue) { dragTarget.text = ""; return; }
@@ -337,7 +360,10 @@ namespace DocMe.AvatarDoctor.Editor
                 : string.Format(L.Text("ad.ui.drag_target.into"), RichName.Strip(RowFor(resolved.ParentId)?.Name ?? ""));
         }
 
-        /// <summary>Where a drop that lands at the component's root goes: into the row the component installs into, or the avatar's root menu when it installs there.</summary>
+        /// <summary>
+        /// Where a drop that lands at the component's root goes: into the row the component installs into, or the
+        /// avatar's root menu when it installs there.
+        /// </summary>
         string RootLabel()
         {
             return componentRoot != null
@@ -345,14 +371,21 @@ namespace DocMe.AvatarDoctor.Editor
                 : L.Text("ad.ui.drag_target.root");
         }
 
-        /// <summary>Clears the tracked hover row and depth, and with them the preview label, without touching anything else. Called wherever a drag genuinely ends, and defensively at the start of every drop entry point so a cancelled drag never leaves a stale depth for a later, unrelated drop to pick up.</summary>
+        /// <summary>
+        /// Clears the tracked hover row and depth, and with them the preview label, without touching anything else.
+        /// Called wherever a drag genuinely ends, and defensively at the start of every drop entry point so a cancelled
+        /// drag never leaves a stale depth for a later, unrelated drop to pick up.
+        /// </summary>
         void ClearDragPreview()
         {
             DropDepth = null;
             DragHoverRow = null;
         }
 
-        /// <summary>Case-insensitive name filter. A row stays when it or any descendant matches; the tree is fully expanded while filtering and drag reorder is off.</summary>
+        /// <summary>
+        /// Case-insensitive name filter. A row stays when it or any descendant matches; the tree is fully expanded
+        /// while filtering and drag reorder is off.
+        /// </summary>
         public string Filter
         {
             get => filter;
@@ -385,11 +418,8 @@ namespace DocMe.AvatarDoctor.Editor
             title.Add(captureNote);
             Add(title);
 
-            // Two Unity toolbars, not one row of plain buttons: the actions bar (the adds, "+ More", then Capture
-            // icons, Convert and the Wheel toggle) above the finding bar (search and the tag filter), each the right
-            // built in control for its own job rather than a button standing in for a menu, a toggle or a search field.
-            // The adds sit in one priority list: as many as the bar's width allows are shown as buttons, the rest
-            // are folded into "+ More" by UpdateOverflow, and "+ More" hides itself when everything fits.
+            // Two toolbars: the adds, Capture icons, Convert and the Wheel toggle above, the search and the tag filter
+            // below. UpdateOverflow shows as many adds as fit and folds the rest into "+ More".
             var actionsBar = new Toolbar { name = "ad-toolbar-actions" };
             actionsBar.AddToClassList("ad-toolbar");
             actionsBar.AddToClassList("ad-toolbar-actions");
@@ -460,9 +490,8 @@ namespace DocMe.AvatarDoctor.Editor
             var search = new TextField { name = "ad-search", tooltip = L.Text("ad.ui.search.tip") };
             search.AddToClassList("ad-search");
             var searchInput = search.Q(className: "unity-text-field__input") ?? search;
-            // 20px of left padding, not a USS class: the panel's own spacing scale (SpacingUsesTheScale) only
-            // allows 0, 2, 4, 6 or 8, but that is not room enough for a legible magnifier and the 4px gap the
-            // creator asked for before the caret, so this one inset is set here instead of in the stylesheet.
+            // Set here because the stylesheet keeps to 0, 2, 4, 6 and 8 px (SpacingUsesTheScale), and the magnifier with
+            // a gap before the caret needs 20.
             searchInput.style.paddingLeft = 20;
             var searchIcon = new Image { image = FirstIcon("Search Icon", "d_Search Icon", "SearchWindow", "d_SearchWindow", "ViewToolZoom", "d_ViewToolZoom"), pickingMode = PickingMode.Ignore };
             searchIcon.AddToClassList("ad-search-icon");
@@ -527,13 +556,22 @@ namespace DocMe.AvatarDoctor.Editor
             RegisterCallback<DragPerformEvent>(OnControllerDragPerform, TrickleDown.TrickleDown);
         }
 
-        /// <summary>Whether this component is locked by its maker. While locked, every edit here is refused; the tree still lets rows be selected and the search field still filters.</summary>
+        /// <summary>
+        /// Whether this component is locked by its maker. While locked, every edit here is refused; the tree still lets
+        /// rows be selected and the search field still filters.
+        /// </summary>
         bool Locked => owner.Locked;
 
-        /// <summary>Whether a row's own action buttons collapse to one "more" button and its least essential chips drop. Public so a test can read what a row would do at a given width without a real layout pass.</summary>
+        /// <summary>
+        /// Whether a row's own action buttons collapse to one "more" button and its least essential chips drop. Public
+        /// so a test can read what a row would do at a given width without a real layout pass.
+        /// </summary>
         public bool IsNarrow(float width) => width > 0f && width < NarrowRowWidth;
 
-        /// <summary>The width IsNarrow reads right now: the override a test set, or the tree's own resolved width once it has actually been laid out (zero, and so never narrow, otherwise).</summary>
+        /// <summary>
+        /// The width IsNarrow reads right now: the override a test set, or the tree's own resolved width once it has
+        /// actually been laid out (zero, and so never narrow, otherwise).
+        /// </summary>
         bool NarrowNow => IsNarrow(RowWidthOverride ?? Tree.resolvedStyle.width);
 
         void OnTreeGeometryChanged(GeometryChangedEvent evt)
@@ -544,7 +582,11 @@ namespace DocMe.AvatarDoctor.Editor
             Tree.RefreshItems();
         }
 
-        /// <summary>Builds one pooled row's own content, exactly as the tree's makeItem does. Public so a test can inspect it (the drag grip's overlay placement) without a real TreeView layout, which a headless test's panel never actually resolves.</summary>
+        /// <summary>
+        /// Builds one pooled row's own content, exactly as the tree's makeItem does. Public so a test can inspect it
+        /// (the drag grip's overlay placement) without a real TreeView layout, which a headless test's panel never
+        /// actually resolves.
+        /// </summary>
         public VisualElement MakeRow()
         {
             var row = new VisualElement();
@@ -584,14 +626,22 @@ namespace DocMe.AvatarDoctor.Editor
         public TreeRow RowAtIndex(int index)
         {
             TreeRow fromItem = null;
-            try { fromItem = Tree.GetItemDataForIndex<TreeRow>(index); } catch (System.Exception) { }
+            try { fromItem = Tree.GetItemDataForIndex<TreeRow>(index); }
+            catch (System.Exception)
+            {
+                // The tree throws for an index it no longer has. The id lookup below answers then.
+            }
             if (fromItem != null) return fromItem;
             int id;
             try { id = Tree.GetIdForIndex(index); } catch (System.Exception) { return null; }
             return rows.TryGetValue(id, out var row) ? row : null;
         }
 
-        /// <summary>Everything a row's own content shows for its row, exactly as the tree's bindItem uses it. Public so a test can drive it directly on a row TestMakeRow() built, since the TreeView's own virtualization never actually realizes a row inside a headless test.</summary>
+        /// <summary>
+        /// Everything a row's own content shows for its row, exactly as the tree's bindItem uses it. Public so a test
+        /// can drive it directly on a row TestMakeRow() built, since the TreeView's own virtualization never actually
+        /// realizes a row inside a headless test.
+        /// </summary>
         public void BindRowContent(VisualElement element, TreeRow row)
         {
             element.userData = row;
@@ -691,13 +741,19 @@ namespace DocMe.AvatarDoctor.Editor
             return texture;
         }
 
-        /// <summary>Loads a built in editor icon by the dark or light skin's own name, or null when this Unity version or skin has no such icon; never throws. The one place either kind of icon lookup happens.</summary>
+        /// <summary>
+        /// Loads a built in editor icon by the dark or light skin's own name, or null when this Unity version or skin
+        /// has no such icon; never throws. The one place either kind of icon lookup happens.
+        /// </summary>
         static Texture TryLoadIcon(string proIconName, string lightIconName)
         {
             return LookedUpIcon(EditorGUIUtility.isProSkin ? proIconName : lightIconName);
         }
 
-        /// <summary>The first of several built in icon names that this Unity version actually has a texture for, since an icon's name has moved between versions and skins.</summary>
+        /// <summary>
+        /// The first of several built in icon names that this Unity version actually has a texture for, since an icon's
+        /// name has moved between versions and skins.
+        /// </summary>
         internal static Texture FirstIcon(params string[] names)
         {
             foreach (var name in names)
@@ -718,7 +774,10 @@ namespace DocMe.AvatarDoctor.Editor
             element.Insert(0, image);
         }
 
-        /// <summary>Appends the same small dropdown arrow after a toolbar button's own text, so a button that opens a popup menu looks exactly like the other one, whichever built in icon name this Unity version and skin has.</summary>
+        /// <summary>
+        /// Appends the same small dropdown arrow after a toolbar button's own text, so a button that opens a popup menu
+        /// looks exactly like the other one, whichever built in icon name this Unity version and skin has.
+        /// </summary>
         internal static void AddDropdownArrow(TextElement element)
         {
             var icon = TryLoadIcon("d_icon dropdown", "icon dropdown");
@@ -753,13 +812,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The right click menu's own actions for a row, in the order the menu shows them: Rename, Duplicate and
-        /// Move to for an entry of this component, then Delete last; Convert alone for a foreign row; Delete alone
-        /// for a merged animator, an installed menu asset or a declared parameter that is this component's own.
-        /// BuildContextMenu reads this list in order and puts its own separator right before Delete, the same
-        /// place for every row kind, so the menu can never drift from what a test already checked here.
-        /// An existing row, a group row and anything not this component's own offer none here: an existing or
-        /// foreign row's menu is built by BuildExistingContextMenu instead, which adds its own Convert.
+        /// The right click menu's actions for a row, in menu order, Delete last. BuildContextMenu puts its separator
+        /// before Delete. A row of the avatar's own menu gets its menu from BuildExistingContextMenu.
         /// </summary>
         public IEnumerable<(string LabelKey, string TooltipKey, Action Run)> RowActions(TreeRow row)
         {
@@ -788,7 +842,11 @@ namespace DocMe.AvatarDoctor.Editor
             owner.Detail.FocusField("ad-name");
         }
 
-        /// <summary>Opens the same submenu list the right click menu offers under Move to, as a popup: RowActions' own fallback for a caller that runs the action directly instead of expanding it into a submenu the way BuildContextMenu does.</summary>
+        /// <summary>
+        /// Opens the same submenu list the right click menu offers under Move to, as a popup: RowActions' own fallback
+        /// for a caller that runs the action directly instead of expanding it into a submenu the way BuildContextMenu
+        /// does.
+        /// </summary>
         void OpenMoveMenu(TreeRow row)
         {
             if (Locked || row == null || !row.IsMenuEntry) return;
@@ -856,13 +914,8 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Rebinds every currently realized row so whichever one just gained or lost the visible row-action
-        /// buttons is redrawn immediately, without waiting for an unrelated rebuild. A row's own <see cref="TreeRow.Id"/>
-        /// is reassigned by every full <see cref="Refresh"/> (TreeRow.Build hands out a fresh counter each time), so
-        /// targeting yesterday's id after such a refresh could silently rebind whatever row happens to hold that
-        /// number now instead of the one that actually changed selection: a pooled row could then keep showing its
-        /// actions after the row that owned them was no longer selected. Refreshing every realized row costs only a
-        /// rebind of what is already on screen, not a walk of the avatar, so it stays cheap.
+        /// Draws the rows on screen again after the selection changed. All of them, because TreeRow.Id is handed out
+        /// anew on every refresh and an id kept from before can belong to another row.
         /// </summary>
         void RefreshRowActionsBinding(TreeRow row) => Tree.RefreshItems();
 
@@ -879,7 +932,10 @@ namespace DocMe.AvatarDoctor.Editor
             return key == null ? null : rows.Values.FirstOrDefault(r => r.Key == key);
         }
 
-        /// <summary>The row of an existing or foreign item a menu edit changed, by that edit's own id. Used to reveal a message that names an edit rather than an entry.</summary>
+        /// <summary>
+        /// The row of an existing or foreign item a menu edit changed, by that edit's own id. Used to reveal a message
+        /// that names an edit rather than an entry.
+        /// </summary>
         public TreeRow RowForEdit(string editId)
         {
             return string.IsNullOrEmpty(editId) ? null : rows.Values.FirstOrDefault(r => r.Item?.Edit?.id == editId);
@@ -923,7 +979,10 @@ namespace DocMe.AvatarDoctor.Editor
             return entry;
         }
 
-        /// <summary>Adds a grabbable entry under the selected submenu of this component, else at the component's root, and selects it. Refused while locked.</summary>
+        /// <summary>
+        /// Adds a grabbable entry under the selected submenu of this component, else at the component's root, and
+        /// selects it. Refused while locked.
+        /// </summary>
         public MenuEntry AddGrabbable()
         {
             if (Locked) return null;
@@ -938,7 +997,10 @@ namespace DocMe.AvatarDoctor.Editor
             return entry;
         }
 
-        /// <summary>Creates one toggle per object under the selected submenu of this component (else at the root) and selects the last one. Refused while locked.</summary>
+        /// <summary>
+        /// Creates one toggle per object under the selected submenu of this component (else at the root) and selects
+        /// the last one. Refused while locked.
+        /// </summary>
         public void AddTogglesFor(IEnumerable<GameObject> objects)
         {
             if (Locked) return;
@@ -995,7 +1057,10 @@ namespace DocMe.AvatarDoctor.Editor
             return install;
         }
 
-        /// <summary>Declares one more parameter of this component, a Bool at first, and selects the Parameters row that shows the table. The first declaration starts that row. Refused while locked.</summary>
+        /// <summary>
+        /// Declares one more parameter of this component, a Bool at first, and selects the Parameters row that shows
+        /// the table. The first declaration starts that row. Refused while locked.
+        /// </summary>
         public ParameterDeclaration AddDeclaration()
         {
             if (Locked) return null;
@@ -1028,7 +1093,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>Accepts a RuntimeAnimatorController dragged from the Project window and adds a merged animator with it, the same as the toolbar's "+ Animator" followed by picking the controller.</summary>
+        /// <summary>
+        /// Accepts a RuntimeAnimatorController dragged from the Project window and adds a merged animator with it, the
+        /// same as the toolbar's "+ Animator" followed by picking the controller.
+        /// </summary>
         void OnControllerDragUpdated(DragUpdatedEvent e)
         {
             if (Locked) return;
@@ -1056,16 +1124,20 @@ namespace DocMe.AvatarDoctor.Editor
             e.StopPropagation();
         }
 
-        /// <summary>Opens the convert window for this component. A field of its own so the toolbar's own button and a test call the same thing. Refused while locked.</summary>
+        /// <summary>
+        /// Opens the convert window for this component. A field of its own so the toolbar's own button and a test call
+        /// the same thing. Refused while locked.
+        /// </summary>
         public void OpenImportWindow() { if (!Locked) ImportWindow.Open(owner.Menu); }
 
-        /// <summary>Opens the outfit set wizard for this component. The method the toolbar's own button calls, so a test can call the same thing. Refused while locked.</summary>
+        /// <summary>
+        /// Opens the outfit set wizard for this component. The method the toolbar's own button calls, so a test can
+        /// call the same thing. Refused while locked.
+        /// </summary>
         public void OpenOutfitWindow() { if (!Locked) OutfitSetWindow.Open(owner.Menu); }
 
         /// <summary>Opens the Gesture faces window for this component, as its toolbar button does. Refused while locked.</summary>
         public void OpenGestureFacesWindow() { if (!Locked) GestureFacesWindow.Open(owner.Menu); }
-
-        // ---- the welcome card (first screen) --------------------------------------------------------------
 
         Button welcomeConvertButton;
 
@@ -1115,7 +1187,10 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        /// <summary>Shows or hides the welcome card for whether this component has any entry of its own yet, and, while shown, whether the Convert start has anything to offer.</summary>
+        /// <summary>
+        /// Shows or hides the welcome card for whether this component has any entry of its own yet, and, while shown,
+        /// whether the Convert start has anything to offer.
+        /// </summary>
         void RefreshWelcomeCard(AvatarPlan plan)
         {
             bool empty = owner.Menu != null && owner.Menu.entries.Count == 0;
@@ -1169,9 +1244,10 @@ namespace DocMe.AvatarDoctor.Editor
             return string.Format(L.Text(UiText.CountKey(supported.Count, "ad.ui.welcome.convert")), supported.Count, source);
         }
 
-        // ---- the "+ More" menu ------------------------------------------------------------------------------
-
-        /// <summary>Every action the "+ More" button offers, each with its own one line description, in the order the menu lists them. Public so a test can read the list without opening a real menu.</summary>
+        /// <summary>
+        /// Every action the "+ More" button offers, each with its own one line description, in the order the menu lists
+        /// them. Public so a test can read the list without opening a real menu.
+        /// </summary>
         public List<(string NameKey, string DescriptionKey, Action Run)> MoreItems()
         {
             return new List<(string, string, Action)>
@@ -1220,7 +1296,10 @@ namespace DocMe.AvatarDoctor.Editor
             return ContactStartItems().Select(start => new AdMenu.Item { Text = L.Text(start.NameKey), Description = L.Text(start.DescriptionKey), Action = start.Run }).ToList();
         }
 
-        /// <summary>How many of the adds the bar shows as buttons right now, in priority order; the rest are in "+ More". Public so a test can read the split.</summary>
+        /// <summary>
+        /// How many of the adds the bar shows as buttons right now, in priority order; the rest are in "+ More". Public
+        /// so a test can read the split.
+        /// </summary>
         public int VisibleAddCount => overflowAddCount;
 
         /// <summary>The add buttons in priority order, shown or not: every add in Advanced, the four Simple keeps in Simple.</summary>
@@ -1313,10 +1392,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Follows the owning view's mode: the toolbar and the finding bar keep only what Simple offers, and the welcome
-        /// card drops its Convert start. A tag filter ticked in Advanced pauses in Simple and applies again in Advanced,
-        /// without being forgotten; the result says whether the rows have to be drawn again for that, which the owning
-        /// view then does through its own refresh, so a menu that is open or a drag that is running still holds it back.
+        /// Follows the owning view's mode: the toolbars keep only what Simple offers. A tag filter ticked in Advanced
+        /// pauses in Simple and applies again afterwards. Returns whether the rows have to be drawn again, which the
+        /// owning view does, so an open menu or a running drag still holds it back.
         /// </summary>
         internal bool ApplyMode()
         {
@@ -1338,7 +1416,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (UpdateOverflow(width)) overflowWidth = width;
         }
 
-        /// <summary>Shows as many adds as fit beside the right group and folds the rest into "+ More". False while a button has not been laid out once yet, so the next layout pass tries again.</summary>
+        /// <summary>
+        /// Shows as many adds as fit beside the right group and folds the rest into "+ More". False while a button has
+        /// not been laid out once yet, so the next layout pass tries again.
+        /// </summary>
         bool UpdateOverflow(float width)
         {
             bool simple = owner.Simple;
@@ -1375,7 +1456,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>The three ready made contact starts shown under "+ More", grouped in a "Contact starts" submenu right after Trigger. Public so a test can read the list without opening a real menu.</summary>
+        /// <summary>
+        /// The three ready made contact starts shown under "+ More", grouped in a "Contact starts" submenu right after
+        /// Trigger. Public so a test can read the list without opening a real menu.
+        /// </summary>
         public List<(string NameKey, string DescriptionKey, Action Run)> ContactStartItems()
         {
             return new List<(string, string, Action)>
@@ -1411,8 +1495,6 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Shown when a contact start is refused for missing a Head bone. A test swaps this out to avoid a real modal.</summary>
         public static Action<string> ShowContactStartError = reason => EditorUtility.DisplayDialog(L.Text("ad.ui.add.contact_starts"), reason ?? "", L.Text("ad.ui.ok"));
 
-        // ---- the tag filter ---------------------------------------------------------------------------------
-
         /// <summary>Tag ids currently ticked in the filter, across every group. Read only; use ToggleTag and ClearTags to change it.</summary>
         public IReadOnlyCollection<string> ActiveTags => activeTags;
 
@@ -1423,7 +1505,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         bool TagsApply => !owner.Simple && activeTags.Count > 0;
 
-        /// <summary>Every tag id present on this avatar's tree right now, from the last Build, independent of whatever the search box or the filter itself already narrowed away.</summary>
+        /// <summary>
+        /// Every tag id present on this avatar's tree right now, from the last Build, independent of whatever the
+        /// search box or the filter itself already narrowed away.
+        /// </summary>
         public List<string> AvailableTags() => TagFilter.Available(allRows);
 
         /// <summary>Ticks or unticks one tag id and refreshes. Several ids can be ticked at once, across separate calls.</summary>
@@ -1508,7 +1593,10 @@ namespace DocMe.AvatarDoctor.Editor
             filterChips.Add(clear);
         }
 
-        /// <summary>Captures an icon for every entry of this component that has none yet. Public so both the background context menu action and a test call the same thing; also used as the whole-component "Capture missing icons" action.</summary>
+        /// <summary>
+        /// Captures an icon for every entry of this component that has none yet. Public so both the background context
+        /// menu action and a test call the same thing; also used as the whole-component "Capture missing icons" action.
+        /// </summary>
         public int CaptureMissingIcons()
         {
             if (owner.Menu == null || Locked) return 0;
@@ -1524,7 +1612,10 @@ namespace DocMe.AvatarDoctor.Editor
             return made;
         }
 
-        /// <summary>Shown to explain why a candidate a "Convert to AvatarDoc" click resolved to cannot be converted. A test swaps this out to avoid a real modal.</summary>
+        /// <summary>
+        /// Shown to explain why a candidate a "Convert to AvatarDoc" click resolved to cannot be converted. A test
+        /// swaps this out to avoid a real modal.
+        /// </summary>
         public static Action<string> ShowUnsupportedReason = reason => EditorUtility.DisplayDialog(L.Text("ad.ui.convert"), reason ?? "", L.Text("ad.ui.ok"));
 
         /// <summary>The reason the last ConvertForeign call refused to convert, or null when it created something or found nothing to convert.</summary>
@@ -1738,7 +1829,10 @@ namespace DocMe.AvatarDoctor.Editor
             else Tree.CollapseItem(row.Id);
         }
 
-        /// <summary>Opens every ancestor of an entry selected programmatically (after an add, a duplicate, a move, or a wheel click) so the selection is visible, then selects it.</summary>
+        /// <summary>
+        /// Opens every ancestor of an entry selected programmatically (after an add, a duplicate, a move, or a wheel
+        /// click) so the selection is visible, then selects it.
+        /// </summary>
         public void RevealEntry(string entryId) => RevealAncestorsOf(RowFor(entryId), () => SelectEntry(entryId));
 
         /// <summary>Opens the Animators group so a merge added or dropped just now is visible, then selects its row.</summary>
@@ -1747,7 +1841,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Opens every group above a row named by its stable key, then selects it.</summary>
         public void RevealKey(string rowKey) => RevealAncestorsOf(RowForKey(rowKey), () => SelectKey(rowKey));
 
-        /// <summary>Shared by RevealEntry and RevealMerge: opens every ancestor of a row selected programmatically, then runs the caller's own selection.</summary>
+        /// <summary>
+        /// Shared by RevealEntry and RevealMerge: opens every ancestor of a row selected programmatically, then runs
+        /// the caller's own selection.
+        /// </summary>
         void RevealAncestorsOf(TreeRow row, System.Action select)
         {
             bool changed = false;
@@ -1768,7 +1865,11 @@ namespace DocMe.AvatarDoctor.Editor
             return !TagsApply || TagFilter.Matches(row, activeTags);
         }
 
-        /// <summary>Keeps only rows that satisfy matches, or that have a matching descendant: a row kept only for a matching descendant is marked FilterDimmed so the bound row shows dimmed, keeping the structure readable without pretending it matches itself.</summary>
+        /// <summary>
+        /// Keeps only rows that satisfy matches, or that have a matching descendant: a row kept only for a matching
+        /// descendant is marked FilterDimmed so the bound row shows dimmed, keeping the structure readable without
+        /// pretending it matches itself.
+        /// </summary>
         static List<TreeViewItemData<TreeRow>> Prune(List<TreeViewItemData<TreeRow>> items, Func<TreeRow, bool> matches)
         {
             var kept = new List<TreeViewItemData<TreeRow>>();
@@ -1790,26 +1891,20 @@ namespace DocMe.AvatarDoctor.Editor
             owner.UpdateWheel();
         }
 
-        /// <summary>Keeps the wheel button showing the wheel's real current state, live: the accent "on" class while it shows, the plain box otherwise.</summary>
+        /// <summary>
+        /// Keeps the wheel button showing the wheel's real current state, live: the accent "on" class while it shows,
+        /// the plain box otherwise.
+        /// </summary>
         internal void RefreshWheelToggle() => wheelToggle.EnableInClassList("ad-toolbar-checked", owner.WheelShown);
 
         public IEnumerable<TreeRow> RowsOfKind(RowKind kind) => rows.Values.Where(r => r.Kind == kind);
 
         /// <summary>
-        /// Applies a tree structure (row, parent row, index among the parent's children) to this component's
-        /// entries. Where each row actually lands is decided by ResolveDropTarget, the same resolver the drag
-        /// label reads: a row dropped onto one that cannot hold children (anything but an own submenu) lands
-        /// beside it instead, at that row's own position under that row's own parent; dropped onto an own submenu
-        /// it still goes inside. Returns false, changing nothing and naming the reason once in the tree, for a
-        /// move that is genuinely impossible (a submenu into its own descendant, a target this tree cannot
-        /// resolve at all) or refused outright (a locked component). This is itself a drop finishing, so it ends
-        /// the drag hold on refreshes whether it is reached from the tree's own reorder event or called directly,
-        /// as a test does.
-        ///
-        /// Before any of that, if a DropDepth was tracked for the currently selected row, that row's own entry in
-        /// structure is corrected from the parent Unity's own reorder chose to the ancestor DropDepth asked for
-        /// (see WalkUpToDepth): this is how a row leaves a submenu by dragging, without fighting Unity's own
-        /// TreeView over which parent it decided on for everything else in the drop.
+        /// Applies a tree structure (row, parent row, index among its children) to this component's entries.
+        /// ResolveDropTarget decides where each row lands. When the drag tracked a DropDepth, the moved row goes under
+        /// the parent at that depth instead of the one Unity chose, which is how a row is dragged out of a submenu.
+        /// Returns false and names the reason for an impossible move or a locked component. Ends the drag's hold on
+        /// refreshes.
         /// </summary>
         public bool ApplyStructure(IEnumerable<(TreeRow row, TreeRow parent, int index)> structure)
         {
@@ -1833,17 +1928,9 @@ namespace DocMe.AvatarDoctor.Editor
                     var corrected = WalkUpToDepth(structureList[i].parent, droppedAtDepth.Value);
                     if (corrected != structureList[i].parent)
                     {
-                        // Unity's own index was picked under the parent it chose, not the shallower one just
-                        // corrected to, so it means nothing there. The hovered row is not always a direct child of
-                        // the corrected parent (dragging out of a nested submenu usually hovers something still
-                        // inside it), so walk it up to whichever of its own ancestors sits directly under the
-                        // corrected parent, and land right after that ancestor: that is the row the creator was
-                        // actually holding the drop over, at whatever depth it was nested at. Falls to the end of
-                        // the corrected parent's children when there is no hovered row (empty space) or none of its
-                        // ancestors sit under the corrected parent at all. Left alone, a row corrected to a
-                        // shallower parent keeps whatever index it had under the old one, which can land it first
-                        // instead of wherever it was actually dropped. A drop that resolves to the same parent
-                        // Unity already chose needs none of this: its own index is still exactly what Unity computed.
+                        // Unity's index belongs to the parent it chose, not to the corrected one. So walk up from the
+                        // hovered row to the ancestor right below the corrected parent and land after it, where the
+                        // creator held the drop. Without one, land at the end.
                         int correctedIndex = structureList.Count;
                         var ancestor = hoverRow;
                         while (ancestor != null && ancestor.ParentRow != corrected) ancestor = ancestor.ParentRow;
@@ -1865,12 +1952,8 @@ namespace DocMe.AvatarDoctor.Editor
                 // A More page is the rest of the menu it hangs under, not a place of its own, so a row on one
                 // belongs to that menu, counted after everything on the pages before it.
                 var container = ContainerOf(parent);
-                // Exactly what the label itself asks for the same landing row, so the two can never name a
-                // different place again: an own submenu holds the row inside it, an own toggle/radial/trigger/
-                // override/preset lands the row beside it (its own parent, at its own position), and anything
-                // else this tree has no menu position to put the dropped row beside at all (an existing or
-                // foreign row, or a synthetic group) refuses the drop, naming why. Only the row the drop moved
-                // can refuse it: any other row is under the parent it was built under, and keeps it.
+                // The same question the drag label asks, so both name the same place. Only the row the drop moved can
+                // be refused: every other row sits under the parent it was built under.
                 var resolved = ResolveDropTarget(container, null, componentRoot);
                 string parentId;
                 if (!resolved.Refused) parentId = resolved.ParentId;
@@ -1922,7 +2005,10 @@ namespace DocMe.AvatarDoctor.Editor
             return true;
         }
 
-        /// <summary>The menu row a drop under parent really lands in: parent itself, or, for a More page, the menu the page continues (null for the root).</summary>
+        /// <summary>
+        /// The menu row a drop under parent really lands in: parent itself, or, for a More page, the menu the page
+        /// continues (null for the root).
+        /// </summary>
         static TreeRow ContainerOf(TreeRow parent)
         {
             while (parent != null && parent.Kind == RowKind.More) parent = parent.ParentRow;
@@ -1945,7 +2031,10 @@ namespace DocMe.AvatarDoctor.Editor
             return index;
         }
 
-        /// <summary>Shows why the last drop, move or reorder was refused, once, in the tree. Cleared the next time one is attempted. It is an info line with a Learn more button to its entry on the Messages page.</summary>
+        /// <summary>
+        /// Shows why the last drop, move or reorder was refused, once, in the tree. Cleared the next time one is
+        /// attempted. It is an info line with a Learn more button to its entry on the Messages page.
+        /// </summary>
         void ShowDropRefused(string reasonKey)
         {
             dropRefusal.Clear();
@@ -1972,11 +2061,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Fires after a drag reshapes the tree, with the id of the moved item and of its new parent. Only that item
-        /// moved: every row after it, in the menu it left and the menu it joined, shifts one place as a consequence,
-        /// and those neighbours can be anything (the avatar's own items, another component's rows, a More page), so
-        /// they must never decide whether the drop counts. The moved row is taken from the event's own id; the diff
-        /// against the structure captured at the last rebuild is only the fallback for an id this tree does not know.
+        /// After a drag, with the id of the moved item and of its new parent. The neighbours shift too and can be
+        /// anything, so only the moved item decides whether the drop counts. When the tree does not know the id, the
+        /// difference to the last structure names it.
         /// </summary>
         public void HandleReorder(int from, int to)
         {
@@ -1994,7 +2081,10 @@ namespace DocMe.AvatarDoctor.Editor
             if (moved == null || !moved.IsMenuEntry || !ApplyStructure(structure)) owner.Refresh();
         }
 
-        /// <summary>The row a reorder moved: the one the event names when this tree knows it and it really changed place, otherwise the first row whose parent changed, otherwise the first whose position did.</summary>
+        /// <summary>
+        /// The row a reorder moved: the one the event names when this tree knows it and it really changed place,
+        /// otherwise the first row whose parent changed, otherwise the first whose position did.
+        /// </summary>
         TreeRow MovedRow(int id, List<(TreeRow row, TreeRow parent, int index)> structure)
         {
             var previous = lastStructure.ToDictionary(x => x.row, x => x.index);
@@ -2102,7 +2192,10 @@ namespace DocMe.AvatarDoctor.Editor
             SelectEntry(string.IsNullOrEmpty(fallback) ? null : fallback);
         }
 
-        /// <summary>The items the right click menu shows for a row, or null when it offers none (a locked component, a group row, a row that is not this component's own).</summary>
+        /// <summary>
+        /// The items the right click menu shows for a row, or null when it offers none (a locked component, a group
+        /// row, a row that is not this component's own).
+        /// </summary>
         public List<AdMenu.Item> RowMenu(TreeRow row)
         {
             // Every action this menu offers is an edit, so a locked component hides the whole menu rather than
@@ -2153,7 +2246,10 @@ namespace DocMe.AvatarDoctor.Editor
             return items;
         }
 
-        /// <summary>Appends Delete behind its own separator, with the Delete key shown as its shortcut: the one place Delete is added to any row's right click menu, so every row kind shows the same hint for the same key.</summary>
+        /// <summary>
+        /// Appends Delete behind its own separator, with the Delete key shown as its shortcut: the one place Delete is
+        /// added to any row's right click menu, so every row kind shows the same hint for the same key.
+        /// </summary>
         static void AddDelete(List<AdMenu.Item> items, Action run)
         {
             if (items.Count > 0) items.Add(AdMenu.Item.Line());
@@ -2218,7 +2314,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Formats a model message for the inspector: the English text with objects shown by name.</summary>
     public static class UiText
     {
-        /// <summary>A label for a warning, error or info text that the creator can select with the mouse and copy, and that offers Copy on right click.</summary>
+        /// <summary>
+        /// A label for a warning, error or info text that the creator can select with the mouse and copy, and that
+        /// offers Copy on right click.
+        /// </summary>
         public static Label MessageLabel(string text)
         {
             var label = new Label(text);
@@ -2244,7 +2343,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Formats a count with its real singular or plural text: never a bare "(s)" suffix. Both keys take the count as {0}.</summary>
         public static string Count(int n, string singularKey, string pluralKey) => string.Format(L.Text(n == 1 ? singularKey : pluralKey), n);
 
-        /// <summary>The key to say a count of n with: the ".one" twin of key for one, key itself otherwise. For a text whose count is not {0}, and for a message, which names its key.</summary>
+        /// <summary>
+        /// The key to say a count of n with: the ".one" twin of key for one, key itself otherwise. For a text whose
+        /// count is not {0}, and for a message, which names its key.
+        /// </summary>
         public static string CountKey(int n, string key) => n == 1 ? key + ".one" : key;
     }
 }

@@ -32,8 +32,10 @@ namespace DocMe.AvatarDoctor.Editor
         bool loading;
 
         /// <param name="styled">False for entries that never reach the VRChat menu: they get the name field alone.</param>
-        /// <param name="compact">True shows the name field alone while the name carries no style; a name that does keeps the style rows, so a style the creator set is never hidden.</param>
-        /// <param name="keepStyleRows">With compact, shows the style rows from the start: they were shown for this name before the panel was built again, and a part already shown stays until another entry is selected.</param>
+        /// <param name="compact">True shows the name field alone while the name carries no style; a name that does
+        /// keeps the style rows, so a style the creator set is never hidden.</param>
+        /// <param name="keepStyleRows">With compact, shows the style rows from the start: they were shown for this name
+        /// before the panel was built again, and a part already shown stays until another entry is selected.</param>
         public NameStyleRow(string label, bool styled = true, bool compact = false, bool keepStyleRows = false)
         {
             this.styled = styled;

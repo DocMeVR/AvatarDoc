@@ -9,7 +9,11 @@ using VRC.SDK3.Dynamics.PhysBone.Components;
 
 namespace DocMe.AvatarDoctor.Editor
 {
-    /// <summary>AvatarObjectPicker: the avatar's own picker that replaces Unity's scene wide object selector on a field that names something on the avatar. Choices and Accepts are pure and are what these tests check; PickerSearchTests opens the menu itself.</summary>
+    /// <summary>
+    /// AvatarObjectPicker: the avatar's own picker that replaces Unity's scene wide object selector on a field that
+    /// names something on the avatar. Choices and Accepts are pure and are what these tests check; PickerSearchTests
+    /// opens the menu itself.
+    /// </summary>
     public class PickerTests
     {
         TestAvatar avatar;
@@ -105,7 +109,7 @@ namespace DocMe.AvatarDoctor.Editor
         public void TransformKindOffersBonesFirst()
         {
             // The test avatar has no Animator, so there is no humanoid to build a bones group from; this checks
-            // that the group is simply absent rather than constructing a full humanoid rig for the test.
+            // that the group is left out.
             var choices = AvatarObjectPicker.Choices(avatar.Root.transform, PickKind.Transform);
 
             Assert.That(choices.Select(c => c.Target), Does.Contain(avatar.Hat.transform));

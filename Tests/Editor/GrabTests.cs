@@ -279,9 +279,12 @@ namespace DocMe.AvatarDoctor.Editor
         public void MissingHandBoneIsAnError()
         {
             // The rig is built without a right hand on purpose, and Unity's avatar builder logs an error about it.
-            // Batch runs fail a test on any unexpected error log, so this one is expected here. The editor's own
-            // runner has no test scope for LogAssert and does not fail on logs, so there the setting is skipped.
-            try { LogAssert.ignoreFailingMessages = true; } catch (System.InvalidOperationException) { }
+            // A batch run would fail the test for it.
+            try { LogAssert.ignoreFailingMessages = true; }
+            catch (System.InvalidOperationException)
+            {
+                // Outside a test run there is nothing to switch, and an error in the log fails nothing.
+            }
             avatar.AddHumanoidRig(includeRightHand: false);
             var menu = avatar.AddMenu();
             var grab = menu.AddEntry(EntryKind.Grabbable, "Sword");

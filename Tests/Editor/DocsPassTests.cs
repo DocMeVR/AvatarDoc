@@ -47,8 +47,6 @@ namespace DocMe.AvatarDoctor.Editor
             return entry;
         }
 
-        // ---- every count reads right at one -----------------------------------------------------------------
-
         [Test]
         public void AToggleSaysItCostsOneBitInTheSingular()
         {
@@ -228,8 +226,6 @@ namespace DocMe.AvatarDoctor.Editor
                     "Japanese joins the two sentences without a space");
         }
 
-        // ---- dropdown choices come from the language table ------------------------------------------------
-
         static readonly string[] ConditionKeys =
         {
             "ad.ui.trigger.condition.is_true", "ad.ui.trigger.condition.is_false", "ad.ui.trigger.condition.equals",
@@ -312,8 +308,6 @@ namespace DocMe.AvatarDoctor.Editor
                     "an EnumChoice without labels would show Unity's own enum names: " + method);
         }
 
-        // ---- names for the controls the docs point at ----------------------------------------------------
-
         [Test]
         public void TheEntryPlatformAndTheComponentPlatformHaveTheirOwnNames()
         {
@@ -347,8 +341,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(view.Detail.Q<Toggle>("ad-default-on").value, Is.True);
         }
 
-        // ---- Reset preview ---------------------------------------------------------------------------------
-
         [Test]
         public void ResetPreviewClearsEveryAvatarsPreviewAndItsTooltipSaysSo()
         {
@@ -376,8 +368,6 @@ namespace DocMe.AvatarDoctor.Editor
                 other.Dispose();
             }
         }
-
-        // ---- + Parameter in the toolbar -----------------------------------------------------------------
 
         [Test]
         public void PlusParameterDeclaresTheFirstParameterFromTheToolbar()
@@ -455,8 +445,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(simple.Tree.Q<ToolbarButton>("ad-add-parameter").ClassListContains("ad-hidden"), Is.True);
         }
 
-        // ---- Add Component ---------------------------------------------------------------------------------
-
         [Test]
         public void BothComponentsSitUnderDocMeInAddComponent()
         {
@@ -465,8 +453,6 @@ namespace DocMe.AvatarDoctor.Editor
             Assert.That(PathOf(typeof(AvatarDoc)), Is.EqualTo("DocMe/AvatarDoc"));
             Assert.That(PathOf(typeof(AvatarDocShapes)), Is.EqualTo("DocMe/AvatarDoc Shapes"));
         }
-
-        // ---- the Convert window's rows ----------------------------------------------------------------------
 
         [Test]
         public void TheConvertWindowStartsEveryNameAtTheLeftInEveryLanguage()

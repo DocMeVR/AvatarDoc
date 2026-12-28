@@ -15,7 +15,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Entry id the tree selects when the view is first shown (used by tooling and tests).</summary>
         public static string InitialSelectionId;
 
-        /// <summary>Entries a view of this component reveals on its next refresh, even one already open elsewhere (a window, another inspector). Set by an external change such as an import.</summary>
+        /// <summary>
+        /// Entries a view of this component reveals on its next refresh, even one already open elsewhere (a window,
+        /// another inspector). Set by an external change such as an import.
+        /// </summary>
         static readonly Dictionary<AvatarDoc, string> pendingReveals = new Dictionary<AvatarDoc, string>();
 
         public static int PendingRevealCount => pendingReveals.Count;
@@ -37,7 +40,10 @@ namespace DocMe.AvatarDoctor.Editor
             pendingReveals[menu] = entryId;
         }
 
-        /// <summary>A component destroyed since it asked will never refresh a view, so its request is let go of instead of keeping the dead component in this list for the rest of the session.</summary>
+        /// <summary>
+        /// A component destroyed since it asked will never refresh a view, so its request is let go of instead of
+        /// keeping the dead component in this list for the rest of the session.
+        /// </summary>
         static void DropGoneReveals()
         {
             foreach (var gone in pendingReveals.Keys.Where(m => m == null).ToList()) pendingReveals.Remove(gone);
@@ -62,11 +68,9 @@ namespace DocMe.AvatarDoctor.Editor
         /// </summary>
         public ITipStore TipStore { get; set; } = new MemoryTipStore();
         /// <summary>
-        /// Where this view's own remembered preferences (fold state, tree expansion) are read and written. Unlike
-        /// TipStore this cannot be a settable property: the tree loads its saved expansion and the header its fold
-        /// state while THIS constructor is still running (building Header and Tree below), so it has to be known
-        /// before either of them exists. Defaults to an in-memory store nothing a test constructs ever escapes;
-        /// the two real hosts (AvatarDocEditor, AvatarDoctorWindow) pass a real, EditorPrefs backed one instead.
+        /// Where this view keeps its fold state and tree expansion. Passed to the constructor, because the header and
+        /// the tree read it while they are built. The default is an in-memory store for tests; the inspector and the
+        /// window pass one backed by EditorPrefs.
         /// </summary>
         public IViewPrefs ViewPrefs { get; }
 
@@ -96,12 +100,18 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The shortest gap between two scheduled refreshes while changes keep arriving.</summary>
         const int RefreshFloorMs = 100;
 
-        /// <summary>How long a drag can hold Dragging with the tree's pointer capture already gone before the poller treats it as a leak rather than a genuine hold.</summary>
+        /// <summary>
+        /// How long a drag can hold Dragging with the tree's pointer capture already gone before the poller treats it
+        /// as a leak rather than a genuine hold.
+        /// </summary>
         const double StuckDragSeconds = 2.0;
         int shownVersion = -1;
         WheelView wheel;
         bool refreshPending;
-        /// <summary>Set when a refresh was asked for while a row drag held the tree's pointer, so the poller knows to run it once the drag ends instead of waiting for another change to ask again.</summary>
+        /// <summary>
+        /// Set when a refresh was asked for while a row drag held the tree's pointer, so the poller knows to run it
+        /// once the drag ends instead of waiting for another change to ask again.
+        /// </summary>
         bool refreshHeldByDrag;
         /// <summary>Set when a refresh was asked for while a menu of this view was open.</summary>
         bool refreshHeldByMenu;
@@ -229,10 +239,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Builds every part again, so each label, tooltip and note reads in the current language. What the creator was
-        /// looking at stays: the selected row, the search, the Summary and its format, the mode, and the folds and open rows
-        /// the view's store keeps. A menu of this view is closed first, since its rows were made in the old language. A
-        /// language chosen with the keyboard leaves the focus on the new picker, so the keyboard can go on from there.
+        /// Builds every part again in the current language. The selected row, the search, the Summary, the mode and the
+        /// open folds stay. An open menu is closed first, since its rows are in the old language. After a choice by
+        /// keyboard the focus stays on the language picker.
         /// </summary>
         public void Rerender()
         {
@@ -301,7 +310,10 @@ namespace DocMe.AvatarDoctor.Editor
             UpdateWheel();
         }
 
-        /// <summary>An override set somewhere else, by the other host of this view or by a keyboard action, reaches the header, the detail's preview row and the wheel's wedge fills.</summary>
+        /// <summary>
+        /// An override set somewhere else, by the other host of this view or by a keyboard action, reaches the header,
+        /// the detail's preview row and the wheel's wedge fills.
+        /// </summary>
         void OnOverridesChanged(ImmutableDictionary<string, float> _)
         {
             if (Menu == null || Plan == null) return;
@@ -357,7 +369,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>Whether this component is locked by its maker. Read by the tree and the detail panel so they know to disable themselves.</summary>
         public bool Locked => Menu != null && Menu.locked;
 
-        /// <summary>Sets AvatarDoc.locked through the SerializedObject, like every other component level field, and refreshes the whole view: locking or unlocking changes what the tree and the detail panel let the author touch.</summary>
+        /// <summary>
+        /// Sets AvatarDoc.locked through the SerializedObject, like every other component level field, and refreshes
+        /// the whole view: locking or unlocking changes what the tree and the detail panel let the author touch.
+        /// </summary>
         public void SetLocked(bool value)
         {
             SerializedObject.Update();
@@ -412,11 +427,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Whether a rename of this entry leaves the plan as it is. An automatic parameter name is made from the
-        /// entry's name, a submenu's name is part of every path below it, a group member's name reaches the group's
-        /// own parameter, a preset panel labels its states by the control's path, and a message about the entry has
-        /// its plain name baked into its arguments. Only a plainly labelled toggle or radial that nothing complains
-        /// about and no preset names renames for free.
+        /// Whether renaming this entry leaves the plan as it is. That holds only for a toggle or radial whose name
+        /// nothing else uses: automatic parameter names, submenu paths, group names, preset labels and messages all
+        /// contain an entry's name.
         /// </summary>
         public bool RenameIsCosmetic(MenuEntry entry)
         {
@@ -442,7 +455,10 @@ namespace DocMe.AvatarDoctor.Editor
             return root.GetComponentsInChildren<AvatarDoc>(true).Where(m => m != menu);
         }
 
-        /// <summary>Whether a refresh was asked for while a row drag held the tree's pointer and is still waiting for the drag to end. Public so a test can see the hold take effect without a real mouse or a real timer.</summary>
+        /// <summary>
+        /// Whether a refresh was asked for while a row drag held the tree's pointer and is still waiting for the drag
+        /// to end. Public so a test can see the hold take effect without a real mouse or a real timer.
+        /// </summary>
         public bool RefreshHeldByDrag => refreshHeldByDrag;
 
         /// <summary>
@@ -488,21 +504,32 @@ namespace DocMe.AvatarDoctor.Editor
             else if (byItself) schedule.Execute(Detail.RunPendingRebuild);
         }
 
-        /// <summary>Lets go of one menu's hold while this view leaves its panel: nothing is refreshed or rebuilt now, and a held refresh runs from the poller once the view is shown again.</summary>
+        /// <summary>
+        /// Lets go of one menu's hold while this view leaves its panel: nothing is refreshed or rebuilt now, and a held
+        /// refresh runs from the poller once the view is shown again.
+        /// </summary>
         internal void DropMenuHold()
         {
             if (menuHolds > 0) menuHolds--;
             if (menuHolds == 0) menuHoldSuspended = 0;
         }
 
-        /// <summary>Whether a menu of this view is still open in its panel. A window that cleared its root without closing the menu would otherwise leave the hold stuck.</summary>
+        /// <summary>
+        /// Whether a menu of this view is still open in its panel. A window that cleared its root without closing the
+        /// menu would otherwise leave the hold stuck.
+        /// </summary>
         bool AnyMenuOfMineOpen()
         {
             var root = panel?.visualTree;
             return root != null && root.Query<AdMenu>().ToList().Any(m => !m.IsClosed && m.Owner == this);
         }
 
-        /// <summary>Saves the expansion state and refreshes if what the view shows is older than the cache. The poller calls it; a second view can be brought up to date with it directly. Held back, same as Refresh itself, while a row drag has the tree's pointer captured, so a rebuild landing mid-drag cannot drop it, and while one of the view's menus is open. It also lets go of a menu hold whose menu is no longer in the panel.</summary>
+        /// <summary>
+        /// Saves the expansion state and refreshes if what the view shows is older than the cache. The poller calls it;
+        /// a second view can be brought up to date with it directly. Held back, same as Refresh itself, while a row
+        /// drag has the tree's pointer captured, so a rebuild landing mid-drag cannot drop it, and while one of the
+        /// view's menus is open. It also lets go of a menu hold whose menu is no longer in the panel.
+        /// </summary>
         public void CheckVersion()
         {
             // A row opened or closed by hand is only noticed here, so it is saved before a plan change rebuilds
@@ -560,7 +587,10 @@ namespace DocMe.AvatarDoctor.Editor
             Refresh();
         }
 
-        /// <summary>Hands out the pending initial selection once, then forgets it. The static field itself is left alone for callers that set and clear it.</summary>
+        /// <summary>
+        /// Hands out the pending initial selection once, then forgets it. The static field itself is left alone for
+        /// callers that set and clear it.
+        /// </summary>
         public string TakeInitialSelection()
         {
             var value = pendingInitialSelection;
@@ -641,7 +671,10 @@ namespace DocMe.AvatarDoctor.Editor
             lockBannerText.text = note.Length == 0 ? L.Text("ad.ui.locked") : L.Text("ad.ui.locked") + " " + note;
         }
 
-        /// <summary>Whether the wheel is shown, from the view's preferences, which the toolbar toggle flips (EditorPrefs in the real hosts). While the view is not attached to a panel, reports true so headless tests see the wheel.</summary>
+        /// <summary>
+        /// Whether the wheel is shown, from the view's preferences, which the toolbar toggle flips (EditorPrefs in the
+        /// real hosts). While the view is not attached to a panel, reports true so headless tests see the wheel.
+        /// </summary>
         internal bool WheelShown
         {
             get => panel == null || ViewPrefs.GetBool(WheelPrefKey, wide);
@@ -650,7 +683,9 @@ namespace DocMe.AvatarDoctor.Editor
 
         string WheelPrefKey => wide ? "DocMe.AvatarDoctor.Wheel.Window" : "DocMe.AvatarDoctor.Wheel.Inspector";
 
-        /// <summary>Whether a wedge click drives the scene preview instead of selecting the row. Off by default, remembered in the view's preferences with the other wheel preferences (EditorPrefs in the real hosts). A detached view (a test) never reads or writes that
+        /// <summary>Whether a wedge click drives the scene preview instead of selecting the row. Off by default,
+        /// remembered in the view's preferences with the other wheel preferences (EditorPrefs in the real hosts). A
+        /// detached view (a test) never reads or writes that
         /// key: it keeps its own choice in a field instead, off unless a test sets it.</summary>
         public bool TestMode
         {
@@ -705,7 +740,10 @@ namespace DocMe.AvatarDoctor.Editor
 
         static StyleSheet styleSheet;
 
-        /// <summary>The sheet's asset id. It travels with the file, so the direct load works wherever the package sits (Assets or Packages) and costs no project wide search.</summary>
+        /// <summary>
+        /// The sheet's asset id. It travels with the file, so the direct load works wherever the package sits (Assets
+        /// or Packages) and costs no project wide search.
+        /// </summary>
         const string StyleSheetGuid = "02f62c99d11e3c842b4ce925471e4b22";
 
         /// <summary>

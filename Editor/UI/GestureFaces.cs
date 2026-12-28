@@ -13,7 +13,10 @@ namespace DocMe.AvatarDoctor.Editor
     /// <summary>Which hand a gesture face answers to. Both makes one trigger per hand with the same face.</summary>
     public enum GestureHand { Left = 0, Right = 1, Both = 2 }
 
-    /// <summary>What a gesture face does while face tracking is on: nothing (Paused), or hold its shapes over face tracking until the gesture is let go (Wins).</summary>
+    /// <summary>
+    /// What a gesture face does while face tracking is on: nothing (Paused), or hold its shapes over face tracking
+    /// until the gesture is let go (Wins).
+    /// </summary>
     public enum GestureTracking { Paused = 0, Wins = 1 }
 
     /// <summary>Whose face shows while both hands show a gesture that has one.</summary>
@@ -39,7 +42,10 @@ namespace DocMe.AvatarDoctor.Editor
         public List<GestureShape> shapes = new List<GestureShape>();
     }
 
-    /// <summary>Everything the Gesture faces window holds. Serializable so the window survives a script reload; nothing reaches the component before Apply.</summary>
+    /// <summary>
+    /// Everything the Gesture faces window holds. Serializable so the window survives a script reload; nothing reaches
+    /// the component before Apply.
+    /// </summary>
     [Serializable]
     public sealed class GestureFacesDraft
     {
@@ -51,18 +57,18 @@ namespace DocMe.AvatarDoctor.Editor
         public bool fistStrength;
         public bool menuSwitch = true;
         public List<GestureFaceRow> rows = new List<GestureFaceRow>();
-        /// <summary>Every shape of the face mesh, and of each other mesh a face uses, at the weight it had when the window opened: where the face rests while no gesture is held.</summary>
+        /// <summary>
+        /// Every shape of the face mesh, and of each other mesh a face uses, at the weight it had when the window
+        /// opened: where the face rests while no gesture is held.
+        /// </summary>
         public List<GestureShape> rest = new List<GestureShape>();
     }
 
     /// <summary>
     /// Gesture faces: a face for each VRChat hand gesture, made of ordinary parameter triggers tagged with their row
-    /// (MenuEntry.gestureFace), so running the window again edits the same triggers. Each gesture and hand gets one
-    /// trigger that pins the face's own shapes while GestureLeft or GestureRight shows the gesture, and nothing else,
-    /// so face tracking and toggles keep every other shape. The losing hand's face also gets a trigger under it
-    /// that holds its shapes at their rest weight while the other hand shows a face too, so of two faces only the
-    /// winning hand's shows. A Fist that follows its strength gets one more, showing it whole on desktop, where
-    /// there is no squeeze to follow. The triggers sit together in the component, the losing hand's first.
+    /// (MenuEntry.gestureFace), so opening the window again edits the same triggers. Each pins only the face's own
+    /// shapes. The losing hand's face gets a second trigger that holds its shapes at rest while the other hand shows a
+    /// face. A Fist that follows its strength gets one more for desktop, where there is no squeeze.
     /// </summary>
     public static class GestureFaces
     {
@@ -92,11 +98,17 @@ namespace DocMe.AvatarDoctor.Editor
 
         static string Tag(GestureHand hand, int gesture, string role) => string.IsNullOrEmpty(role) ? Tag(hand, gesture) : Tag(hand, gesture) + ":" + role;
 
-        /// <summary>Reads a face trigger's own tag, such as "left:1". A tag with a role after it belongs to a trigger made to go with a face, and is not a face.</summary>
+        /// <summary>
+        /// Reads a face trigger's own tag, such as "left:1". A tag with a role after it belongs to a trigger made to go
+        /// with a face, and is not a face.
+        /// </summary>
         public static bool TryParseTag(string tag, out GestureHand hand, out int gesture)
             => TryParseTag(tag, out hand, out gesture, out var role) && role.Length == 0;
 
-        /// <summary>Reads any tag the window writes on a trigger: "left:1", or "left:1:whole", "left:1:under", "left:1:under2" for the triggers that go with that face.</summary>
+        /// <summary>
+        /// Reads any tag the window writes on a trigger: "left:1", or "left:1:whole", "left:1:under", "left:1:under2"
+        /// for the triggers that go with that face.
+        /// </summary>
         static bool TryParseTag(string tag, out GestureHand hand, out int gesture, out string role)
         {
             hand = GestureHand.Left;
@@ -118,10 +130,16 @@ namespace DocMe.AvatarDoctor.Editor
 
         static string HandWord(GestureHand hand) => L.Text(hand == GestureHand.Right ? "ad.ui.gestures.name.right" : "ad.ui.gestures.name.left");
 
-        /// <summary>The name a new gesture face trigger gets, such as "Gesture: Fist (left)". A trigger the window made keeps whatever name it has since.</summary>
+        /// <summary>
+        /// The name a new gesture face trigger gets, such as "Gesture: Fist (left)". A trigger the window made keeps
+        /// whatever name it has since.
+        /// </summary>
         public static string TriggerName(GestureHand hand, int gesture) => string.Format(L.Text("ad.ui.gestures.name"), GestureName(gesture), HandWord(hand));
 
-        /// <summary>The triggers the window made in this component, faces and the triggers that go with them, by their tag. A copy of one keeps no tag (EntryEditing.Duplicate); of two that share one, the first counts.</summary>
+        /// <summary>
+        /// The triggers the window made in this component, faces and the triggers that go with them, by their tag. A
+        /// copy of one keeps no tag (EntryEditing.Duplicate); of two that share one, the first counts.
+        /// </summary>
         static Dictionary<string, MenuEntry> TaggedTriggers(AvatarDoc component)
         {
             var result = new Dictionary<string, MenuEntry>();
@@ -135,16 +153,17 @@ namespace DocMe.AvatarDoctor.Editor
         static MenuEntry TaggedSwitch(AvatarDoc component)
             => component == null ? null : component.entries.FirstOrDefault(e => e != null && e.kind == EntryKind.Toggle && e.gestureFace == SwitchTag);
 
-        /// <summary>The face tracking parameter the component's faces were made with: the window's own choice, kept on the component. Empty for None, or when no face was made yet.</summary>
+        /// <summary>
+        /// The face tracking parameter the component's faces were made with: the window's own choice, kept on the
+        /// component. Empty for None, or when no face was made yet.
+        /// </summary>
         static string MadeWith(AvatarDoc component)
             => component != null && component.gestureFaces != null && component.gestureFaces.trackingChosen ? (component.gestureFaces.trackingParameter ?? "").Trim() : "";
 
         /// <summary>
-        /// What the window starts from: the faces the component's tagged triggers show, read from the triggers
-        /// themselves, so a face edited in the inspector shows as it is now, and a row for every gesture that has none
-        /// yet. A face is every blend shape row of its trigger, one at 0 too. Both is one face that the left and the
-        /// right trigger share. Where the faces rest is what Make kept, and the scene's weights for every shape it
-        /// never kept, so a scene left posed is not taken for the rest.
+        /// What the window starts from: the faces read from the component's tagged triggers, so edits made in the
+        /// inspector show, and an empty row for every other gesture. The rest weights are the ones Make kept, else the
+        /// scene's, so a posed scene is not taken for the rest.
         /// </summary>
         public static GestureFacesDraft Read(AvatarDoc component)
         {
@@ -232,7 +251,10 @@ namespace DocMe.AvatarDoctor.Editor
             return "";
         }
 
-        /// <summary>The Bool parameters of the avatar a face tracking setup can be read from, in name order with the one in use first: the avatar's own, never AvatarDoc's and never VRChat's.</summary>
+        /// <summary>
+        /// The Bool parameters of the avatar a face tracking setup can be read from, in name order with the one in use
+        /// first: the avatar's own, never AvatarDoc's and never VRChat's.
+        /// </summary>
         public static List<string> TrackingChoices(Transform avatarRoot, string current)
         {
             var result = new List<string>();
@@ -246,14 +268,20 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>Whether the avatar has this parameter where AvatarDoc can see it: among its own, its components' or the ones a VRCFury Full Controller keeps global.</summary>
+        /// <summary>
+        /// Whether the avatar has this parameter where AvatarDoc can see it: among its own, its components' or the ones
+        /// a VRCFury Full Controller keeps global.
+        /// </summary>
         public static bool TrackingKnown(Transform avatarRoot, string parameter)
         {
             parameter = (parameter ?? "").Trim();
             return avatarRoot != null && parameter.Length > 0 && AvatarPlanCache.Get(avatarRoot).Existing.ContainsKey(parameter);
         }
 
-        /// <summary>Whether other players see this parameter's value: a synced expression parameter of the avatar, of a parameters asset another component merges, or of a component that declares it synced.</summary>
+        /// <summary>
+        /// Whether other players see this parameter's value: a synced expression parameter of the avatar, of a
+        /// parameters asset another component merges, or of a component that declares it synced.
+        /// </summary>
         public static bool TrackingSynced(Transform avatarRoot, string parameter)
         {
             parameter = (parameter ?? "").Trim();
@@ -264,7 +292,10 @@ namespace DocMe.AvatarDoctor.Editor
             return AvatarPlanCache.ProvidedFor(avatarRoot).Any(p => p != null && !(p.Source is AvatarDoc) && p.EffectiveName == parameter && p.WantSynced);
         }
 
-        /// <summary>The mesh a face is most likely on: the one the descriptor speaks with, then the one it blinks with, then a mesh named Face or Body, then the one with the most blend shapes.</summary>
+        /// <summary>
+        /// The mesh a face is most likely on: the one the descriptor speaks with, then the one it blinks with, then a
+        /// mesh named Face or Body, then the one with the most blend shapes.
+        /// </summary>
         public static SkinnedMeshRenderer GuessFaceMesh(Transform avatarRoot)
         {
             if (avatarRoot == null) return null;
@@ -283,7 +314,10 @@ namespace DocMe.AvatarDoctor.Editor
                 ?? meshes.OrderByDescending(r => r.sharedMesh.blendShapeCount).FirstOrDefault();
         }
 
-        /// <summary>Keeps the scene's weights of the face mesh and of every other mesh a face uses as where the faces rest, for every shape that has no rest yet: a rest kept before stays, so a face set up since is not taken for it.</summary>
+        /// <summary>
+        /// Keeps the scene's weights of the face mesh and of every other mesh a face uses as where the faces rest, for
+        /// every shape that has no rest yet: a rest kept before stays, so a face set up since is not taken for it.
+        /// </summary>
         public static void SnapshotRest(GestureFacesDraft draft)
         {
             if (draft == null) return;
@@ -368,7 +402,10 @@ namespace DocMe.AvatarDoctor.Editor
             return result;
         }
 
-        /// <summary>The shapes the faces use that the scene shows away from where they rest: while no gesture is held, the avatar shows them like that.</summary>
+        /// <summary>
+        /// The shapes the faces use that the scene shows away from where they rest: while no gesture is held, the
+        /// avatar shows them like that.
+        /// </summary>
         public static List<GestureShape> PosedShapes(GestureFacesDraft draft)
         {
             var result = new List<GestureShape>();
@@ -418,16 +455,11 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Makes the draft's faces in its component, in one Undo step: a trigger per gesture and hand that has a face,
-        /// the triggers that go with it, the ones made before edited in place, and every tagged trigger whose face is
-        /// gone removed, with the menu switch when it is asked for and there is a face to switch. What the creator
-        /// added to a face trigger since, its objects, materials, properties, follows, rules, icon, its own Only
-        /// while and its own extra conditions in its first card, stays; its blend shape rows, its gesture and
-        /// tracking conditions and its mode are the window's, and the triggers that go with a face are the window's
-        /// alone. Where each shape of the faces rests is kept on the component. Removing the switch takes every link to
-        /// it away too. Refused, writing nothing, while the component is locked, while two rows give one hand the same
-        /// gesture, or while the switch would go but a locked component still uses it. Returns the switch and the
-        /// triggers.
+        /// Makes the draft's faces in its component, in one Undo step. Triggers made before are edited in place, and
+        /// tagged ones whose face is gone are removed. What the creator added to a face trigger (objects, materials,
+        /// extra conditions, its icon) stays. Refused, writing nothing, while the component is locked, while two rows
+        /// give one hand the same gesture, or while a locked component still uses a switch that would go. Returns the
+        /// switch and the triggers.
         /// </summary>
         public static List<MenuEntry> Apply(GestureFacesDraft draft, out string status)
         {
@@ -631,7 +663,10 @@ namespace DocMe.AvatarDoctor.Editor
             whole.shapeSets = face.shapeSets.Select(Clone).ToList();
         }
 
-        /// <summary>The losing hand's face held at its rest weights while the other hand shows a face of its own, so only the winning face shows, and nothing else: the window owns what it does.</summary>
+        /// <summary>
+        /// The losing hand's face held at its rest weights while the other hand shows a face of its own, so only the
+        /// winning face shows, and nothing else: the window owns what it does.
+        /// </summary>
         static void WriteUnder(MenuEntry under, string tag, MenuEntry face, Wanted wanted, List<ConditionGroup> groups, Func<SkinnedMeshRenderer, string, float> rest)
         {
             Companion(under, face, tag, groups);
@@ -659,13 +694,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The cards of the triggers that hold a losing face at rest: each one is the face's gesture and a run of the
-        /// other hand's gestures that have a face, Greater and Less around a run of two or more. While face tracking
-        /// is on a Paused face on the other hand shows nothing, so its run also asks for the tracking parameter to be
-        /// off (as every card does when the losing face is Paused itself). A winning face with conditions or an Only
-        /// while of the creator's own gets a card of its own that asks for them too, and every card asks for the
-        /// losing face's own conditions, so the face is held only while both faces would show. A card past what one
-        /// may hold is left out. Split into as many triggers as it takes to keep each within what one layer may hold.
+        /// The cards of the triggers that hold a losing face at rest: the face's gesture plus a run of the other hand's
+        /// gestures that have a face. A face paused by face tracking shows nothing, so its run also asks for tracking
+        /// to be off. A winning face with conditions of its own gets a card that asks for them too. Split over as many
+        /// triggers as one layer's limit needs.
         /// </summary>
         static List<List<ConditionGroup>> UnderGroups(Written losing, List<Written> winning, string tracking)
         {
@@ -741,7 +773,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The first locked component of the avatar, other than this one, with an entry that names the toggle: a link the lock keeps Make from taking away.</summary>
+        /// <summary>
+        /// The first locked component of the avatar, other than this one, with an entry that names the toggle: a link
+        /// the lock keeps Make from taking away.
+        /// </summary>
         static AvatarDoc LockedUserOf(Transform root, AvatarDoc component, string id)
         {
             if (root == null) return null;
@@ -757,7 +792,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>Takes every link to a toggle that is gone away from the avatar's entries, in the current Undo step: a gate, a flip target, a source, a condition card's row and a preset's state.</summary>
+        /// <summary>
+        /// Takes every link to a toggle that is gone away from the avatar's entries, in the current Undo step: a gate,
+        /// a flip target, a source, a condition card's row and a preset's state.
+        /// </summary>
         static void ForgetToggle(Transform root, AvatarDoc component, string id)
         {
             var components = root != null ? root.GetComponentsInChildren<AvatarDoc>(true) : new[] { component };
@@ -803,7 +841,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Whether a condition is one the window writes itself: on a gesture parameter, or the tracking parameter (the one asked for now, or the one the faces were made with until now) being off.</summary>
+        /// <summary>
+        /// Whether a condition is one the window writes itself: on a gesture parameter, or the tracking parameter (the
+        /// one asked for now, or the one the faces were made with until now) being off.
+        /// </summary>
         static bool Ours(WhenCondition condition, string tracking, string oldTracking)
         {
             if (condition.kind != WhenConditionKind.Parameter) return false;

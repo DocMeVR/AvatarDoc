@@ -10,10 +10,7 @@ using UnityEngine.UIElements;
 namespace DocMe.AvatarDoctor.Editor
 {
     /// <summary>
-    /// The toolbar alignment the creator's screenshot flagged ("the buttons are not aligned
-    /// properly", "the + tags and everything are not properly aligned"), measured for real through LayoutProbe
-    /// instead of guessed at. A real host window is the only way to get a real worldBound: a plain, unattached
-    /// VisualElement tree never resolves a layout pass inside a synchronous test method.
+    /// Buttons, tags and fields line up, measured in a real window (LayoutProbe).
     /// </summary>
     public class LayoutAlignmentTests
     {
@@ -46,11 +43,7 @@ namespace DocMe.AvatarDoctor.Editor
         [Test]
         public void ToolbarItemsShareOneTopAndHeight()
         {
-            // A row may wrap at the default inspector width (the brief's own global constraint): fixing the
-            // dropdown arrow drawing over "+ More"'s own last letter (a real overlap bug, not spacing) made that
-            // button genuinely wider, and the actions bar now wraps Wheel to its own line at 360 px. Grouped by
-            // the row an item actually landed on, every item still shares that row's own top and height; this is
-            // what the alignment the creator flagged actually asks for, not a single line regardless of width.
+            // The actions bar may wrap at 360 px. Items that share a line also share its top and height.
             var menu = avatar.AddMenu();
             var view = View(menu);
             LayoutProbe.Measure(view, () =>
@@ -74,10 +67,8 @@ namespace DocMe.AvatarDoctor.Editor
         [Test]
         public void ToolbarTextIsVerticallyCentred()
         {
-            // Every item is the same ToolbarButton now. A plain one (Toggle, Wheel) still draws its caption as its
-            // own text, its own text element; a dropdown button (+ More, Filter) carries its caption as a plain
-            // Label child instead, since a ToolbarButton draws its own text across the whole content box
-            // regardless of any appended child, which used to draw the dropdown arrow over the last letter.
+            // A plain button draws its caption as its own text. A dropdown button carries it as a Label child, because a
+            // ToolbarButton's own text runs across the whole button and would lie under the arrow.
             var menu = avatar.AddMenu();
             var view = View(menu);
             LayoutProbe.Measure(view, () =>

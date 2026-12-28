@@ -26,16 +26,29 @@ namespace DocMe.AvatarDoctor.Editor
         public MenuNode Parent;
         /// <summary>Submenu names from the root down to this node, joined by "/". Empty on the root.</summary>
         public string Path = "";
-        /// <summary>The plain path this existing or foreign submenu had right after every component installed, before any menu edit moved it. Empty for a node AvatarDoctor creates from an install path or a move target: those have no position of their own to remember, so their key follows Path instead.</summary>
+        /// <summary>
+        /// The plain path this existing or foreign submenu had right after every component installed, before any menu
+        /// edit moved it. Empty for a node AvatarDoctor creates from an install path or a move target: those have no
+        /// position of their own to remember, so their key follows Path instead.
+        /// </summary>
         public string OriginalPath = "";
-        /// <summary>An overflow page the build adds to carry the controls past the eighth. It belongs to no entry and cannot be edited or installed into.</summary>
+        /// <summary>
+        /// An overflow page the build adds to carry the controls past the eighth. It belongs to no entry and cannot be
+        /// edited or installed into.
+        /// </summary>
         public bool IsMorePage;
         /// <summary>A menu edit changed this node's own items (usually by moving one out), without leaving an edited item behind to say so.</summary>
         public bool Edited;
-        /// <summary>This submenu entry is not built on the platform the editor targets. Its items are excluded with it unless they set a platform of their own.</summary>
+        /// <summary>
+        /// This submenu entry is not built on the platform the editor targets. Its items are excluded with it unless
+        /// they set a platform of their own.
+        /// </summary>
         public bool Excluded;
 
-        /// <summary>True when this node or anything below it holds an AvatarDoctor control or submenu, or was touched by a menu edit. Foreign items are never a reason on their own: the other tool writes them.</summary>
+        /// <summary>
+        /// True when this node or anything below it holds an AvatarDoctor control or submenu, or was touched by a menu
+        /// edit. Foreign items are never a reason on their own: the other tool writes them.
+        /// </summary>
         public bool ContainsGenerated()
         {
             if (!IsExisting) return true;
@@ -75,20 +88,32 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The raw name, tags and all, of this item. Empty when nothing has set it.</summary>
         public string RichName = "";
         public Texture2D Icon;
-        /// <summary>The plain path this item had right after every component installed, before any menu edit moved it. Menu edits resolve against this, never the current path.</summary>
+        /// <summary>
+        /// The plain path this item had right after every component installed, before any menu edit moved it. Menu
+        /// edits resolve against this, never the current path.
+        /// </summary>
         public string OriginalPath = "";
-        /// <summary>Which of the items sharing this OriginalPath this one is, in tree order, stamped before any menu edit runs. A row that outlives a plan rebuild still carries the right number.</summary>
+        /// <summary>
+        /// Which of the items sharing this OriginalPath this one is, in tree order, stamped before any menu edit runs.
+        /// A row that outlives a plan rebuild still carries the right number.
+        /// </summary>
         public int Occurrence;
         /// <summary>The menu edit that changed this item, if any.</summary>
         public MenuEdit Edit;
         /// <summary>Removed from the built menu by a menu edit. The item stays in Items so the inspector can still show it.</summary>
         public bool Hidden;
-        /// <summary>Not built on the platform the editor targets. The item stays in Items so the inspector can still show it, dimmed, but nothing that writes the menu or counts slots sees it.</summary>
+        /// <summary>
+        /// Not built on the platform the editor targets. The item stays in Items so the inspector can still show it,
+        /// dimmed, but nothing that writes the menu or counts slots sees it.
+        /// </summary>
         public bool Excluded;
         public ForeignSource Foreign;
         /// <summary>The install this item came in with, when it is a control of a menu asset AvatarDoc places. Null for everything else.</summary>
         public MenuAssetInstall Asset;
-        /// <summary>The Modular Avatar or VRCFury component that installs this foreign item, so a "Convert to AvatarDoc" action can find its import candidate. Null for anything that is not foreign.</summary>
+        /// <summary>
+        /// The Modular Avatar or VRCFury component that installs this foreign item, so a "Convert to AvatarDoc" action
+        /// can find its import candidate. Null for anything that is not foreign.
+        /// </summary>
         public Component Origin;
     }
 
@@ -98,11 +123,21 @@ namespace DocMe.AvatarDoctor.Editor
         public MenuEntry Entry;
         public string Path = "";
         public string LayerName = "";
-        /// <summary>Not built on the platform the editor targets. The control stays in MenuTree.Controls so its parameter is still planned, in the same place and with the same value.</summary>
+        /// <summary>
+        /// Not built on the platform the editor targets. The control stays in MenuTree.Controls so its parameter is
+        /// still planned, in the same place and with the same value.
+        /// </summary>
         public bool Excluded;
-        /// <summary>The component this control belongs to is switched off, so the build never sees it and nothing is planned for it: no name, no bits, no slot. The row stays in the tree, always Excluded as well.</summary>
+        /// <summary>
+        /// The component this control belongs to is switched off, so the build never sees it and nothing is planned for
+        /// it: no name, no bits, no slot. The row stays in the tree, always Excluded as well.
+        /// </summary>
         public bool Disabled;
-        /// <summary>Left out because its entry builds only when something else uses its parameter, and nothing does (MenuEntry.onlyIfUsed). Always Excluded as well, and planned like a disabled component's control: no name, no bits.</summary>
+        /// <summary>
+        /// Left out because its entry builds only when something else uses its parameter, and nothing does
+        /// (MenuEntry.onlyIfUsed). Always Excluded as well, and planned like a disabled component's control: no name,
+        /// no bits.
+        /// </summary>
         public bool Unused;
     }
 
@@ -146,7 +181,10 @@ namespace DocMe.AvatarDoctor.Editor
     {
         public AvatarDoc Component;
         public AnimatorMerge Merge;
-        /// <summary>Not built on the platform the editor targets. Its layers are left out; the parameters its controls declare are planned either way.</summary>
+        /// <summary>
+        /// Not built on the platform the editor targets. Its layers are left out; the parameters its controls declare
+        /// are planned either way.
+        /// </summary>
         public bool Excluded;
     }
 
@@ -155,7 +193,10 @@ namespace DocMe.AvatarDoctor.Editor
     {
         public AvatarDoc Component;
         public MenuAssetInstall Install;
-        /// <summary>Not built on the platform the editor targets. Its items are still read into the tree, flagged the same way, so both platforms see the same shape; nothing that writes the menu or counts slots takes them.</summary>
+        /// <summary>
+        /// Not built on the platform the editor targets. Its items are still read into the tree, flagged the same way,
+        /// so both platforms see the same shape; nothing that writes the menu or counts slots takes them.
+        /// </summary>
         public bool Excluded;
     }
 
@@ -173,7 +214,10 @@ namespace DocMe.AvatarDoctor.Editor
     {
         public AvatarDoc Component;
         public MenuEdit Edit;
-        /// <summary>Name of the component's object, taken while it was still alive. The late passes run after every AvatarDoc has been destroyed, so they can never read the component again.</summary>
+        /// <summary>
+        /// Name of the component's object, taken while it was still alive. The late passes run after every AvatarDoc
+        /// has been destroyed, so they can never read the component again.
+        /// </summary>
         public string ComponentName = "";
 #if DOCME_NDMF
         /// <summary>Where the component sat, taken while it was still alive, so a late message can still point at it.</summary>
@@ -205,7 +249,10 @@ namespace DocMe.AvatarDoctor.Editor
         /// <summary>The avatar this tree belongs to. Null when the model is built without an avatar, as in the inspector.</summary>
         public Transform AvatarRoot;
 #if DOCME_NDMF
-        /// <summary>What the removed controls of this tree take with them. Filled by the inspector plan and by the build from the same planner, so they cannot disagree.</summary>
+        /// <summary>
+        /// What the removed controls of this tree take with them. Filled by the inspector plan and by the build from
+        /// the same planner, so they cannot disagree.
+        /// </summary>
         public RemovalPlan Removal;
 #endif
         /// <summary>True when two entries of this avatar carry the same internal id, usually because a component was copied.</summary>
@@ -273,7 +320,10 @@ namespace DocMe.AvatarDoctor.Editor
             return linked;
         }
 
-        /// <summary>The exclusive group a toggle of component is a member of, or none. Only a toggle is ever a member: a group name left on an entry of another kind means nothing.</summary>
+        /// <summary>
+        /// The exclusive group a toggle of component is a member of, or none. Only a toggle is ever a member: a group
+        /// name left on an entry of another kind means nothing.
+        /// </summary>
         public GroupKey GroupOf(AvatarDoc component, MenuEntry entry)
         {
             if (entry == null || entry.kind != EntryKind.Toggle || string.IsNullOrWhiteSpace(entry.exclusiveGroup)) return default;
@@ -367,7 +417,8 @@ namespace DocMe.AvatarDoctor.Editor
             return avatarRoot != null && target != null && !target.IsChildOf(avatarRoot);
         }
 
-        /// <param name="existing">The parameters the avatar and other tools have, which decide whether an entry with Only if used is built. Null builds every such entry, for a caller that cannot see other tools.</param>
+        /// <param name="existing">The parameters the avatar and other tools have, which decide whether an entry with
+        /// Only if used is built. Null builds every such entry, for a caller that cannot see other tools.</param>
         public static MenuTree Build(Transform avatarRoot, VRCExpressionsMenu existingRoot, IReadOnlyList<AvatarDoc> components, IReadOnlyList<ForeignItem> foreign = null, MenuEditMode editMode = MenuEditMode.Build, IReadOnlyDictionary<string, ExistingParameter> existing = null)
         {
             var tree = new MenuTree { Components = components.ToList(), AvatarRoot = avatarRoot };
@@ -402,7 +453,10 @@ namespace DocMe.AvatarDoctor.Editor
             return tree;
         }
 
-        /// <summary>The existing menu asset read as a plain node tree, without installing any AvatarDoc into it. Used to resolve a foreign installer's target menu before the real build runs.</summary>
+        /// <summary>
+        /// The existing menu asset read as a plain node tree, without installing any AvatarDoc into it. Used to resolve
+        /// a foreign installer's target menu before the real build runs.
+        /// </summary>
         public static MenuNode ReadExistingRoot(VRCExpressionsMenu existingRoot)
         {
             return existingRoot != null ? ReadExisting(existingRoot, new HashSet<VRCExpressionsMenu>(), "") : new MenuNode { Name = "Expressions" };
@@ -435,7 +489,10 @@ namespace DocMe.AvatarDoctor.Editor
             });
         }
 
-        /// <summary>Finds a submenu by its plain name under parent, whatever created it, or makes a new one marked as coming from source. Name and icon of a submenu item live on its MenuNode, matching every other submenu item.</summary>
+        /// <summary>
+        /// Finds a submenu by its plain name under parent, whatever created it, or makes a new one marked as coming
+        /// from source. Name and icon of a submenu item live on its MenuNode, matching every other submenu item.
+        /// </summary>
         static MenuNode FindOrCreateForeignSubmenu(MenuNode parent, string name, ForeignSource source, string richName, Texture2D icon)
         {
             var plain = RichName.Strip(name);
@@ -446,13 +503,26 @@ namespace DocMe.AvatarDoctor.Editor
             return subNode;
         }
 
-        /// <summary>True for an item that counts toward the SDK's per-page limit as far as AvatarDoctor's own split is concerned. Hidden items, items left out on this platform, a toggle or radial hidden from the menu, and foreign items (the other tool pages those itself) never count.</summary>
+        /// <summary>
+        /// True for an item that counts toward the SDK's per-page limit as far as AvatarDoctor's own split is
+        /// concerned. Hidden items, items left out on this platform, a toggle or radial hidden from the menu, and
+        /// foreign items (the other tool pages those itself) never count.
+        /// </summary>
         static bool CountsTowardSplit(MenuItem item) => !item.Hidden && !item.Excluded && item.Foreign == ForeignSource.None && !IsHiddenFromMenu(item);
 
-        /// <summary>Whether this item's control has no menu control of its own: a toggle or radial the creator hid from the menu, or a grabbable whose menu toggle is off. It takes no slot, but keeps its parameter, layer and place in the tree.</summary>
+        /// <summary>
+        /// Whether this item's control has no menu control of its own: a toggle or radial the creator hid from the
+        /// menu, or a grabbable whose menu toggle is off. It takes no slot, but keeps its parameter, layer and place in
+        /// the tree.
+        /// </summary>
         static bool IsHiddenFromMenu(MenuItem item) => item.Control != null && item.Control.Entry.NoMenuControl;
 
-        /// <summary>Moves controls beyond the SDK limit into chained "More" submenus. Existing untouched nodes are left alone. Hidden and foreign items do not count against the limit and are not counted as split candidates on their own; a foreign item past the cut stays on the node it was added to (after the new "More" entry), since the other tool pages its own items itself.</summary>
+        /// <summary>
+        /// Moves controls beyond the SDK limit into chained "More" submenus. Existing untouched nodes are left alone.
+        /// Hidden and foreign items do not count against the limit and are not counted as split candidates on their
+        /// own; a foreign item past the cut stays on the node it was added to (after the new "More" entry), since the
+        /// other tool pages its own items itself.
+        /// </summary>
         public static void SplitOverflow(MenuTree tree, Texture2D moreIcon)
         {
             foreach (var node in tree.AllNodes().ToList())
@@ -523,7 +593,11 @@ namespace DocMe.AvatarDoctor.Editor
             return node;
         }
 
-        /// <summary>Gives every item still missing one the plain path it has right after every component installed, before any menu edit runs. Existing items already carry theirs from ReadExisting. Also stamps an existing or foreign submenu's own OriginalPath, so its row and expansion key stay put across a later move.</summary>
+        /// <summary>
+        /// Gives every item still missing one the plain path it has right after every component installed, before any
+        /// menu edit runs. Existing items already carry theirs from ReadExisting. Also stamps an existing or foreign
+        /// submenu's own OriginalPath, so its row and expansion key stay put across a later move.
+        /// </summary>
         /// <summary>Numbers the items that share an original path in the order menu edits look them up: an item first, then what is inside it.</summary>
         static void StampOccurrences(MenuNode node, Dictionary<string, int> seen)
         {
@@ -555,7 +629,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Finds a submenu by its plain name, or makes one. Matching stays plain so a styled name still lands in the same submenu, while a created node carries the styled text VRChat shows.</summary>
+        /// <summary>
+        /// Finds a submenu by its plain name, or makes one. Matching stays plain so a styled name still lands in the
+        /// same submenu, while a created node carries the styled text VRChat shows.
+        /// </summary>
         internal static MenuNode FindOrCreateSubmenu(MenuNode parent, string name, string richName, Texture2D icon, AvatarDoc component, out bool created)
         {
             var found = parent.Items.FirstOrDefault(i => i.Submenu != null && i.Submenu.Name == name);
@@ -819,11 +896,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Carries every control's and submenu's platform exclusion onto the items that hold them. Returns true when
-        /// nothing under this node is built on the current platform. An excluded submenu that still holds something
-        /// built stays, or that item would have nowhere to live; one AvatarDoctor made whose whole content fell away
-        /// goes with it. An item that carries an existing or a foreign control is never dropped: the tool did not
-        /// create it, so it is not the tool's to take out of the avatar's menu.
+        /// Carries every control's and submenu's platform exclusion onto the items that hold them. True when nothing
+        /// under this node is built on the current platform. An excluded submenu stays while it still holds something
+        /// built, and an item with an existing or foreign control is never dropped, because AvatarDoc did not make it.
         /// </summary>
         static bool MarkExcluded(MenuNode node)
         {
@@ -851,7 +926,10 @@ namespace DocMe.AvatarDoctor.Editor
             return !anyKept;
         }
 
-        /// <summary>Whether this entry asks to be built only when something else uses its parameter: a toggle or radial with a custom name, outside an exclusive group (a member's custom name means nothing).</summary>
+        /// <summary>
+        /// Whether this entry asks to be built only when something else uses its parameter: a toggle or radial with a
+        /// custom name, outside an exclusive group (a member's custom name means nothing).
+        /// </summary>
         public static bool AsksOnlyIfUsed(MenuEntry entry)
         {
             if (entry == null || !entry.onlyIfUsed || string.IsNullOrWhiteSpace(entry.parameterName)) return false;
@@ -860,11 +938,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Leaves out every control whose entry asks to be built only when its parameter is used, and whose name
-        /// neither the existing map (the avatar's expression parameters and FX controller, what other tools report
-        /// to NDMF, VRCFury's global names) nor a merged animator holds. The map holds nothing AvatarDoc plans. Runs before the
-        /// checks and the platform marks, so everything after it sees a left out control as not built. A left out
-        /// toggle is always off, which can leave a trigger that waits for it out too (TriggerLeftOutBy).
+        /// Leaves out every control that is built only when its parameter is used, when nothing on the avatar uses it.
+        /// Runs before the checks and the platform marks, so everything after it sees the control as not built. A
+        /// trigger that waits for such a toggle can fall away with it (TriggerLeftOutBy).
         /// </summary>
         static void LeaveOutUnused(MenuTree tree, IReadOnlyDictionary<string, ExistingParameter> existing)
         {
@@ -897,10 +973,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// The left out toggle that keeps this trigger from ever being built: the toggle a flip trigger flips, a gate
-        /// that needs it on, or a "when" whose every group needs one on. A group that only waits for left out toggles to be off would always be
-        /// met, which no layer can build either, so that leaves the trigger out too. Null when the trigger builds;
-        /// the planner then drops what the left out toggles make certain (TriggerPlanner.Resolve).
+        /// The left out toggle that keeps this trigger from being built: the one it flips, the one its gate needs, or
+        /// one that every group of its "when" needs on. A group that only waits for left out toggles to be off would
+        /// always be met, so it counts as well. Null when the trigger builds.
         /// </summary>
         static ControlNode TriggerLeftOutBy(MenuTree tree, MenuEntry entry)
         {
@@ -945,7 +1020,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Targets of an entry that is not built on this platform are left alone: on a copy made for that platform the pieces are usually missing, and saying so every time would bury the real warnings.</summary>
+        /// <summary>
+        /// Targets of an entry that is not built on this platform are left alone: on a copy made for that platform the
+        /// pieces are usually missing, and saying so every time would bury the real warnings.
+        /// </summary>
         static void ValidateTargets(MenuTree tree)
         {
             foreach (var control in tree.Controls)
@@ -1015,7 +1093,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>The exact rule VRChat's own control panel validates icons with at upload: over 256 pixels on either side while the importer would still allow that, or a compression setting of Uncompressed.</summary>
+        /// <summary>
+        /// The exact rule VRChat's own control panel validates icons with at upload: over 256 pixels on either side
+        /// while the importer would still allow that, or a compression setting of Uncompressed.
+        /// </summary>
         internal static bool IconFailsUploadCheck(Texture2D icon, out int width, out int height)
         {
             width = 0;
@@ -1059,7 +1140,10 @@ namespace DocMe.AvatarDoctor.Editor
             return control != null && control.Disabled && !IsDisabled(component) ? null : control;
         }
 
-        /// <summary>An override's targets are validated like a toggle's, but only its blend shapes count: an override with objects or materials ignores them.</summary>
+        /// <summary>
+        /// An override's targets are validated like a toggle's, but only its blend shapes count: an override with
+        /// objects or materials ignores them.
+        /// </summary>
         static void ValidateOverride(MenuTree tree, AvatarDoc component, MenuEntry entry)
         {
             if (entry.blendShapes.Count == 0)
@@ -1084,11 +1168,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// A follow only makes sense on an entry with an on and off state: a radial has no such state, so a follow
-        /// there is an error rather than a silently ignored row. Each row is then checked the way a constraint
-        /// build would need it: a usable object with a rest parent to fall back to (so not the avatar root itself),
-        /// a usable target that is not the object or one of its own descendants, neither outside the avatar, and
-        /// the object not already carrying a constraint of its own.
+        /// Checks an entry's follow rows. A radial has no on and off state to follow with, the object and its target
+        /// must be usable and inside the avatar, the target may not be the object or below it, and the object may not
+        /// carry a constraint already.
         /// </summary>
         static void ValidateFollows(MenuTree tree, MenuEntry entry, AvatarDoc component)
         {
@@ -1165,13 +1247,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// One object named by more follow rows than VRChat's own inline source slots can hold (0 is the rest
-        /// place, so at most FollowPlan.MaxClaims rows may claim it) is an error naming the object and the count,
-        /// rather than a build that silently drops a curve VRChat has no animatable binding for. Rows, not
-        /// entries: FollowBuilder adds one source per row, so one entry naming the same object twice costs two
-        /// slots, not one, and must count as two here or a second row can slip the count past what the builder
-        /// actually does. Only rows that would otherwise be usable count toward the limit; one already refused for
-        /// another reason never reaches here.
+        /// An object named by more follow rows than VRChat has animatable source slots for (FollowPlan.MaxClaims) is an
+        /// error, because the build would drop the rest without a word. Rows count, not entries, since each row takes a
+        /// slot. Rows refused for another reason do not count.
         /// </summary>
         static void ValidateFollowCounts(MenuTree tree)
         {
@@ -1272,7 +1350,10 @@ namespace DocMe.AvatarDoctor.Editor
             return null;
         }
 
-        /// <summary>True when the object already carries a constraint of its own: one of VRChat's constraint components, or a Unity constraint from another tool. A follow never touches such an object.</summary>
+        /// <summary>
+        /// True when the object already carries a constraint of its own: one of VRChat's constraint components, or a
+        /// Unity constraint from another tool. A follow never touches such an object.
+        /// </summary>
         public static bool HasExistingConstraint(GameObject go)
         {
             if (go == null) return false;
@@ -1379,11 +1460,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Poiyomi locks its materials at upload and fixes every property they do not mark as animated at its value, so
-        /// a curve on such a property does nothing in game. That covers the renderer's own materials and every material
-        /// a control or trigger swaps onto it; a variant is named by its root, the material Poiyomi locks. An unlocked
-        /// material can still be marked (the warning's Mark as animated button); a locked one has to be unlocked
-        /// first. Args: entry, property, renderer, the count of materials, their names.
+        /// Poiyomi fixes every property not marked as animated when it locks a material at upload, so a curve on it
+        /// does nothing in game. Checks the renderer's own materials and those swapped onto it. A variant is named by
+        /// its root, the material Poiyomi locks. Args: entry, property, renderer, the count of materials, their names.
         /// </summary>
         static void ValidatePoiyomiLock(MenuTree tree, MenuEntry entry, MaterialPropertyTarget target)
         {
@@ -1470,7 +1549,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>A flip target must resolve to a toggle: missing, or anything else, is an error. A toggle left out on this platform is not an error, since the same touch works on the other one.</summary>
+        /// <summary>
+        /// A flip target must resolve to a toggle: missing, or anything else, is an error. A toggle left out on this
+        /// platform is not an error, since the same touch works on the other one.
+        /// </summary>
         static void ValidateFlipTarget(MenuTree tree, AvatarDoc component, MenuEntry entry)
         {
             var target = FindBuilt(tree, component, entry.flipToggleId);
@@ -1495,7 +1577,10 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>Whether any trigger of the avatar uses this entry as its gate, whatever platform that trigger builds on.</summary>
-        /// <summary>A toggle a trigger reads: as its Only while gate, as its Toggle source, or as the toggle a Flip touch flips. Such a toggle needs no targets of its own, since the trigger's effects are what it switches.</summary>
+        /// <summary>
+        /// A toggle a trigger reads: as its Only while gate, as its Toggle source, or as the toggle a Flip touch flips.
+        /// Such a toggle needs no targets of its own, since the trigger's effects are what it switches.
+        /// </summary>
         static bool IsGateTarget(MenuTree tree, MenuEntry entry) => tree.Triggers.Any(t => t.Entry.gateToggleId == entry.id
             || (t.Entry.source == TriggerSource.Toggle && t.Entry.sourceToggleId == entry.id)
             || (t.Entry.touchMode == TouchMode.FlipToggle && t.Entry.flipToggleId == entry.id));
@@ -1528,12 +1613,9 @@ namespace DocMe.AvatarDoctor.Editor
         }
 
         /// <summary>
-        /// Two components that each have an exclusive group of one name have two groups, where a toggle of one used
-        /// to turn off the toggles of the other. That can be what the creator wants, so it is a note, said once for
-        /// each other component, against the group of the component on the avatar's root, else the first one in the
-        /// tree. Join them (EntryEditing.JoinGroup) moves the other component's toggles into that group, or that
-        /// component's toggles into the other group when only the other side is locked. Args: the component whose
-        /// group the toggles join, the one whose toggles move, the name.
+        /// Two components with an exclusive group of one name have two separate groups. That may be wanted, so it is a
+        /// note, said once per other component. Join them (EntryEditing.JoinGroup) puts the toggles into one group.
+        /// Args: the component whose group the toggles join, the one whose toggles move, the name.
         /// </summary>
         static void ReportSameNamedGroups(MenuTree tree)
         {
@@ -1561,7 +1643,10 @@ namespace DocMe.AvatarDoctor.Editor
             return tree.Controls.Any(c => !c.Disabled && c.Component != null && c.Component.locked && tree.GroupOf(c) == group);
         }
 
-        /// <summary>Controls and triggers that write the same target fight each other while more than one is active, so the author gets one note per target. A group made only of overrides is left to ad.warn.override_conflict.</summary>
+        /// <summary>
+        /// Controls and triggers that write the same target fight each other while more than one is active, so the
+        /// author gets one note per target. A group made only of overrides is left to ad.warn.override_conflict.
+        /// </summary>
         static void ReportSharedTargets(MenuTree tree)
         {
             // Only what this platform builds can fight over a target; an excluded entry writes nothing here.
@@ -1643,7 +1728,10 @@ namespace DocMe.AvatarDoctor.Editor
             }
         }
 
-        /// <summary>Target keys of one entry (control or trigger). skipSourceShape drops the effect that repeats a link's own source, since that is already reported as a mistake elsewhere.</summary>
+        /// <summary>
+        /// Target keys of one entry (control or trigger). skipSourceShape drops the effect that repeats a link's own
+        /// source, since that is already reported as a mistake elsewhere.
+        /// </summary>
         static IEnumerable<(string key, string label)> TargetKeys(MenuTree tree, MenuEntry entry, bool skipSourceShape)
         {
             // A flip trigger writes nothing itself: whatever its target lists still hold is never built, so it
@@ -1693,7 +1781,10 @@ namespace DocMe.AvatarDoctor.Editor
             return renderer != null && renderer.sharedMesh != null && !string.IsNullOrEmpty(shape) && renderer.sharedMesh.GetBlendShapeIndex(shape) >= 0;
         }
 
-        /// <summary>The first shared material of the renderer that has this shader property, or null when none does. A locked Poiyomi material that renamed the property has it under its renamed name (PoiyomiLock.NameOn).</summary>
+        /// <summary>
+        /// The first shared material of the renderer that has this shader property, or null when none does. A locked
+        /// Poiyomi material that renamed the property has it under its renamed name (PoiyomiLock.NameOn).
+        /// </summary>
         public static Material MaterialWithProperty(Renderer renderer, string property)
         {
             if (renderer == null || string.IsNullOrEmpty(property)) return null;
@@ -1721,7 +1812,11 @@ namespace DocMe.AvatarDoctor.Editor
             return target != null && MaterialWithProperty(target.renderer, target.property, entry) != null;
         }
 
-        /// <summary>True when more than one shared material of the renderer carries this property and they do not all hold the same value: the Off state writes the first one to every slot. A Poiyomi material that renames the property does not count: in game it keeps its own value.</summary>
+        /// <summary>
+        /// True when more than one shared material of the renderer carries this property and they do not all hold the
+        /// same value: the Off state writes the first one to every slot. A Poiyomi material that renames the property
+        /// does not count: in game it keeps its own value.
+        /// </summary>
         public static bool MaterialsDisagree(MaterialPropertyTarget target)
         {
             if (target == null || target.renderer == null || string.IsNullOrEmpty(target.property)) return false;
@@ -1738,7 +1833,11 @@ namespace DocMe.AvatarDoctor.Editor
             return false;
         }
 
-        /// <summary>A material's current value of a property, packed into a Vector4 the way EffectMath packs it (float in x, colour in rgba, vector in xyzw), or zero when the material is null. Read under the name the material has it (PoiyomiLock.NameOn). The one reader BaseState and PreviewModel both read the scene through.</summary>
+        /// <summary>
+        /// A material's current value of a property, packed into a Vector4 the way EffectMath packs it (float in x,
+        /// colour in rgba, vector in xyzw), or zero when the material is null. Read under the name the material has it
+        /// (PoiyomiLock.NameOn). The one reader BaseState and PreviewModel both read the scene through.
+        /// </summary>
         public static Vector4 ReadProperty(Material material, string property, PropertyValueType type)
         {
             if (material == null) return Vector4.zero;

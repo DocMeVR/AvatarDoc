@@ -77,9 +77,8 @@ namespace DocMe.AvatarDoctor.Editor
             var label = new Label(L.Text("ad.ui.preview")) { tooltip = L.Text("ad.ui.preview.tip") };
             label.AddToClassList("ad-label");
             buttons.Add(label);
-            // The same Default, On, Off control every other kind's preview uses: On applies the preset (what
-            // "Apply" used to do), Default clears the overrides it names (what "Reset" used to do), Off forces
-            // every one of them to its own off value instead.
+            // The same control as every other kind's preview: On applies the preset, Default clears the overrides it
+            // names, and Off sets each of them to its off value.
             var choice = new SegmentedChoice(new List<string> { L.Text("ad.ui.preview.default"), L.Text("ad.ui.preview.on"), L.Text("ad.ui.preview.off") }) { name = "ad-preview-choice", tooltip = L.Text("ad.ui.preview.tip") };
             choice.Changed += index =>
             {
@@ -187,7 +186,10 @@ namespace DocMe.AvatarDoctor.Editor
             return stateRow;
         }
 
-        /// <summary>Every toggle, radial and exclusive group member on the avatar, across every AvatarDoc, labelled by its menu path. Presets (including this one) never appear: a preset cannot target another preset.</summary>
+        /// <summary>
+        /// Every toggle, radial and exclusive group member on the avatar, across every AvatarDoc, labelled by its menu
+        /// path. Presets (including this one) never appear: a preset cannot target another preset.
+        /// </summary>
         void ShowControlPicker(VisualElement anchor, int index, string current)
         {
             var items = new List<AdMenu.Item>();
